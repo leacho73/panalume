@@ -19,6 +19,7 @@
 
 <script>
   import { t } from '../lib/tpl.js';
+  import { inHaApp, bridgeFrame } from '../lib/appauth.js';
   let { props, editing } = $props();
   const src = $derived(props.ha_view || t(props.url));
   let frame = $state();
@@ -73,6 +74,14 @@
     }, { passive: false });
     doc.addEventListener('touchend', () => (y0 = null), { passive: true });
   }
+  // In the Home Assistant app, a Home Assistant page in the card signs in through
+  // Panalume rather than waiting for the app (lib/appauth.js).
+  const haPage = $derived(!!props.ha_view || /^\/(?!\/)/.test(String(src || '')));
+  $effect(() => {
+    const f = frame;
+    if (!f || !haPage || !inHaApp()) return;
+    return bridgeFrame(f);
+  });
   $effect(() => {
     const f = frame;   // bind:this is cleared before this cleanup runs
     if (!props.hide_ha || !f) return;
