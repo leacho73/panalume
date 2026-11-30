@@ -10,7 +10,13 @@
 
   let { card, w, h, editing = false, inPopup = false } = $props();
   const def = $derived(cards[card.type]);
-  const s = $derived(card.style || {});
+  // The card's look: a saved style it uses (Style → Use a saved style), with the card's
+  // own settings on top of it.
+  const s = $derived.by(() => {
+    const own = card.style || {};
+    const base = own.use ? app.config.styles?.[own.use] || {} : {};
+    return { ...base, ...Object.fromEntries(Object.entries(own).filter(([k, v]) => k !== 'use' && v !== '' && v != null)) };
+  });
   const vars = $derived({ entity_id: card.props?.entity });
   // Content size: dashboard-wide card size × this card's own size (both %), × how much
   // bigger than its usual size the card has been made, for card types that grow with

@@ -89,6 +89,33 @@
     ...(a?.action === 'ha-page' ? [{ key: 'path', label: 'Home Assistant page', type: 'text', placeholder: '/config/devices/dashboard', hint: 'The part of the address after the Home Assistant host, e.g. /lovelace/energy or /history. Template ok. Where Panalume isn\'t opened through Home Assistant (direct port, Docker), use the full address instead.' }] : []),
     ...(a?.action === 'url' ? [{ key: 'url', label: 'URL', type: 'text' }] : []),
   ];
+  // Copy and paste a card's look (its Style tab), remembered on this screen; and saved
+  // styles that cards can use, so changing one changes them all (#177).
+  let styleClip = $state((() => { try { return JSON.parse(localStorage.getItem('hd-style-clip') || 'null'); } catch { return null; } })());
+  function copyStyle(c) {
+    styleClip = $state.snapshot(c.style || {});
+    try { localStorage.setItem('hd-style-clip', JSON.stringify(styleClip)); } catch {}
+    toast('Style copied');
+  }
+  function pasteStyle(list) {
+    if (!styleClip) return;
+    for (const c of list) c.style = structuredClone($state.snapshot(styleClip));
+    changed();
+    toast(list.length > 1 ? `Style pasted on ${list.length} cards` : 'Style pasted');
+  }
+  const selectedCards = () => { const l = zoneList(app.selected.zone); return selectionSet().map((i) => app.config.cards[l[i]?.card]).filter(Boolean); };
+  function saveStyle(c) {
+    const n = prompt('A name for this style, e.g. Glass or Room heading', '');
+    if (!n?.trim()) return;
+    const { use, ...own } = $state.snapshot(c.style || {});
+    app.config.styles ??= {};
+    app.config.styles[n.trim()] = { ...(use ? $state.snapshot(app.config.styles[use] || {}) : {}), ...own };
+    c.style = { use: n.trim() };
+    changed();
+  }
+  const styleNames = $derived(Object.keys(app.config.styles || {}).sort());
+  let editingStyle = $state('');
+
   const THEME = [
     { key: 'background', label: 'Page background (css)', type: 'textarea' },
     { key: 'sidebarBg', label: 'Sidebar background', type: 'color' },
@@ -240,6 +267,7 @@
           <button class="sm" onclick={groupSelected}><Icon icon="mdi:group" size="1em" /> Group (Ctrl+G)</button>
           <button class="sm" onclick={ungroupSelected}><Icon icon="mdi:ungroup" size="1em" /> Ungroup</button>
         </div>
+        {#if styleClip}<div class="row"><button class="sm" onclick={() => pasteStyle(selectedCards())}><Icon icon="mdi:content-paste" size="1em" /> Paste style on all {multiCount}</button></div>{/if}
         <h4>Align &amp; size</h4>
         <div class="row">
           {#each [['left', 'mdi:align-horizontal-left'], ['top', 'mdi:align-vertical-top'], ['width', 'mdi:arrow-expand-horizontal'], ['height', 'mdi:arrow-expand-vertical']] as [k, ic]}
@@ -328,6 +356,12 @@
           <div class="fields">{#each def?.meta.fields || [] as f (f.key)}<Field obj={card.props} {f} hide={f.section && card.props.hide?.[f.section]} ontoggle={f.section ? () => toggleSection(f.section) : null} />{/each}</div>
           <Field obj={card} f={{ key: 'visible', label: 'Visible when (template, blank = always)', type: 'text', placeholder: "{{ is_state('sun.sun','below_horizon') }}" }} />
         {:else if section === 'style'}
+          <div class="row">
+            <button class="sm" onclick={() => copyStyle(card)}><Icon icon="mdi:content-copy" size="1em" /> Copy style</button>
+            <button class="sm" disabled={!styleClip} onclick={() => pasteStyle([card])}><Icon icon="mdi:content-paste" size="1em" /> Paste style</button>
+            <button class="sm" onclick={() => saveStyle(card)}><Icon icon="mdi:palette-swatch-outline" size="1em" /> Save as a saved style…</button>
+          </div>
+          {#if styleNames.length}<div class="fields"><Field obj={card.style} f={{ key: 'use', label: 'Use a saved style', type: 'select', options: [{ value: '', label: 'None' }, ...styleNames.map((n) => ({ value: n, label: n }))], hint: 'Picking one starts the card afresh from that style; anything you then set below wins over it. Edit saved styles in the Theme tab.' }} onset={(v) => { card.style = v ? { use: v } : { ...card.style, use: '' }; changed(); }} /></div>{/if}
           <div class="fields">{#each STYLE as f (f.key)}<Field obj={card.style} {f} />{/each}</div>
           <button class="sm" onclick={() => { card.style = {}; changed(); }}>Reset style</button>
         {:else if section === 'actions'}
@@ -456,6 +490,19 @@
     {:else if app.panel === 'theme'}
       <div class="fields">{#each THEME as f (f.key)}<Field obj={app.config.theme} {f} />{/each}</div>
       <button class="sm" onclick={() => { app.config.theme = { ...DEFAULT_THEME }; changed(); }}>Reset theme</button>
+      <h4>Saved styles</h4>
+      {#if !styleNames.length}<p class="hint">None yet. In a card's Style tab, <b>Save as a saved style…</b> turns its look into one that other cards can use.</p>{/if}
+      {#each styleNames as n (n)}
+        {@const users = Object.values(app.config.cards).filter((c) => c.style?.use === n).length}
+        <div class="view" class:cur={editingStyle === n}>
+          <div class="row">
+            <button class="sm" onclick={() => (editingStyle = editingStyle === n ? '' : n)}><Icon icon="mdi:palette-swatch-outline" size="1em" /> {n}</button>
+            <span class="hint">{users} card{users === 1 ? '' : 's'}</span>
+            <button class="sm red" onclick={() => { if (!confirm(`Delete the saved style ${n}? Cards using it keep their own settings.`)) return; for (const c of Object.values(app.config.cards)) if (c.style?.use === n) delete c.style.use; delete app.config.styles[n]; changed(); }}><Icon icon="mdi:delete-outline" size="1em" /></button>
+          </div>
+          {#if editingStyle === n}<div class="fields">{#each STYLE as f (f.key)}<Field obj={app.config.styles[n]} {f} />{/each}</div>{/if}
+        </div>
+      {/each}
     {/if}
   </div>
 </aside>
