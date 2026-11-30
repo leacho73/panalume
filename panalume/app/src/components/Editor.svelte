@@ -7,7 +7,7 @@
   import { cards, categories } from '../lib/registry.js';
   import {
     app, layout, DEVICES, DEFAULT_THEME, changed, addCard, selectedCard, selectedPlacement, removeSelected,
-    duplicateSelected, viewName, sidebarOn, copyToView, copyLayout, importConfig, selectionSet, groupSelected, ungroupSelected, ensureEditable, setMode, MODES, DISPLAYS, zoneList, addView, removeView, setView, isPlacedAnywhere, placeExisting, zoneWidth, setMainWidth, screenHome, setScreenHome, screenHidden, setScreenHidden, screenDevice, setScreenDevice, groupCloses, setGroupCloses, setSidebarSide, addFilledView, changeType, otherLayouts, copyToLayout,
+    duplicateSelected, moveToView, viewName, sidebarOn, copyToView, copyLayout, importConfig, selectionSet, groupSelected, ungroupSelected, ensureEditable, setMode, MODES, DISPLAYS, zoneList, addView, removeView, setView, isPlacedAnywhere, placeExisting, zoneWidth, setMainWidth, screenHome, setScreenHome, screenHidden, setScreenHidden, screenDevice, setScreenDevice, groupCloses, setGroupCloses, setSidebarSide, addFilledView, changeType, otherLayouts, copyToLayout,
   } from '../lib/config.svelte.js';
   import { areas, areaCards } from '../lib/area.js';
   // Settings kept on this screen only (not in the shared layout).
@@ -116,6 +116,8 @@
   const styleNames = $derived(Object.keys(app.config.styles || {}).sort());
   let editingStyle = $state('');
 
+  // What the card buttons do, under them (#171). Fixed text, no user input.
+  const CARD_ACTIONS_HINT = '<b>Duplicate</b> and <b>Copy to view</b> make separate cards. <b>Copy to layout</b> can put the <i>same</i> card on another device (edit it once, both change) or a separate copy. <b>Move to view</b> moves it on every device. <b>Remove from this device</b> takes it off this view here only; <b>Delete everywhere</b> removes it from every view, device and pop-up.';
   const THEME = [
     { key: 'background', label: 'Page background (css)', type: 'textarea' },
     { key: 'sidebarBg', label: 'Sidebar background', type: 'color' },
@@ -293,11 +295,13 @@
         {/each}
         <p class="hint">Drag any selected card to move them all. Shift/Ctrl-click to add or remove cards; drag a box on empty space to select.</p>
         <div class="row danger">
-          <select class="sm" value="" onchange={(e) => { const v = e.currentTarget.value; e.currentTarget.value = ''; if (v) copyToView(v); }} title="Copy to another view"><option value="">Copy to view…</option>{#each app.config.views as v (v.id)}<option value={v.id}>{viewName(v)}{v.id === app.view ? ' (this view)' : ''}</option>{/each}</select>
-          {#if otherLayouts().length}<select class="sm" value="" onchange={(e) => { const v = e.currentTarget.value; e.currentTarget.value = ''; if (v) copyToLayout(v); }} title="Put it on another device's layout too"><option value="">Copy to layout…</option>{#each otherLayouts() as d (d)}<option value={d}>{DEVICES[d].label}</option>{/each}</select>{/if}
-          <button class="sm" onclick={() => removeSelected(false)} title="Takes them off this device's layout only. They stay on other layouts and in pop-ups."><Icon icon="mdi:eye-off-outline" size="1em" /> Remove from this layout</button>
-          <button class="sm red" onclick={() => confirm(`Delete ${multiCount} cards from every layout?`) && removeSelected(true)}><Icon icon="mdi:delete-outline" size="1em" /> Delete</button>
+          <select class="sm" value="" onchange={(e) => { const v = e.currentTarget.value; e.currentTarget.value = ''; if (v) copyToView(v); }} title="A separate copy on another view: editing one doesn't change the other"><option value="">Copy to view…</option>{#each app.config.views as v (v.id)}<option value={v.id}>{viewName(v)}{v.id === app.view ? ' (this view)' : ''}</option>{/each}</select>
+          <select class="sm" value="" onchange={(e) => { const v = e.currentTarget.value; e.currentTarget.value = ''; if (v) moveToView(v); }} title="Move it to another view, on every device's layout"><option value="">Move to view…</option>{#each app.config.views.filter((v) => v.id !== app.selected?.zone) as v (v.id)}<option value={v.id}>{viewName(v)}</option>{/each}</select>
+          {#if otherLayouts().length}<select class="sm" value="" onchange={(e) => { const [d, how] = e.currentTarget.value.split('|'); e.currentTarget.value = ''; if (d) copyToLayout(d, how === 'copy'); }} title="Put it on another device's layout"><option value="">Copy to layout…</option>{#each otherLayouts() as d (d)}<option value={d}>{DEVICES[d].label}: the same card (changes in step)</option><option value="{d}|copy">{DEVICES[d].label}: a separate copy</option>{/each}</select>{/if}
+          <button class="sm" onclick={() => removeSelected(false)} title="Takes them off this device's layout only. They stay on other layouts and in pop-ups."><Icon icon="mdi:eye-off-outline" size="1em" /> Remove from this device</button>
+          <button class="sm red" onclick={() => confirm(`Delete ${multiCount} cards from every layout?`) && removeSelected(true)} title="Deletes them from every view, every device and every pop-up"><Icon icon="mdi:delete-outline" size="1em" /> Delete everywhere</button>
         </div>
+        <p class="hint">{@html CARD_ACTIONS_HINT}</p>
       {:else if !card}
         <p class="hint">Select a card to edit it, or use <b>Add</b> to create one. Drag cards to move them; drag any edge or corner to resize. Hold Shift for pixel-precise moves. Arrow keys nudge, Delete removes, Ctrl+D duplicates.</p>
       {:else}
@@ -383,12 +387,14 @@
           </div>
         {/if}
         <div class="row danger">
-          <button class="sm" onclick={duplicateSelected}><Icon icon="mdi:content-copy" size="1em" /> Duplicate</button>
-          <select class="sm" value="" onchange={(e) => { const v = e.currentTarget.value; e.currentTarget.value = ''; if (v) copyToView(v); }} title="Copy to another view"><option value="">Copy to view…</option>{#each app.config.views as v (v.id)}<option value={v.id}>{viewName(v)}{v.id === app.view ? ' (this view)' : ''}</option>{/each}</select>
-          {#if otherLayouts().length}<select class="sm" value="" onchange={(e) => { const v = e.currentTarget.value; e.currentTarget.value = ''; if (v) copyToLayout(v); }} title="Put it on another device's layout too"><option value="">Copy to layout…</option>{#each otherLayouts() as d (d)}<option value={d}>{DEVICES[d].label}</option>{/each}</select>{/if}
-          <button class="sm" onclick={() => removeSelected(false)} title="Takes it off this device's layout only. It stays on other layouts and in pop-ups."><Icon icon="mdi:eye-off-outline" size="1em" /> Remove from this layout</button>
-          <button class="sm red" onclick={() => (multiCount < 2 || confirm(`Delete all ${multiCount} cards in this group?`)) && removeSelected(true)}><Icon icon="mdi:delete-outline" size="1em" /> Delete{multiCount > 1 ? ` group (${multiCount})` : ''}</button>
+          <button class="sm" onclick={duplicateSelected} title="A separate copy next to this one, on this view"><Icon icon="mdi:content-copy" size="1em" /> Duplicate here</button>
+          <select class="sm" value="" onchange={(e) => { const v = e.currentTarget.value; e.currentTarget.value = ''; if (v) copyToView(v); }} title="A separate copy on another view: editing one doesn't change the other"><option value="">Copy to view…</option>{#each app.config.views as v (v.id)}<option value={v.id}>{viewName(v)}{v.id === app.view ? ' (this view)' : ''}</option>{/each}</select>
+          <select class="sm" value="" onchange={(e) => { const v = e.currentTarget.value; e.currentTarget.value = ''; if (v) moveToView(v); }} title="Move it to another view, on every device's layout"><option value="">Move to view…</option>{#each app.config.views.filter((v) => v.id !== app.selected?.zone) as v (v.id)}<option value={v.id}>{viewName(v)}</option>{/each}</select>
+          {#if otherLayouts().length}<select class="sm" value="" onchange={(e) => { const [d, how] = e.currentTarget.value.split('|'); e.currentTarget.value = ''; if (d) copyToLayout(d, how === 'copy'); }} title="Put it on another device's layout"><option value="">Copy to layout…</option>{#each otherLayouts() as d (d)}<option value={d}>{DEVICES[d].label}: the same card (changes in step)</option><option value="{d}|copy">{DEVICES[d].label}: a separate copy</option>{/each}</select>{/if}
+          <button class="sm" onclick={() => removeSelected(false)} title="Takes it off this device's layout only. It stays on other layouts and in pop-ups."><Icon icon="mdi:eye-off-outline" size="1em" /> Remove from this device</button>
+          <button class="sm red" onclick={() => (multiCount < 2 || confirm(`Delete all ${multiCount} cards in this group?`)) && removeSelected(true)}><Icon icon="mdi:delete-outline" size="1em" /> Delete{multiCount > 1 ? ` group (${multiCount})` : ''} everywhere</button>
         </div>
+        <p class="hint">{@html CARD_ACTIONS_HINT}</p>
       {/if}
     {:else if app.panel === 'layout'}
       <h4>Devices</h4>
