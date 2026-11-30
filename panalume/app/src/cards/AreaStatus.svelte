@@ -38,7 +38,7 @@
 <div class="area-status">
   <div class="area-title">{title}</div>
   <div class="indicators">
-    {#each indicators as { item, ids, summary } (item.id)}
+    {#each indicators as { item, ids, summary }, i (item.id ?? item.kind + ':' + i)}
       {@const label = t(item.label) || (item.kind === 'entity' && summary.entity ? name(summary.entity) : '') || INDICATOR_TYPES[item.kind]?.label || 'Sensor'}
       <button class:active={summary.active} class:alarm={item.kind === 'smoke' && summary.active} class:missing={summary.missing > 0} disabled={!ids.length} data-stop title={`${label}: ${summary.entity ? stateText(summary.entity) : summary.text}`} aria-label={`${label}: ${summary.entity ? stateText(summary.entity) : summary.text}`} onclick={() => show(item)}>
         <Icon icon={item.icon || (item.kind === 'entity' && summary.entity ? entityIcon(summary.entity) : INDICATOR_TYPES[item.kind]?.icon) || 'mdi:gauge'} size="1.25em" />

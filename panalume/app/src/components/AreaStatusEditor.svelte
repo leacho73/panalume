@@ -18,8 +18,7 @@
     const next = [...obj.indicators]; next.splice(to, 0, next.splice(from, 1)[0]); obj.indicators = next; changed();
   }
   function blocked(id) {
-    const entity = areaRegistry.entities.find((e) => e.entity_id === id);
-    if (entity?.hidden_by || entity?.disabled_by) { toast('This entity is hidden or disabled in Home Assistant and cannot appear in Area Status.'); return true; }
+    if (areaRegistry.hidden?.has(id)) { toast('This entity is hidden or disabled in Home Assistant and cannot appear in Area Status.'); return true; }
     return false;
   }
   function addEntity(item, key, id) {
@@ -46,7 +45,7 @@
   {#if areaRegistry.error}<p>{areaRegistry.error}</p>{/if}
   <button disabled={areaRegistry.loading} onclick={() => loadAreaRegistry()}>{areaRegistry.loading ? 'Reading areas…' : 'Refresh areas'}</button>
   <p>Drag the grip to reorder, or use ↑ and ↓.</p>
-  {#each obj.indicators || [] as item, i (item.id)}
+  {#each obj.indicators || [] as item, i (item.id ?? item.kind + ':' + i)}
     <section role="group" aria-label={`${item.label || INDICATOR_TYPES[item.kind]?.label} indicator settings`} ondragover={(e) => e.preventDefault()} ondrop={(e) => { e.preventDefault(); move(obj.indicators.findIndex((x) => x.id === dragging), i); dragging = ''; }}>
       <div class="row">
         <button class="grip" draggable="true" aria-label={`Drag ${item.label || INDICATOR_TYPES[item.kind]?.label} to reorder`} ondragstart={(e) => { dragging = item.id; e.dataTransfer.setData('text/plain', item.id); e.dataTransfer.effectAllowed = 'move'; }} ondragend={() => dragging = ''}>⠿</button>

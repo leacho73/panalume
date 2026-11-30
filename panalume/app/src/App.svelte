@@ -3,7 +3,10 @@
   import Editor from './components/Editor.svelte';
   import Popup from './components/Popup.svelte';
   import Screensaver from './components/Screensaver.svelte';
+  import Banner from './components/Banner.svelte';
+  import HiddenCorner from './components/HiddenCorner.svelte';
   import Icon from './components/Icon.svelte';
+  import DefaultPage from './components/DefaultPage.svelte';
   import ViewIcon, { viewBadge } from './components/ViewIcon.svelte';
   import { app, load, save, layout, fillsBottom, setPanelSide, DEVICES, MODE_SHORT, detectDevice, setView, removeSelected, duplicateSelected, selectedPlacement, changed, undo, undoLast, selectionSet, ensureEditable, zoneList, groupSelected } from './lib/config.svelte.js';
   import { conn, toasts, watchEntities, states, subscribe, me } from './lib/ha.svelte.js';
@@ -15,7 +18,7 @@
   import { connectLive } from './lib/live.js';
   import { param, setParentHash } from './lib/params.js';
   import { cards as cardTypes } from './lib/registry.js';
-  import { reloadFromServer, startView, shownViews, viewOn } from './lib/config.svelte.js';
+  import { reloadFromServer, startView, shownViews, viewOn, viewName, sidebarOn } from './lib/config.svelte.js';
 
   let vw = $state(innerWidth);
   const autoDevice = detectDevice();
@@ -47,8 +50,6 @@
       else if (v && typeof v === 'object') for (const x of Object.values(v)) walk(x);
     };
     walk(app.config.cards);
-    // Entities inferred from registries must join the existing filtered subscription.
-    for (const c of Object.values(app.config.cards)) for (const id of cardTypes[c.type]?.meta.watch?.(c.props || {}) || []) ids.add(id);
     // Extra entities a card reads without having them as settings (meta.watch).
     for (const c of Object.values(app.config.cards)) for (const id of cardTypes[c.type]?.meta.watch?.(c.props || {}) || []) ids.add(id);
     // Cards on the myenergi hub's combined charging sensor show the device's own
@@ -79,19 +80,27 @@
   const noEditParam = param('noedit') != null && param('noedit') !== '0';
   // Only Home Assistant admins can edit (the server checks too).
   fetch('api/me').then((r) => r.json()).then((m) => { app.canEdit = m.admin !== false; if (!app.canEdit) app.editing = false; me.id = m.id || ''; me.name = m.name || ''; }).catch(() => {}).finally(() => (me.known = true));
-  const noEdit = $derived(noEditParam || !app.canEdit);
+  // The hidden corner (#158) brings back the header bar and the pencil for 3 minutes,
+  // and for as long as you're editing.
+  let unlockedAt = $state(0), nowTick = $state(Date.now());
+  $effect(() => { if (!unlockedAt) return; const i = setInterval(() => (nowTick = Date.now()), 5000); return () => clearInterval(i); });
+  const revealed = $derived(!!unlockedAt && (app.editing || nowTick - unlockedAt < 180e3));
+  $effect(() => { if (unlockedAt && !revealed) unlockedAt = 0; });
+  const hidePencil = $derived(noEditParam || !!app.config?.layouts[app.device]?.hide_pencil);
+  const noEdit = $derived(!app.canEdit || (hidePencil && !revealed));
   // Pad for the iPad / iPhone screen edges ourselves instead of Home Assistant's grey strip.
   startSafeArea();
   // No sidebar and no Navigation card on this view: a small views menu instead,
   // so there's always a way to switch views.
   let viewsOpen = $state(false);
-  const needViews = $derived(!app.editing && app.config && shownViews().length > 1 && !layout().sidebar.enabled && !(layout().zones[app.view] || []).some((p) => app.config.cards[p.card]?.type === 'nav'));
+  let mineOpen = $state(false), mineReady = $state(false);
+  const needViews = $derived(!app.editing && app.config && shownViews().length > 1 && !sidebarOn(layout()) && !(layout().zones[app.view] || []).some((p) => app.config.cards[p.card]?.type === 'nav' || ['back', 'home', 'navigate'].includes(app.config.cards[p.card]?.tap?.action)));
   // A dot on the closed views menu while any view has a badge up.
   const menuBadge = $derived(needViews ? shownViews().map(viewBadge).find(Boolean) : null);
   $effect(() => {
     if (!app.config) return;
     const on = kioskParam != null ? kioskParam !== '0' : !!app.config.layouts[app.device]?.kiosk;
-    setKiosk(on);
+    setKiosk(on && !revealed);
   });
 
   const th = $derived(app.config?.theme);
@@ -178,7 +187,7 @@
       <button class="done" onclick={toggleEdit} aria-label="Done"><Icon icon="mdi:check" size="1.2em" /><span class="lbl">Done</span></button>
       <button title="Undo (Ctrl+Z)" disabled={!undo.count && !app.dirty} onclick={undoLast}><Icon icon="mdi:undo" size="1.2em" /></button>
       <select value={app.view} onchange={(e) => setView(e.currentTarget.value)} title="View">
-        {#each app.config.views as v}<option value={v.id}>{v.name}</option>{/each}
+        {#each app.config.views as v}<option value={v.id}>{viewName(v)}</option>{/each}
       </select>
       <select value={app.device} onchange={(e) => { app.device = e.currentTarget.value; app.selected = null; app.multi = []; }} title="Preview / edit device">
         {#each Object.entries(DEVICES) as [k, d]}<option value={k}>{d.label}{k !== 'tablet' ? ` (${MODE_SHORT[app.config.layouts[k].mode] || app.config.layouts[k].mode})` : ''}</option>{/each}
@@ -203,6 +212,12 @@
   {/if}
   {#if !app.editing && !noEdit}
     <button class="edit-fab" onclick={toggleEdit} aria-label="Edit dashboard"><Icon icon="mdi:pencil" size="1.1em" /></button>
+  {:else if !app.editing && !app.canEdit && !hidePencil}
+    <!-- People who can't edit still get to make Panalume their own default page (inside Home Assistant only). -->
+    <div class="mine" class:shown={mineReady}>
+      {#if mineOpen}<div class="mine-pop"><DefaultPage bind:available={mineReady} /></div>{:else}<div hidden><DefaultPage bind:available={mineReady} /></div>{/if}
+      <button class="edit-fab" onclick={() => (mineOpen = !mineOpen)} aria-label="Settings"><Icon icon={mineOpen ? 'mdi:close' : 'mdi:cog-outline'} size="1.1em" /></button>
+    </div>
   {/if}
 {/if}
 
@@ -210,6 +225,10 @@
 <div class="toasts">{#each toasts as t (t.id)}<div class="toast">{t.text}</div>{/each}</div>
 <Popup />
 {#if app.config}<Screensaver />{/if}
+{#if app.config && !app.editing && !revealed && (hidePencil || (kioskParam != null ? kioskParam !== '0' : app.config.layouts[app.device]?.kiosk))}
+  <HiddenCorner pin={app.config.layouts[app.device]?.unlock_pin} onunlock={() => { unlockedAt = Date.now(); nowTick = Date.now(); }} />
+{/if}
+<Banner />
 
 <style>
   .app { min-height: 100dvh; padding: var(--sa-top) var(--sa-right) var(--sa-pad-bottom) var(--sa-left); }
@@ -228,6 +247,8 @@
   .st { color: var(--muted); padding: 0 6px; min-width: 56px; }
   .edit-fab { position: fixed; top: calc(10px + var(--sa-top)); right: calc(10px + var(--sa-right)); z-index: 700; width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(255,255,255,.06); color: var(--muted); opacity: .25; display: grid; place-items: center; transition: opacity .2s; }
   .edit-fab:hover { opacity: 1; }
+  .mine:not(.shown) .edit-fab { display: none; }
+  .mine-pop { position: fixed; top: calc(52px + var(--sa-top)); right: calc(10px + var(--sa-right)); z-index: 700; max-width: min(320px, calc(100vw - 20px)); padding: 12px 14px; border-radius: 14px; background: #161b25; border: 1px solid rgba(255,255,255,.08); box-shadow: 0 10px 30px rgba(0,0,0,.4); }
   .views-fab { position: fixed; top: calc(10px + var(--sa-top)); left: calc(10px + var(--sa-left)); z-index: 700; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
   .vf { width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(255,255,255,.06); color: var(--muted); opacity: .5; display: grid; place-items: center; transition: opacity .2s; }
   .vf:hover, .open .vf, .vf.badged { opacity: 1; }

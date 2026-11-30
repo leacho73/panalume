@@ -1,27 +1,16 @@
-import { conn, send, subscribe } from './ha.svelte.js';
+// The Area status card's view of Home Assistant's areas: shared with the entity names
+// (lib/names.svelte.js), which reads the registries once and keeps them live, so there's
+// no second copy of the registries or of their subscriptions.
+import { areaRegistry as current, reloadRegistries } from './names.svelte.js';
 
-export const areaRegistry = $state({ areas: [], entities: [], devices: [], ready: false, loading: false, error: '' });
-let pending, users = 0, stops = [], timer;
-export async function loadAreaRegistry() {
-  if (pending) return pending;
-  areaRegistry.loading = true;
-  pending = Promise.all(['area', 'entity', 'device'].map((kind) => send({ type: `config/${kind}_registry/list` })))
-    .then(([areas, entities, devices]) => { Object.assign(areaRegistry, { areas, entities, devices, ready: true, error: '' }); })
-    .catch(() => { areaRegistry.error = 'Could not read Home Assistant areas. Retry or select entities manually.'; })
-    .finally(() => { pending = null; areaRegistry.loading = false; });
-  return pending;
-}
-
-// All cards/editors share three registry reads and subscriptions, released when unused.
-export function useAreaRegistry() {
-  $effect(() => {
-    if (!conn.connected) return;
-    if (++users === 1) {
-      loadAreaRegistry();
-      stops = ['area', 'entity', 'device'].map((kind) => subscribe({ type: 'subscribe_events', event_type: `${kind}_registry_updated` }, () => {
-        clearTimeout(timer); timer = setTimeout(loadAreaRegistry, 250);
-      }));
-    }
-    return () => { if (--users === 0) { clearTimeout(timer); stops.forEach((stop) => stop()); stops = []; } };
-  });
-}
+export const areaRegistry = {
+  get ready() { return current().ready; },
+  get areas() { return current().areas; },
+  get byArea() { return current().byArea; },
+  get hidden() { return current().hidden; },
+  get error() { return current().error; },
+  get loading() { return false; },
+};
+export const loadAreaRegistry = () => reloadRegistries();
+// Kept so the card and its editor read the same way; the names module is always loaded.
+export function useAreaRegistry() {}

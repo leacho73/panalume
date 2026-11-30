@@ -15,9 +15,12 @@ const newIndicator = (kind) => ({ id: kind, kind, enabled: true, entities: [], e
 export const defaultIndicators = () => DEFAULT_INDICATOR_ORDER.map(newIndicator);
 export const singleReading = (kind) => ['temperature', 'humidity', 'illuminance', 'entity'].includes(kind);
 
-const excludedByRegistry = (registry) => new Set((registry.entities || []).filter((e) => e.hidden_by || e.disabled_by).map((e) => e.entity_id));
+// The live registry (lib/area-registry.svelte.js) has these ready-made; plain registry lists
+// (as in the tests) are worked out from the lists.
+const excludedByRegistry = (registry) => registry.hidden || new Set((registry.entities || []).filter((e) => e.hidden_by || e.disabled_by).map((e) => e.entity_id));
 export const areaEntityIds = (area, registry) => {
   if (!area) return [];
+  if (registry.byArea) return registry.byArea.get(area) || [];
   const devices = new Map((registry.devices || []).map((d) => [d.id, d.area_id]));
   return (registry.entities || []).filter((e) => !e.disabled_by && !e.hidden_by && (e.area_id || devices.get(e.device_id)) === area).map((e) => e.entity_id).sort();
 };

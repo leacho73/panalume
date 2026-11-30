@@ -229,13 +229,13 @@ function init(cfg) {
   // ?view= (a view's id or name) picks the starting view, e.g. upstairs tablets.
   if (firstInit) {
     const want = (param('view') || '').toLowerCase();
-    const v = want && cfg.views.find((x) => x.id.toLowerCase() === want || x.name.toLowerCase() === want);
+    const v = want && cfg.views.find((x) => x.id.toLowerCase() === want || String(x.name || '').toLowerCase() === want);
     homeView = v?.id ?? null;
     const own = [screenHome(), cfg.layouts[app.device]?.home_view].find((id) => id && cfg.views.some((x) => x.id === id));
     // A view named in Home Assistant's address (…/panalume#energy, e.g. a bookmark) opens that
     // view this time; the home view (for going back) stays as it is.
     const linked = (parentHash() || '').toLowerCase();
-    const l = linked && cfg.views.find((x) => x.id.toLowerCase() === linked || x.name.toLowerCase() === linked);
+    const l = linked && cfg.views.find((x) => x.id.toLowerCase() === linked || String(x.name || '').toLowerCase() === linked);
     if (v) app.view = v.id;
     else if (l) app.view = l.id;
     else if (own) app.view = own;
@@ -309,6 +309,13 @@ export function setScreenDevice(d) {
 
 // Views visited on this screen, newest last, for a Back button.
 const visited = [];
+/** A view's name for menus and messages; a view without one (icons or pictures only)
+ *  gets "View 2" and so on, by its place in the list. */
+export function viewName(v) {
+  const n = typeof v?.name === 'string' ? v.name.trim() : '';
+  return n || `View ${app.config.views.indexOf(v) + 1}`;
+}
+
 export function setView(id) {
   if (app.view && app.view !== id) {
     visited.push(app.view);
@@ -386,13 +393,16 @@ export function placeExisting(cardId, zone = app.view) {
 }
 
 // The sidebar sits beside the views (left / right) or as a bar across the top of them.
+/** The sidebar (or top bar) shows on this view: it's switched on, and the view on screen
+ *  doesn't hide it (Views → Hide the sidebar on this view, e.g. room views with just a Back button). */
+export const sidebarOn = (l) => !!l.sidebar.enabled && !app.config?.views.find((v) => v.id === app.view)?.no_sidebar;
 /** How much width the sidebar takes from the views: 0 when it's off or across the top. */
-export const sideWidth = (l) => (l.sidebar.enabled && l.sidebar.side !== 'top' ? Number(l.sidebar.width) || 0 : 0);
+export const sideWidth = (l) => (sidebarOn(l) && l.sidebar.side !== 'top' ? Number(l.sidebar.width) || 0 : 0);
 /** How tall the bar across the top is (0 unless the sidebar is set to Top). */
-export const topHeight = (l) => (l.sidebar.enabled && l.sidebar.side === 'top' ? Math.max(40, Number(l.sidebar.height) || 100) : 0);
+export const topHeight = (l) => (sidebarOn(l) && l.sidebar.side === 'top' ? Math.max(40, Number(l.sidebar.height) || 100) : 0);
 
 export function zoneWidth(zone, l = layout()) {
-  if (zone === 'sidebar') return l.sidebar.side === 'top' ? (l.sidebar.enabled ? l.width : 0) : (l.sidebar.enabled ? l.sidebar.width : 0);
+  if (zone === 'sidebar') return l.sidebar.side === 'top' ? (sidebarOn(l) ? l.width : 0) : (sidebarOn(l) ? l.sidebar.width : 0);
   return l.width - sideWidth(l);
 }
 
@@ -481,19 +491,24 @@ export function otherLayouts() {
 
 /** Put the selected card(s) on another device's layout too, in the same view, in about the
  * same place (scaled to that layout's width), or below its cards if that spot is taken. */
-export function copyToLayout(dev) {
+/** Put the selected card(s) on another device's layout: the same card (so editing it
+ *  changes it on both), or with `separate`, a copy of its own. */
+export function copyToLayout(dev, separate = false) {
   const zone = app.selected?.zone;
   const dst = app.config.layouts[dev];
   if (!zone || !dst) return;
   const src = zoneList(zone);
   const list = zoneList(zone, dst);
-  const ps = selectionSet().map((i) => src[i]).filter((p) => !list.some((q) => q.card === p.card));
+  const ps = selectionSet().map((i) => src[i]).filter((p) => separate || !list.some((q) => q.card === p.card));
   if (!ps.length) return toast(`Already on the ${DEVICES[dev].label.toLowerCase()} layout`);
+  // A separate copy is a new card with the same settings.
+  const newId = new Map(separate ? ps.map((p) => [p.card, uid()]) : []);
+  for (const [old, id] of newId) app.config.cards[id] = { ...$state.snapshot(app.config.cards[old]), id };
   const k = zoneWidth(zone, dst) / (zoneWidth(zone) || 1);
   const W = zoneWidth(zone, dst);
   const copies = ps.map((p) => {
     const w = Math.min(Math.max(GRID * 4, Math.round((p.w * k) / GRID) * GRID), W - GRID * 4);
-    return { ...$state.snapshot(p), x: Math.max(GRID * 2, Math.min(Math.round((p.x * k) / GRID) * GRID, W - w - GRID * 2)), w };
+    return { ...$state.snapshot(p), card: newId.get(p.card) || p.card, x: Math.max(GRID * 2, Math.min(Math.round((p.x * k) / GRID) * GRID, W - w - GRID * 2)), w };
   });
   const group = ps.length > 1 ? uid() : null;
   for (const q of copies) { if (group) q.group = group; else delete q.group; }
@@ -505,7 +520,7 @@ export function copyToLayout(dev) {
   }
   list.push(...copies);
   changed();
-  toast(`Copied ${copies.length > 1 ? copies.length + ' cards' : 'the card'} to the ${DEVICES[dev].label.toLowerCase()} layout`);
+  toast(`${separate ? 'Copied' : 'Put'} ${copies.length > 1 ? copies.length + ' cards' : 'the card'} ${separate ? 'to' : 'on'} the ${DEVICES[dev].label.toLowerCase()} layout${separate ? '' : ' too'}`);
 }
 
 export function copyToView(view) {
@@ -535,8 +550,38 @@ export function copyToView(view) {
     dst.push(...copies);
   }
   changed();
-  const name = app.config.views.find((v) => v.id === view)?.name || view;
+  const name = viewName(app.config.views.find((v) => v.id === view)) || view;
   toast(`Copied ${ids.size > 1 ? ids.size + ' cards' : 'the card'} to ${name}`);
+}
+
+/** Move the selected card(s) to another view, on every layout they're on: the same
+ *  card, just somewhere else; at the same spot if it's free, otherwise below. */
+export function moveToView(view) {
+  ensureEditable();
+  const zone = app.selected?.zone;
+  if (!zone || zone === view) return;
+  const src = zoneList(zone);
+  const ids = new Set(selectionSet().map((i) => src[i]?.card).filter(Boolean));
+  const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  for (const l of new Set([layout(), ...storedLayouts()])) {
+    const from = l.zones[zone] || [];
+    const ps = from.filter((p) => ids.has(p.card));
+    if (!ps.length) continue;
+    l.zones[zone] = from.filter((p) => !ids.has(p.card));
+    const dst = zoneList(view, l);
+    const moved = ps.map((p) => $state.snapshot(p));
+    const w = zoneWidth(view, l);
+    if (moved.some((q) => q.x + q.w > w || dst.some((r) => hit(q, r)))) {
+      const x0 = Math.min(...moved.map((q) => q.x)), y0 = Math.min(...moved.map((q) => q.y));
+      const bottom = dst.reduce((m, r) => Math.max(m, r.y + r.h), 0);
+      for (const q of moved) { q.x = q.x - x0 + GRID * 2; q.y = q.y - y0 + bottom + GRID * 2; }
+    }
+    dst.push(...moved);
+  }
+  app.selected = null;
+  app.multi = [];
+  changed();
+  toast(`Moved ${ids.size > 1 ? ids.size + ' cards' : 'the card'} to ${viewName(app.config.views.find((v) => v.id === view)) || view}`);
 }
 
 export function isPlacedAnywhere(cardId) {
