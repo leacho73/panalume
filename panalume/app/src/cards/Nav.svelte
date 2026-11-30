@@ -19,6 +19,8 @@
   let { props, w = 0, h = 0 } = $props();
   // A wide, short nav card lays out horizontally whatever its setting (e.g. on phones).
   const dir = $derived(w > h * 3 ? 'horizontal' : props.direction);
+  // On a bar too narrow for an icon and a word each (a phone's top row), the names step
+  // aside rather than being cut to a letter or two. Tiles do the same with a container query.
   const tiles = $derived(props.icon_style === 'tile');
   // Only the views picked for this card, if any (and all of them if those have since been
   // deleted), of those this screen and person can see.
@@ -39,7 +41,7 @@
           <ViewIcon view={v} size="1.3em" badge />
         {/if}
       {/if}
-      {#if props.show_names !== false}<span class="name">{v.name}</span>{/if}
+      {#if props.show_names !== false && !(dir === 'horizontal' && !tiles && props.show_icons !== false && (v.icon || v.image) && w / Math.max(1, views.length) < 96)}<span class="name">{v.name}</span>{/if}
     </button>
   {/each}
 </nav>
