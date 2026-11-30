@@ -4,6 +4,7 @@
   import Popup from './components/Popup.svelte';
   import Screensaver from './components/Screensaver.svelte';
   import Banner from './components/Banner.svelte';
+  import HiddenCorner from './components/HiddenCorner.svelte';
   import Icon from './components/Icon.svelte';
   import DefaultPage from './components/DefaultPage.svelte';
   import ViewIcon, { viewBadge } from './components/ViewIcon.svelte';
@@ -79,7 +80,14 @@
   const noEditParam = param('noedit') != null && param('noedit') !== '0';
   // Only Home Assistant admins can edit (the server checks too).
   fetch('api/me').then((r) => r.json()).then((m) => { app.canEdit = m.admin !== false; if (!app.canEdit) app.editing = false; me.id = m.id || ''; me.name = m.name || ''; }).catch(() => {}).finally(() => (me.known = true));
-  const noEdit = $derived(noEditParam || !app.canEdit);
+  // The hidden corner (#158) brings back the header bar and the pencil for 3 minutes,
+  // and for as long as you're editing.
+  let unlockedAt = $state(0), nowTick = $state(Date.now());
+  $effect(() => { if (!unlockedAt) return; const i = setInterval(() => (nowTick = Date.now()), 5000); return () => clearInterval(i); });
+  const revealed = $derived(!!unlockedAt && (app.editing || nowTick - unlockedAt < 180e3));
+  $effect(() => { if (unlockedAt && !revealed) unlockedAt = 0; });
+  const hidePencil = $derived(noEditParam || !!app.config?.layouts[app.device]?.hide_pencil);
+  const noEdit = $derived(!app.canEdit || (hidePencil && !revealed));
   // Pad for the iPad / iPhone screen edges ourselves instead of Home Assistant's grey strip.
   startSafeArea();
   // No sidebar and no Navigation card on this view: a small views menu instead,
@@ -92,7 +100,7 @@
   $effect(() => {
     if (!app.config) return;
     const on = kioskParam != null ? kioskParam !== '0' : !!app.config.layouts[app.device]?.kiosk;
-    setKiosk(on);
+    setKiosk(on && !revealed);
   });
 
   const th = $derived(app.config?.theme);
@@ -204,7 +212,7 @@
   {/if}
   {#if !app.editing && !noEdit}
     <button class="edit-fab" onclick={toggleEdit} aria-label="Edit dashboard"><Icon icon="mdi:pencil" size="1.1em" /></button>
-  {:else if !app.editing && !app.canEdit && !noEditParam}
+  {:else if !app.editing && !app.canEdit && !hidePencil}
     <!-- People who can't edit still get to make Panalume their own default page (inside Home Assistant only). -->
     <div class="mine" class:shown={mineReady}>
       {#if mineOpen}<div class="mine-pop"><DefaultPage bind:available={mineReady} /></div>{:else}<div hidden><DefaultPage bind:available={mineReady} /></div>{/if}
@@ -217,6 +225,9 @@
 <div class="toasts">{#each toasts as t (t.id)}<div class="toast">{t.text}</div>{/each}</div>
 <Popup />
 {#if app.config}<Screensaver />{/if}
+{#if app.config && !app.editing && !revealed && (hidePencil || (kioskParam != null ? kioskParam !== '0' : app.config.layouts[app.device]?.kiosk))}
+  <HiddenCorner pin={app.config.layouts[app.device]?.unlock_pin} onunlock={() => { unlockedAt = Date.now(); nowTick = Date.now(); }} />
+{/if}
 <Banner />
 
 <style>
