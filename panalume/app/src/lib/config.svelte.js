@@ -491,19 +491,24 @@ export function otherLayouts() {
 
 /** Put the selected card(s) on another device's layout too, in the same view, in about the
  * same place (scaled to that layout's width), or below its cards if that spot is taken. */
-export function copyToLayout(dev) {
+/** Put the selected card(s) on another device's layout: the same card (so editing it
+ *  changes it on both), or with `separate`, a copy of its own. */
+export function copyToLayout(dev, separate = false) {
   const zone = app.selected?.zone;
   const dst = app.config.layouts[dev];
   if (!zone || !dst) return;
   const src = zoneList(zone);
   const list = zoneList(zone, dst);
-  const ps = selectionSet().map((i) => src[i]).filter((p) => !list.some((q) => q.card === p.card));
+  const ps = selectionSet().map((i) => src[i]).filter((p) => separate || !list.some((q) => q.card === p.card));
   if (!ps.length) return toast(`Already on the ${DEVICES[dev].label.toLowerCase()} layout`);
+  // A separate copy is a new card with the same settings.
+  const newId = new Map(separate ? ps.map((p) => [p.card, uid()]) : []);
+  for (const [old, id] of newId) app.config.cards[id] = { ...$state.snapshot(app.config.cards[old]), id };
   const k = zoneWidth(zone, dst) / (zoneWidth(zone) || 1);
   const W = zoneWidth(zone, dst);
   const copies = ps.map((p) => {
     const w = Math.min(Math.max(GRID * 4, Math.round((p.w * k) / GRID) * GRID), W - GRID * 4);
-    return { ...$state.snapshot(p), x: Math.max(GRID * 2, Math.min(Math.round((p.x * k) / GRID) * GRID, W - w - GRID * 2)), w };
+    return { ...$state.snapshot(p), card: newId.get(p.card) || p.card, x: Math.max(GRID * 2, Math.min(Math.round((p.x * k) / GRID) * GRID, W - w - GRID * 2)), w };
   });
   const group = ps.length > 1 ? uid() : null;
   for (const q of copies) { if (group) q.group = group; else delete q.group; }
@@ -515,7 +520,7 @@ export function copyToLayout(dev) {
   }
   list.push(...copies);
   changed();
-  toast(`Copied ${copies.length > 1 ? copies.length + ' cards' : 'the card'} to the ${DEVICES[dev].label.toLowerCase()} layout`);
+  toast(`${separate ? 'Copied' : 'Put'} ${copies.length > 1 ? copies.length + ' cards' : 'the card'} ${separate ? 'to' : 'on'} the ${DEVICES[dev].label.toLowerCase()} layout${separate ? '' : ' too'}`);
 }
 
 export function copyToView(view) {
@@ -547,6 +552,36 @@ export function copyToView(view) {
   changed();
   const name = viewName(app.config.views.find((v) => v.id === view)) || view;
   toast(`Copied ${ids.size > 1 ? ids.size + ' cards' : 'the card'} to ${name}`);
+}
+
+/** Move the selected card(s) to another view, on every layout they're on: the same
+ *  card, just somewhere else; at the same spot if it's free, otherwise below. */
+export function moveToView(view) {
+  ensureEditable();
+  const zone = app.selected?.zone;
+  if (!zone || zone === view) return;
+  const src = zoneList(zone);
+  const ids = new Set(selectionSet().map((i) => src[i]?.card).filter(Boolean));
+  const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  for (const l of new Set([layout(), ...storedLayouts()])) {
+    const from = l.zones[zone] || [];
+    const ps = from.filter((p) => ids.has(p.card));
+    if (!ps.length) continue;
+    l.zones[zone] = from.filter((p) => !ids.has(p.card));
+    const dst = zoneList(view, l);
+    const moved = ps.map((p) => $state.snapshot(p));
+    const w = zoneWidth(view, l);
+    if (moved.some((q) => q.x + q.w > w || dst.some((r) => hit(q, r)))) {
+      const x0 = Math.min(...moved.map((q) => q.x)), y0 = Math.min(...moved.map((q) => q.y));
+      const bottom = dst.reduce((m, r) => Math.max(m, r.y + r.h), 0);
+      for (const q of moved) { q.x = q.x - x0 + GRID * 2; q.y = q.y - y0 + bottom + GRID * 2; }
+    }
+    dst.push(...moved);
+  }
+  app.selected = null;
+  app.multi = [];
+  changed();
+  toast(`Moved ${ids.size > 1 ? ids.size + ' cards' : 'the card'} to ${viewName(app.config.views.find((v) => v.id === view)) || view}`);
 }
 
 export function isPlacedAnywhere(cardId) {
