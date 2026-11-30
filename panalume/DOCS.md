@@ -12,6 +12,12 @@ Open **Panalume** in the HA sidebar. Press the faint pencil (top-right) or **E**
 
 Config is stored in the app's `/data/dashboard.json` (Layout → Export for a backup).
 
+## Light effects
+
+On a Light card’s full layout, enable **Effect picker** to select effects published by the light’s `effect_list`. Effects are optional and hidden when the light does not publish any. The picker keeps the integration’s effect names and order, including any stop option it provides; choosing an effect calls `light.turn_on` with that effect.
+
+For quick access, enter up to three **Favourite effects**, one exact name per line, in the order you want. Unsupported and duplicate names are skipped. Leave favourites empty for just the picker. Controls are disabled while the light is unavailable. “Simple when off” hides them while off; button-style layouts are unchanged. Resize the card to leave room for the extra controls.
+
 ## Energy cards
 
 Added from **Add → Energy**; entities are auto-detected for the Octopus Energy and myenergi integrations (editable after).
