@@ -77,7 +77,9 @@ export function pickShelf({ favorites = [], mostPlayed = [], lastPlayed = [] }) 
  * `offered` is every speaker on the card: one that is grouped with the leader
  * but no longer chosen is taken out of the group.
  */
-export function planPlay(selected, getState, offered = []) {
+/** With `takeOver`, speakers already playing something are taken over (the new choice
+ *  replaces it, or they join the group) instead of having it queued after. */
+export function planPlay(selected, getState, offered = [], takeOver = false) {
   const usable = [...new Set(selected)].filter((id) => {
     const st = getState(id);
     return st && isMaPlayer(st) && st.state !== 'unavailable' && st.state !== 'unknown';
@@ -90,13 +92,13 @@ export function planPlay(selected, getState, offered = []) {
   const leader = usable.find(playing) ?? usable.find((id) => isGroupPlayer(getState(id))) ?? usable[0];
   const lead = getState(leader);
   const join = [];
-  const plays = [{ entity_id: leader, enqueue: playing(leader) ? 'add' : 'play' }];
+  const plays = [{ entity_id: leader, enqueue: playing(leader) ? (takeOver ? 'replace' : 'add') : 'play' }];
   for (const id of usable) {
     if (id === leader || together(leader, id)) continue;
     // A speaker playing something else keeps it: queue there rather than join and cut it off.
-    if (playing(id)) plays.push({ entity_id: id, enqueue: 'add' });
+    if (playing(id) && !takeOver) plays.push({ entity_id: id, enqueue: 'add' });
     else if (canJoin(lead) && canJoin(getState(id))) join.push(id);
-    else plays.push({ entity_id: id, enqueue: 'play' });
+    else plays.push({ entity_id: id, enqueue: playing(id) ? 'replace' : 'play' });
   }
   const unjoin = members(leader).filter((id) => id !== leader && offered.includes(id) && !selected.includes(id));
   return { leader, join, unjoin, plays };

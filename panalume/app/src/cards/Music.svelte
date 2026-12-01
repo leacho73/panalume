@@ -63,6 +63,13 @@
     const last = (loadLast(card.id) || []).filter((id) => offered.includes(id));
     selected = last.length ? last : (props.default_players || []).filter((id) => offered.includes(id));
   });
+  // Speakers already playing something (#175): shown on their chips, and with Take over
+  // the next tile replaces what they're playing rather than queueing after it.
+  let takeOver = $state(false);
+  const busy = (id) => states.get(id)?.state === 'playing';
+  const nowOn = (id) => { const a = states.get(id)?.attributes || {}; return [a.media_title, a.media_artist].filter(Boolean).join(' · '); };
+  const busyChosen = $derived((selected || []).filter(busy));
+
   function toggle(id) {
     selected = selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id];
     saveLast(card.id, selected);
@@ -141,7 +148,7 @@
 
   // Tap: add to the queue of whatever is playing, or start it if nothing is.
   async function play(tile) {
-    const plan = planPlay(selected || [], (id) => states.get(id), offered);
+    const plan = planPlay(selected || [], (id) => states.get(id), offered, takeOver);
     if (!plan) return toast('Pick a speaker');
     // callService shows its own error toast and resolves undefined when a call fails.
     for (const id of plan.unjoin) await callService('media_player', 'unjoin', {}, { entity_id: id });
@@ -173,7 +180,7 @@
     <div class="chips" data-stop>
       {#each allChips as c (c.id)}
         {#if c.usable}
-          <button class="chip" class:on={selected?.includes(c.id)} onclick={() => toggle(c.id)}>{name(states.get(c.id)) || c.id}</button>
+          <button class="chip" class:on={selected?.includes(c.id)} class:busy={busy(c.id)} onclick={() => toggle(c.id)} title={busy(c.id) ? `Playing ${nowOn(c.id)}` : ''}>{name(states.get(c.id)) || c.id}{#if busy(c.id)}<span class="np">♪ {nowOn(c.id)}</span>{/if}</button>
         {:else if c.reason === 'unavailable'}
           <button class="chip off" class:on={selected?.includes(c.id)} disabled title="{c.id} is switched off or unreachable">{name(states.get(c.id)) || c.id} · off</button>
         {:else}
@@ -182,7 +189,9 @@
       {:else}
         <span class="hint">Pick the speakers to offer in the card's settings.</span>
       {/each}
+      {#if busyChosen.length}<button class="chip take" class:on={takeOver} onclick={() => (takeOver = !takeOver)} title="Replace what's playing on the chosen speakers, instead of adding to their queue">Take over</button>{/if}
     </div>
+    {#if busyChosen.length}<div class="busyline">{busyChosen.map((id) => name(states.get(id)) || id).join(', ')} {busyChosen.length > 1 ? 'are' : 'is'} playing: {takeOver ? 'your choice will replace it' : 'your choice goes on after (Take over to replace it)'}.</div>{/if}
     <div class="rows" data-stop>
       {#if results && searching && !results.length}<div class="hint">Searching…</div>{/if}
       {#if results && !searching && !results.length}<div class="hint">{searchError || 'No results'}</div>{/if}
@@ -224,6 +233,10 @@
   .chip { background: none; color: inherit; font: inherit; font-size: .85em; border: 1px solid rgba(255,255,255,.25); border-radius: 999px; padding: 6px 12px; }
   .chip.on { background: var(--accent); border-color: var(--accent); color: #000; font-weight: 600; }
   .chip.off { opacity: .45; border-style: dashed; }
+  .chip.busy:not(.on) { border-color: color-mix(in srgb, var(--accent) 60%, transparent); }
+  .chip .np { margin-left: 6px; opacity: .75; font-weight: 400; max-width: 12em; display: inline-block; vertical-align: bottom; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chip.take { border-style: dashed; }
+  .busyline { font-size: .78em; color: var(--muted); }
   .rows { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
   .label { color: var(--muted); font-size: .8em; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
