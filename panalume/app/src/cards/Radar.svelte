@@ -7,10 +7,10 @@
     watch: () => ['zone.home'],
     fields: [
       { key: 'name', label: 'Title', type: 'text' },
-      { key: 'source', label: 'Radar', type: 'select', options: [{ value: 'tiles', label: 'Tiles from RainViewer' }, { value: 'image', label: 'A radar image from a camera' }], hint: 'A camera that already carries the map and the loop — Environment Canada publishes one per weather station, with a nowcast up to 72 minutes ahead, at any radius. The settings below apply to the RainViewer choice only.' },
+      { key: 'source', label: 'Radar', type: 'select', options: [{ value: 'tiles', label: 'Tiles from RainViewer' }, { value: 'nws', label: 'Tiles from NOAA / NWS (USA, more detailed)' }, { value: 'image', label: 'A radar image from a camera' }], hint: 'NOAA / NWS is the US National Weather Service\'s own radar mosaic (the lower 48, Alaska, Hawaii and Puerto Rico), sharper than RainViewer\'s and allowing a closer zoom (up to 10). A camera that already carries the map and the loop — Environment Canada publishes one per weather station, with a nowcast up to 72 minutes ahead, at any radius. The settings below apply to the RainViewer choice only.' },
       { key: 'image', label: 'Radar camera', type: 'entity', domain: 'camera', hint: 'For example the radar camera the Environment Canada integration adds for your station. The card draws what the camera publishes; nothing is fetched from outside Home Assistant and no key is needed.' },
-      { key: 'network', label: 'Load radar tiles from RainViewer (this card stays empty until it is ticked)', type: 'bool', hint: 'Tiles and the frame list come from api.rainviewer.com. Nothing is fetched while this is off.' },
-      { key: 'zoom', label: 'Zoom (5 = province, 7 = closest RainViewer allows)', type: 'number', hint: 'The public tile endpoint answers up to 7; anything higher returns its “zoom not supported” image, so the card holds at 7.' },
+      { key: 'network', label: 'Load radar tiles from the internet (this card stays empty until it is ticked)', type: 'bool', hint: 'Tiles come from api.rainviewer.com, or with NOAA / NWS from mapservices.weather.noaa.gov. Nothing is fetched while this is off.' },
+      { key: 'zoom', label: 'Zoom (5 = province, 7 = closest RainViewer allows, 10 with NOAA)', type: 'number', hint: 'The public tile endpoint answers up to 7; anything higher returns its “zoom not supported” image, so the card holds at 7.' },
       { key: 'base', label: 'Base map under the radar', type: 'select', section: 'base', options: [{ value: 'satellite', label: 'Satellite (aerial)' }, { value: 'streets', label: 'Streets' }, { value: 'off', label: 'None (plain grid)' }], hint: 'Aerial tiles come from Esri World Imagery, streets from OpenStreetMap. Both load only while the network switch above is on.' },
       { key: 'center', label: 'Centre: latitude, longitude (blank = home)', type: 'text', placeholder: 'e.g. 51.5, -0.12' },
       { key: 'marker', label: 'Home marker', type: 'bool', section: 'marker' },
@@ -18,7 +18,7 @@
       { key: 'color', label: 'Colour scheme', type: 'select', options: [{ value: '2', label: 'Universal blue' }, { value: '4', label: 'The Weather Channel' }, { value: '6', label: 'NEXRAD' }, { value: '8', label: 'Dark Sky' }, { value: '0', label: 'Black and white' }] },
       { key: 'smooth', label: 'Smooth the radar', type: 'bool' },
       { key: 'snow', label: 'Show snow', type: 'bool' },
-      { key: 'credit', label: 'RainViewer credit', type: 'bool', section: 'credit' },
+      { key: 'credit', label: 'Radar and map credits', type: 'bool', section: 'credit' },
       { key: 'pinch', label: 'Pinch or scroll to zoom in', type: 'bool', hint: 'Zoom into the radar on the card, then drag to move around. On a phone, one finger still scrolls the dashboard until you zoom in.' },
     ],
   };
@@ -66,6 +66,11 @@
   // Its picture URL carries an access token that is only valid while the entity lives,
   // so read it from the entity and re-request when the image updates.
   const imgMode = $derived(props.source === 'image');
+  // NOAA / NWS radar (#134): the National Weather Service's MRMS mosaic, drawn per tile
+  // from its map service; it has no frame list, so it's refreshed every five minutes.
+  const nws = $derived(props.source === 'nws');
+  let nwsTick = $state(Math.floor(Date.now() / 300e3));
+  $effect(() => { if (!nws || !on) return; const i = setInterval(() => (nwsTick = Math.floor(Date.now() / 300e3)), 60e3); return () => clearInterval(i); });
   // Credit whoever the camera says the picture is from, rather than assuming one source.
   const camCredit = $derived(String(states.get(props.image)?.attributes?.attribution || '').replace(/^Data provided by /i, ''));
   const cam = $derived(props.image ? states.get(String(props.image)) : undefined);
@@ -80,7 +85,7 @@
 
   $effect(() => {
     // Off, or showing a camera instead: nothing is fetched from RainViewer.
-    if (!on || imgMode) {
+    if (!on || imgMode || nws) {
       map = null;
       failed = false;
       return;
@@ -105,7 +110,7 @@
     if (m) return { lat: Number(m[1]), lon: Number(m[2]) };
     return home.latitude != null ? { lat: home.latitude, lon: home.longitude } : null;
   });
-  const z = $derived(Math.max(2, Math.min(7, Number(props.zoom) || 6)));
+  const z = $derived(Math.max(2, Math.min(nws ? 10 : 7, Number(props.zoom) || 6)));
 
   // Web Mercator in tile units: whole number = a tile corner, fraction = inside it.
   function project(lat, lon) {
@@ -146,7 +151,15 @@
     return slots.map((s) => ({ key: `${baseKind}/${z}/${s.tx}/${s.y}`, src: url(s.tx, s.y), left: s.left, top: s.top }));
   });
 
+  // A tile's corners in Web Mercator metres, for the NOAA map service.
+  const NWS = 'https://mapservices.weather.noaa.gov/eventdriven/rest/services/radar/radar_base_reflectivity/MapServer/export';
+  function bbox(x, y) {
+    const ex = 20037508.342789244, size = (2 * ex) / 2 ** z;
+    const minx = -ex + x * size, maxy = ex - y * size;
+    return `${minx},${maxy - size},${minx + size},${maxy}`;
+  }
   const layer = $derived.by(() => {
+    if (nws && on) return slots.map((s) => ({ key: `nws/${nwsTick}/${z}/${s.x}/${s.y}`, src: `${NWS}?bbox=${bbox(s.tx, s.y)}&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&f=image&_=${nwsTick}`, left: s.left, top: s.top }));
     if (!map || !frame || !on) return [];
     const color = String(props.color || '2');
     const smooth = props.smooth === false ? 0 : 1;
@@ -158,7 +171,7 @@
       top: s.top,
     }));
   });
-  const stamp = $derived(frame ? new Date(frame.time * 1000) : null);
+  const stamp = $derived(nws ? new Date(nwsTick * 300e3) : frame ? new Date(frame.time * 1000) : null);
   const hhmm = $derived(stamp ? stamp.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) : '');
 </script>
 
@@ -183,11 +196,11 @@
     <div class="off">
       <Icon icon="mdi:radar" size="1.7em" />
       <span>Radar is off</span>
-      <small>Turn on “Load radar tiles” in this card's settings to fetch the last frame from RainViewer.</small>
+      <small>Turn on “Load radar tiles” in this card's settings to fetch the latest radar from {nws ? 'NOAA / NWS' : 'RainViewer'}.</small>
     </div>
   {:else if failed}
     <div class="off"><Icon icon="mdi:cloud-off-outline" size="1.7em" /><span>No radar reachable</span><small>RainViewer did not answer. The card will try again in five minutes.</small></div>
-  {:else if !map || !centre}
+  {:else if (!map && !nws) || !centre}
     <div class="off"><Icon icon="mdi:progress-clock" size="1.7em" /><span>Loading radar…</span></div>
   {:else}
     <!-- The map and the home marker zoom together; the time and credits stay put. -->
@@ -218,7 +231,7 @@
         {:else if baseKind === 'streets'}
           <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a><span>·</span>
         {/if}
-        <a href="https://www.rainviewer.com/api.html" target="_blank" rel="noreferrer">RainViewer</a>
+        {#if nws}<a href="https://www.weather.gov/radar" target="_blank" rel="noreferrer">NOAA / NWS</a>{:else}<a href="https://www.rainviewer.com/api.html" target="_blank" rel="noreferrer">RainViewer</a>{/if}
       </div>
     {/if}
   {/if}
