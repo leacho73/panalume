@@ -12,6 +12,7 @@
       { key: 'name', label: 'Name', type: 'text' },
       { key: 'icon', label: 'Icon', type: 'icon' },
       { key: 'layout', label: 'Layout', type: 'select', options: [{ value: '', label: 'Full (slider and colours)' }, { value: 'vertical', label: 'Vertical (like a button)' }, { value: 'horizontal', label: 'Horizontal (like a button)' }, { value: 'icon', label: 'Icon (like a button)' }], hint: 'The button-style layouts match Button cards beside them. Tap to switch the light, hold for brightness and colours.' },
+      { key: 'icon_name', label: 'Name with the Icon layout', type: 'select', options: [{ value: '', label: 'Hidden' }, { value: 'below', label: 'Below the icon' }, { value: 'above', label: 'Above the icon' }], hint: 'The Icon layout shows just the icon unless you pick a place for the name here.' },
       { key: 'effects', label: 'Effect picker', type: 'bool', hint: 'Show effects published by the light. Only the full layout shows effects.' },
       { key: 'effect_favourites', label: 'Favourite effects (one per line)', type: 'textarea', hint: 'Up to three quick buttons, in this order. Names must match the light’s effects exactly; unsupported names are skipped. Leave blank for just the picker.' },
       { key: 'simple_off', label: 'Simple when off', type: 'bool', hint: "When the light's off the card shows just its name and icon (tap to turn it on); the rest appears once it's on." },
@@ -67,12 +68,17 @@
   const compact = $derived(h < 150);
   // Button-style layouts, to sit alongside Button cards.
   const tile = $derived(['vertical', 'horizontal', 'icon'].includes(props.layout) ? props.layout : '');
+  // The Icon layout's name, if the card asks for it: 'below' or 'above' the icon.
+  const iconName = $derived(tile === 'icon' && ['below', 'above'].includes(props.icon_name) ? props.icon_name : '');
   const stateLine = $derived(on ? (dimmable ? `${pct}%` : stateWord('light', null, 'on') || 'On') : e?.state === 'off' ? stateWord('light', null, 'off') || 'Off' : e?.state || '—');
 </script>
 
 {#if tile}
-<div class="tile {tile}" class:on style="--lc:{color}">
+<div class="tile {tile}" class:on class:named={iconName} style="--lc:{color}">
+  {#if show('glow')}<div class="glow" style="opacity:{on ? 0.25 + (pct / 100) * 0.75 : 0}"></div>{/if}
+  {#if iconName === 'above'}<div class="name">{t(props.name) || name(e)}</div>{/if}
   <div class="tic"><Icon icon={t(props.icon) || entityIcon(e)} size={tile === 'icon' ? '2.4em' : '1.6em'} /></div>
+  {#if iconName === 'below'}<div class="name">{t(props.name) || name(e)}</div>{/if}
   {#if tile !== 'icon'}
     <div class="txt">
       <div class="name">{t(props.name) || name(e)}</div>
@@ -169,11 +175,14 @@
   .quick button:active { transform: scale(.88); }
   .warm { background: #ffb46b; } .neutral { background: #fff1dc; } .cool { background: #cfe3ff; }
   /* The button-style layouts: the same shapes as the Button card. */
-  .tile { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; min-width: 0; }
+  .tile { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; min-width: 0; isolation: isolate; }
   .tile.horizontal { flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px; }
   .tile.icon { align-items: center; justify-content: center; }
   .tic { width: 2.6em; height: 2.6em; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.08); color: var(--muted); transition: all .25s; flex: none; }
   .tile.icon .tic { width: auto; height: auto; background: none; }
+  .tile.icon .glow { background: radial-gradient(70% 90% at 50% 45%, color-mix(in srgb, var(--lc) 45%, transparent), transparent 70%); }
+  .tile.icon.named { gap: 4px; }
+  .tile.icon .name { max-width: 100%; text-align: center; font-size: .9em; }
   .tile.on .tic { background: color-mix(in srgb, var(--lc) 22%, transparent); color: var(--lc); }
   .tile.icon.on .tic { background: none; }
   .tile .state { font-size: .88em; margin-top: 2px; }
