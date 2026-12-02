@@ -8,7 +8,7 @@
   // Finds a tide sensor, with a sea temperature and wind beside it when there are any.
   function autofill() {
     const ids = [...states.keys()];
-    const tide = ids.find((id) => id.startsWith('sensor.') && listOf(states.get(id))) || ids.find((id) => /^sensor\..*tide/.test(id) && states.get(id)?.attributes?.high_tide_time);
+    const tide = ids.find((id) => id.startsWith('sensor.') && listOf(states.get(id))) || ids.find((id) => /^sensor\..*tide/.test(id) && (states.get(id)?.attributes?.high_tide_time || states.get(id)?.attributes?.high_tide_time_utc));
     if (!tide) return {};
     const temp = ids.find((id) => id.startsWith('sensor.') && /(sea|water|surf)_?(surface_)?temp/.test(id)) || '';
     const speed = ids.find((id) => id.startsWith('sensor.') && /wind_speed$/.test(id)) || '';
@@ -21,7 +21,7 @@
     infoEntity: (p) => p.entity,
     sections: [{ key: 'head', label: 'Title' }, { key: 'now', label: 'Height now' }, { key: 'next', label: 'Next high and low' }, { key: 'conditions', label: 'Sea temperature and wind' }, { key: 'graph', label: 'Tide graph' }],
     fields: [
-      { key: 'entity', label: 'Tide sensor', type: 'entity', domain: 'sensor', hint: "UK Hydrographic Office tides (the ukho_tides integration) works as it is. Any tide sensor that lists its high and low tides as an attribute works too, as does Home Assistant's NOAA tides sensor (next high and low only)." },
+      { key: 'entity', label: 'Tide sensor', type: 'entity', domain: 'sensor', hint: "UK Hydrographic Office tides (the ukho_tides integration) works as it is. Any tide sensor that lists its high and low tides as an attribute works too, as do WorldTides (worldtidesinfocustom) and Home Assistant's NOAA tides sensor, which give the next high and low only." },
       { key: 'name', label: 'Name (blank = the sensor\'s, without "Tide")', type: 'text', section: 'head' },
       { key: 'days', label: 'Graph days (1 to 7)', type: 'number', section: 'graph', hint: 'As far ahead as the sensor gives tides for.' },
       { key: 'height_unit', label: 'Heights in', type: 'select', options: [{ value: '', label: 'Metres' }, { value: 'ft', label: 'Feet' }] },
@@ -54,7 +54,8 @@
     const s = String(v ?? '').trim();
     if (!s) return NaN;
     if (/^\d+(\.\d+)?$/.test(s)) return when(Number(s));
-    const iso = s.replace(' ', 'T');
+    // "+0000" as "+00:00", which every browser reads (WorldTides gives the first).
+    const iso = s.replace(' ', 'T').replace(/([+-]\d\d)(\d\d)$/, '$1:$2');
     return Date.parse(/[zZ]|[+-]\d\d:?\d\d$/.test(iso) ? iso : iso + 'Z');
   }
   const pick = (o, keys) => { for (const k of keys) if (o?.[k] != null && o[k] !== '') return o[k]; };
@@ -70,12 +71,16 @@
         ? { at: when(r[0]), h: metres(r[1]), type: r[2] }
         : { at: when(pick(r, ['DateTime', 'dateTime', 'eventDate', 'datetime', 'timestamp', 'time', 'time_local', 'time_utc', 'date'])), h: metres(pick(r, ['Height', 'height', 'height_m', 'value', 'level', 'water_level', 'prediction'])), type: pick(r, ['type', 'eventType', 'EventType', 'tideType', 'tide_type', 'tide']) });
     } else {
-      // Only the next high and low: Home Assistant's NOAA tides, or the UKHO sensor's own.
+      // Only the next high and low: Home Assistant's NOAA tides, WorldTides
+      // (worldtidesinfocustom), or the UKHO sensor's own.
       const a = e.attributes;
       rows = [
-        { at: when(a.high_tide_time ?? a.next_high_tide_at), h: metres(a.high_tide_height ?? a.next_high_tide_height), type: 'high' },
-        { at: when(a.low_tide_time ?? a.next_low_tide_at), h: metres(a.low_tide_height ?? a.next_low_tide_height), type: 'low' },
-      ];
+        { at: when(a.high_tide_time_utc ?? a.high_tide_time ?? a.next_high_tide_at), h: metres(a.high_tide_height ?? a.next_high_tide_height), type: 'high' },
+        { at: when(a.low_tide_time_utc ?? a.low_tide_time ?? a.next_low_tide_at), h: metres(a.low_tide_height ?? a.next_low_tide_height), type: 'low' },
+      ].filter((r) => Number.isFinite(r.at) && r.h != null).sort((x, y) => x.at - y.at);
+      // The turning point before them, the same tide as the later one, half a tide
+      // earlier: enough to draw the curve through now and work out the height.
+      if (rows.length === 2 && rows[0].type !== rows[1].type) rows.unshift({ at: 2 * rows[0].at - rows[1].at, h: rows[1].h, type: rows[1].type, guess: true });
     }
     rows = rows.filter((r) => Number.isFinite(r.at) && r.h != null).sort((a, b) => a.at - b.at);
     return rows.map((r, i) => {
@@ -88,7 +93,7 @@
     });
   });
 
-  const srcUnit = $derived(/ft|feet/i.test(e?.attributes?.unit_of_measurement || e?.attributes?.unit || '') ? 'ft' : 'm');
+  const srcUnit = $derived(/ft|feet|imperial/i.test(e?.attributes?.unit_of_measurement || e?.attributes?.unit || e?.attributes?.['Unit displayed'] || '') ? 'ft' : 'm');
   const unit = $derived(props.height_unit === 'ft' ? 'ft' : 'm');
   const conv = (h) => (srcUnit === unit ? h : unit === 'ft' ? h * 3.28084 : h / 3.28084);
   const fmtH = (h) => (h == null ? '—' : conv(h).toFixed(1));
@@ -102,10 +107,11 @@
     return null;
   }
   const now = $derived(clock.now);
-  const hNow = $derived(heightAt(now));
+  // The sensor's own height now where it gives one (WorldTides), else from the curve.
+  const hNow = $derived(metres(e?.attributes?.current_height) ?? heightAt(now));
   const nextIdx = $derived(tides.findIndex((x) => x.at > now));
   const next = $derived(nextIdx >= 0 ? tides[nextIdx] : null);
-  const rising = $derived(next ? next.high : /ris/i.test(e?.state || '') ? true : /fall/i.test(e?.state || '') ? false : null);
+  const rising = $derived(next ? next.high : /ris|up/i.test(e?.attributes?.tide_tendancy || e?.state || '') ? true : /fall|down/i.test(e?.attributes?.tide_tendancy || e?.state || '') ? false : null);
   const nextHigh = $derived(tides.find((x) => x.at > now && x.high));
   const nextLow = $derived(tides.find((x) => x.at > now && !x.high));
   const hm = (ms) => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -162,7 +168,7 @@
     const line = 'M' + pts.join('L');
     const area = `${line}L${gw},${gh}L0,${gh}Z`;
     // Labels for the turning points, as many as fit without crowding.
-    const marks = tides.filter((x) => x.at >= start && x.at <= end).map((x) => ({ x: X(x.at), y: Y(x.h), high: x.high, label: hm(x.at) }));
+    const marks = tides.filter((x) => !x.guess && x.at >= start && x.at <= end).map((x) => ({ x: X(x.at), y: Y(x.h), high: x.high, label: hm(x.at) }));
     // Highs and lows alternate, so leave room for a label on each row.
     const labels = [];
     for (const m of marks) { const last = labels.findLast((l) => l.high === m.high); if (!last || m.x - last.x >= m.label.length * 6.5 + 10) labels.push(m); }
