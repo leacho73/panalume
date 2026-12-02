@@ -83,6 +83,14 @@
           </select>
         </div>
         <div class="f">
+          <label for="mk-{i}-hold">Hold</label>
+          <select id="mk-{i}-hold" value={m.hold || 'more-info'} onchange={(e) => patch(i, 'hold', e.currentTarget.value)}>
+            <option value="more-info">More info</option>
+            <option value="toggle">Toggle</option>
+            <option value="none">Nothing</option>
+          </select>
+        </div>
+        <div class="f">
           <label for="mk-{i}-size">Size</label>
           <input id="mk-{i}-size" type="number" min="12" max="80" step="2" value={m.size ?? 24} oninput={(e) => patch(i, 'size', e.currentTarget.value)} />
         </div>
