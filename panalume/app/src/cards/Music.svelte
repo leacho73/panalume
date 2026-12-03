@@ -148,7 +148,7 @@
 
   // Tap: add to the queue of whatever is playing, or start it if nothing is.
   async function play(tile) {
-    const plan = planPlay(selected || [], (id) => states.get(id), offered, takeOver);
+    const plan = planPlay(selected || [], (id) => states.get(id), offered, takeOver, tile.type === 'radio');
     if (!plan) return toast('Pick a speaker');
     // callService shows its own error toast and resolves undefined when a call fails.
     for (const id of plan.unjoin) await callService('media_player', 'unjoin', {}, { entity_id: id });
@@ -191,7 +191,7 @@
       {/each}
       {#if busyChosen.length}<button class="chip take" class:on={takeOver} onclick={() => (takeOver = !takeOver)} title="Replace what's playing on the chosen speakers, instead of adding to their queue">Take over</button>{/if}
     </div>
-    {#if busyChosen.length}<div class="busyline">{busyChosen.map((id) => name(states.get(id)) || id).join(', ')} {busyChosen.length > 1 ? 'are' : 'is'} playing: {takeOver ? 'your choice will replace it' : 'your choice goes on after (Take over to replace it)'}.</div>{/if}
+    {#if busyChosen.length}<div class="busyline">{busyChosen.map((id) => name(states.get(id)) || id).join(', ')} {busyChosen.length > 1 ? 'are' : 'is'} playing: {takeOver ? 'your choice will replace it' : 'albums and playlists go on after it, radio starts now (Take over to replace it)'}.</div>{/if}
     <div class="rows" data-stop>
       {#if results && searching && !results.length}<div class="hint">Searching…</div>{/if}
       {#if results && !searching && !results.length}<div class="hint">{searchError || 'No results'}</div>{/if}
