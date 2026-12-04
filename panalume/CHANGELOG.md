@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.43.0
+
+- **Tide card** (thanks, [@lunarjpg](https://github.com/lunarjpg)). The tide at your beach: the height now and whether it's rising or falling, the next high and low tides, the sea temperature and wind, and a graph of up to 7 days with now marked on it. Made for the UK Hydrographic Office tides integration; other tide sensors that list their tide times work too. Metres or feet, °C or °F, and wind in mph, km/h, m/s or knots.
+- **Tide card with WorldTides** (thanks, [@DaveCBr](https://github.com/DaveCBr)). The Tide card also reads the WorldTides integration, for tides outside the UK: the height now, rising or falling, and the next high and low, measured from whichever datum you've set in WorldTides (MLLW, for example).
+- **Oil tank card** (thanks, [@dhcrees](https://github.com/dhcrees)). Heating oil in a picture of the tank, green, yellow or red at the levels you choose, with the litres left, the usage, roughly when it'll run out and when it was last read. Made for Kingspan's Watchman SENSiT, and it finds the tank by itself.
+- **Fridge card** (thanks, [@JizzMann](https://github.com/JizzMann)). The fridge and freezer temperatures with − and + to change them, the door with a warning when it's left open, and switches such as Express cool. Made for LG ThinQ fridges, and it finds them by itself.
+- **Area Status card** (thanks, [@Hollako](https://github.com/Hollako)). One area at a glance, with indicators such as lights on, temperature, motion and open doors, found automatically from the things in that area.
+- **Light effects** (thanks, [@j4mesw2](https://github.com/j4mesw2)). The Light card can show a picker for the light's own effects, with up to three favourites as buttons.
+- **Light card glow** (thanks, [@JizzMann](https://github.com/JizzMann)). The button-style layouts now glow in the light's colour like the full card, and the Icon layout can show the name above or below the icon.
+- **Hold on Picture elements** (thanks, [@jobjunire](https://github.com/jobjunire)). Each element has a hold action as well as a tap, so a light on a floorplan can switch on a tap and open its controls when you hold it.
+- **Saved styles** (thanks, [@8ctvfhjs59-ctrl](https://github.com/8ctvfhjs59-ctrl)). Copy a card's style and paste it onto another, or save it as a named style that any card can use, so changing it once changes them all (**Theme → Saved styles**).
+- **Card buttons** (thanks, [@8ctvfhjs59-ctrl](https://github.com/8ctvfhjs59-ctrl)). Clearer names, a new **Move to view**, and **Copy to layout** asks whether it's the same card (change one, both change) or a separate copy.
+- **Hidden corner for kiosks** (thanks, [@DaveCBr](https://github.com/DaveCBr)). Hide the edit pencil on a device, and press and hold the top-right corner to bring it and Home Assistant's header back, with an optional PIN.
+- **Music card** (thanks, [@DaveCBr](https://github.com/DaveCBr)). Speakers that are already playing something show it, and **Take over** moves them to what you're starting.
+- **Radio stations on the Music card** (thanks, [@Pissbirne](https://github.com/Pissbirne)). Tapping a station while a speaker is already playing now starts it straight away, instead of queueing it behind a stream that never ends.
+- **NOAA / NWS weather radar** (thanks, [@DaveCBr](https://github.com/DaveCBr)). The Weather radar card can use the US National Weather Service's own radar, sharper than RainViewer's and with a closer zoom.
+- **Home Assistant pages in the app** (thanks, [@h5mk2mtnhc-ux](https://github.com/h5mk2mtnhc-ux)). A Web page card showing one of Home Assistant's own dashboards now signs in inside the iPhone and Android apps, instead of staying on "Loading".
+- **Narrow navigation bars** show the icons on their own when there isn't room for the names, instead of cutting the names short.
+
 ## 0.42.0
 
 - **Banners from Home Assistant** (thanks, [@Pissbirne](https://github.com/Pissbirne)). An automation fires a `panalume_notify` event and every screen shows a message over the whole dashboard, whatever view is open: a title, an icon, info / warning / critical, and how many seconds it stays. Messages that arrive together queue, a banner wakes the screensaver, and one can go to a single named screen (**Layout → This screen's name**) or to one Home Assistant user.
