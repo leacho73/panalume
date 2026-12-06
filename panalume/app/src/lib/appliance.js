@@ -1,6 +1,7 @@
 // Shared settings and auto-detection for the washing machine, dishwasher and
 // tumble dryer cards (components/Appliance.svelte draws them).
 import { states } from './ha.svelte.js';
+import { deviceSiblings } from './names.svelte.js';
 
 export const KINDS = {
   washer: { name: 'Washing machine', icon: 'mdi:washing-machine', color: '#4fb4ff' },
@@ -24,6 +25,8 @@ const leak = (re) => keys().find((k) => /^binary_sensor\..*(leak|water)/.test(k)
 export const AUTOFILL = {
   // Samsung SmartThings washer (or any "<x>_machine_state" + "<x>_job_state").
   washer() {
+    const miele = AUTOFILL.mieleWasher();
+    if (miele.state) return miele;
     const p = keys().map((k) => k.match(/^sensor\.(.+)_machine_state$/)?.[1]).find((x) => x && states.has(`sensor.${x}_job_state`) && !/dry/.test(x));
     if (!p) return {};
     return {
@@ -35,6 +38,33 @@ export const AUTOFILL = {
       options: [`select.${p}_spin_level`, `select.${p}_water_temperature`, `number.${p}_rinse_cycles`].filter(has),
       alerts: [],
       leak: leak(/wash/),
+    };
+  },
+  // Miele (Home Assistant's own integration): the status sensor's list of states gives it
+  // away, then the rest comes from the same device, whatever language the ids are in
+  // (Danish "_dor", "_programtrin"…) and with or without the area in front (#222).
+  mieleWasher() {
+    const isStatus = (id) => id.startsWith('sensor.') && [].concat(states.get(id)?.attributes.options || []).includes('program_ended');
+    const washy = (id) => /wash|vask|wasch|lave|lava|tvatt|pesu/.test(id) && !/dish|opvask|geschirr|spul|vaissel/.test(id);
+    const st = keys().filter(isStatus).find(washy);
+    if (!st) return {};
+    const base = st.split('.')[1].replace(/_(status|state|tilstand)$/, '');
+    const sib = deviceSiblings(st);
+    const pool = sib.length ? sib : keys().filter((k) => k.includes(base));
+    const dc = (id) => states.get(id)?.attributes.device_class;
+    const pick = (dom, re, cls) => pool.find((id) => id.startsWith(dom + '.') && (re ? re.test(id) : true) && (!cls || dc(id) === cls)) || '';
+    const phase = pick('sensor', /phase|programtrin|programmphase|fase/);
+    const program = pool.find((id) => id.startsWith('sensor.') && /_program(me)?$|_programm$/.test(id)) || '';
+    return {
+      name: device(st, /\s*(status|tilstand)$/i),
+      state: st, program, phase,
+      remaining: pick('sensor', /remaining|resttid|restzeit|restant/),
+      finish: pick('sensor', /finish|_end|slut|ende/, 'timestamp') || pick('sensor', /finish|_end|slut|ende/),
+      door: pick('binary_sensor', null, 'door') || pick('binary_sensor', /door|_dor$|tur|porte/),
+      options: [pick('sensor', /spin|centrifuger|schleuder|essorage/), pick('sensor', /target_temperature|temperatur/), ...pool.filter((id) => /twindos/.test(id))].filter(Boolean),
+      alerts: [pick('binary_sensor', null, 'problem')].filter(Boolean),
+      stop: pick('button', /stop/),
+      leak: leak(/wash|vask/),
     };
   },
   // LG ThinQ dishwasher: "<x>_current_status" + "<x>_current_cycle", the time left
