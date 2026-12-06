@@ -125,7 +125,7 @@ export function layout(dev = app.device) {
   if (l.mode === 'same') return ls.tablet;
   // Outside editing, hidden cards are left out of the automatic phone layout, so
   // the rest close up (and small cards re-pair) instead of leaving gaps.
-  return reflow(ls.tablet, l.width, app.config.views, app.config.cards, app.editing ? null : (p) => cardHidden(app.config.cards[p.card]));
+  return reflow(ls.tablet, l.width, app.config.views, app.config.cards, app.editing ? null : (p) => cardHidden(app.config.cards[p.card]), !!l.pin_nav);
 }
 
 /** Which stored layout edits on this device go to. */
