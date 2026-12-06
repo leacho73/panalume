@@ -66,6 +66,7 @@
       const f = (meta.fields || []).find((f) => f.type === 'entity' && card.props?.[f.key] && !String(card.props[f.key]).includes('{'));
       if (f) entity = card.props[f.key];
     }
+    if (kind === 'default' && which === 'double_tap') return;
     if (kind === 'default') kind = which === 'tap' ? meta.tap || 'more-info' : meta.hold || 'more-info';
     if (kind === 'toggle') {
       const e = ent(entity);
@@ -99,7 +100,7 @@
   }
 
   // Start rendering templated addresses now, so they're ready by the time of the tap.
-  $effect(() => { for (const a of [card.tap, card.hold]) if (a?.action === 'ha-page' || a?.action === 'url') t(a.path ?? a.url); });
+  $effect(() => { for (const a of [card.tap, card.hold, card.double_tap]) if (a?.action === 'ha-page' || a?.action === 'url') t(a.path ?? a.url); });
 
   // Tap / hold detection that ignores interactive children (sliders, buttons).
   let holdTimer, held, startX, startY;
@@ -112,18 +113,27 @@
   function move(e) {
     if (holdTimer && Math.hypot(e.clientX - startX, e.clientY - startY) > 10) clearTimeout(holdTimer), (holdTimer = null);
   }
+  // Double tap (#224): only when the card has one set, so other cards still act on the
+  // first tap straight away. With one set, a tap waits a moment for a second.
+  const DOUBLE_MS = 260;
+  let tapTimer = null;
+  const hasDouble = $derived(!!card.double_tap?.action && !['none', 'default'].includes(card.double_tap.action));
   function up(e) {
     if (!holdTimer && !held) return;
     clearTimeout(holdTimer);
     holdTimer = null;
-    if (!held && !editing) run('tap');
+    if (held || editing) return;
+    if (!hasDouble) return run('tap');
+    if (tapTimer) { clearTimeout(tapTimer); tapTimer = null; return run('double_tap'); }
+    tapTimer = setTimeout(() => { tapTimer = null; run('tap'); }, DOUBLE_MS);
   }
-  const tappable = $derived(!editing && ((card.tap?.action && card.tap.action !== 'none') || (!card.tap?.action && def?.meta.tap !== 'none')));
+  $effect(() => () => { clearTimeout(tapTimer); clearTimeout(holdTimer); });
+  const tappable = $derived(!editing && (hasDouble || (card.tap?.action && card.tap.action !== 'none') || (!card.tap?.action && def?.meta.tap !== 'none')));
 </script>
 
 {#if visible || editing}
   {#if cssParts.rules}{@html `<style>${cssParts.rules}</style>`}{/if}
-  <div role="presentation" data-card={card.id} class="card {card.type}" class:tappable class:hidden={!visible} class:popup={inPopup} {style}
+  <div role="presentation" data-card={card.id} class="card {card.type}" class:dbl={hasDouble && !editing} class:tappable class:hidden={!visible} class:popup={inPopup} {style}
     onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={() => clearTimeout(holdTimer)}>
     <div class="content" style="zoom:{z};{inPopup ? 'width:100%;height:100%' : `width:${w / z}px;height:${h / z}px`}">
       {#if def}
@@ -152,4 +162,6 @@
   .tappable:active { transform: scale(.97); }
   .hidden { opacity: .35; outline: 1px dashed rgba(255,255,255,.4); }
   .missing { color: var(--muted); font-size: .85em; }
+  /* No double-tap zoom on cards that have a double tap of their own. */
+  .card.dbl { touch-action: manipulation; }
 </style>
