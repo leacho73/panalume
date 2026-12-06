@@ -5,7 +5,9 @@
 const GAP = 12;
 const ASPECT = new Set(['camera', 'image', 'iframe', 'powerflow']);
 
-export function reflow(master, width, views, cards, skip = null) {
+// `pinNav` (#227): the navigation goes in a bar across the top that stays put while the
+// view scrolls, instead of at the top of each view.
+export function reflow(master, width, views, cards, skip = null, pinNav = false) {
   const W = width - 32;
   const half = Math.floor((W - GAP) / 2);
   // A sidebar across the top doesn't take any width from the views.
@@ -44,7 +46,7 @@ export function reflow(master, width, views, cards, skip = null) {
       }
       if (pending) y = pending.y + pending.h + GAP;
     };
-    if (!v.no_sidebar) place(navs.map((p) => ({ ...p, h: 56 })), W); // not on views that hide the sidebar
+    if (!v.no_sidebar && !(pinNav && navs.length)) place(navs.map((p) => ({ ...p, h: 56 })), W); // not on views that hide the sidebar
     if (vi === 0) place(top.map((p) => ({ ...p, w: Math.max(p.w, W) })), W);
     // Consecutive ungrouped cards flow together (so small ones can pair up);
     // each group (room) is placed as its own block.
@@ -60,6 +62,11 @@ export function reflow(master, width, views, cards, skip = null) {
     if (vi === 0) place(rest, master.sidebar.side === 'top' ? mainW : master.sidebar.width * 3.4);
     zones[v.id] = out;
   });
+  if (pinNav && navs.length) {
+    const bar = navs.filter((p) => !skip?.(p)).map((p, i) => ({ ...p, x: 16, y: 8 + i * (56 + GAP), w: W, h: 56 }));
+    zones.sidebar = bar;
+    return { width, mode: 'auto', sidebar: { enabled: true, side: 'top', width: 300, height: 16 + bar.length * 56 + (bar.length - 1) * GAP }, zones };
+  }
   return { width, mode: 'auto', sidebar: { enabled: false, side: 'left', width: 300 }, zones };
 }
 

@@ -416,6 +416,7 @@
         <div class="fields">
           <Field obj={{ mode: app.config.layouts[app.device].mode }} f={{ key: 'mode', label: `${DEVICES[app.device].label} shows`, type: 'select', options: Object.entries(MODES).map(([value, label]) => ({ value, label })) }} onset={(v) => (v === 'custom' || confirm('Discard this device\'s own layout?')) && setMode(app.device, v)} />
         </div>
+        {#if app.config.layouts[app.device].mode === 'auto'}<div class="fields"><Field obj={app.config.layouts[app.device]} f={{ key: 'pin_nav', label: 'Keep the navigation at the top while scrolling', type: 'bool', hint: 'The Navigation card from the sidebar stays in a bar across the top, instead of scrolling away with each view.' }} /></div>{/if}
         <p class="hint">{app.config.layouts[app.device].mode === 'custom' ? 'This device has its own layout. Cards added anywhere are still added here too.' : 'Edits here change the tablet layout' + (app.config.layouts[app.device].mode === 'auto' ? ' — or drag something to start a custom phone layout.' : '.')}</p>
       {/if}
       <div class="fields">
