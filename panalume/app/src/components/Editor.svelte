@@ -483,7 +483,8 @@
             <Field obj={v} f={{ key: 'name', label: 'Name', type: 'text' }} />
             <Field obj={v} f={{ key: 'icon', label: 'Icon', type: 'icon' }} />
             <Field obj={v} f={{ key: 'image', label: 'Image (URL or path — shown instead of the icon)', type: 'text' }} />
-            <Field obj={v} f={{ key: 'background', label: 'Background (overrides theme)', type: 'text' }} />
+            <Field obj={v} f={{ key: 'background', label: 'Background (overrides theme, template ok)', type: 'text', placeholder: "url(/local/fog.svg) center / cover", hint: 'Any CSS background, or a template that gives one, e.g. a different picture or gradient for each kind of weather.' }} />
+            <Field obj={v} f={{ key: 'css', label: 'Custom CSS for this view (template ok)', type: 'textarea', placeholder: "&::before { content: ''; position: absolute; inset: 0; … }", hint: 'Plain declarations style the view itself; rules such as &::before or & .card style what\'s in it. @keyframes can go here or in a card\'s Custom CSS.' }} />
             <Field obj={v} f={{ key: 'badge', label: 'Badge (template)', type: 'text', placeholder: "{{ is_state('binary_sensor.kitchen_motion', 'on') }}", hint: 'Shown on the view\'s icon in the Navigation card and the views menu: a dot when this is true, or an icon if it gives an icon name (mdi:walk). Empty or false shows nothing.' }} />
             {#if v.badge}<Field obj={v} f={{ key: 'badge_color', label: 'Badge colour (blank = accent)', type: 'color' }} />{/if}
             <Field obj={v} f={{ key: 'no_sidebar', label: 'Hide the sidebar on this view', type: 'bool', hint: 'For views you reach another way, e.g. a room opened from a Rooms view, with a Back button instead. The view gets the full width.' }} />

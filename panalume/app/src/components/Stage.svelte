@@ -11,6 +11,8 @@
   import CardFrame from './CardFrame.svelte';
   import { cards } from '../lib/registry.js';
   import { app, layout, GRID, changed, zoneList, ensureEditable, selectionSet, fitOverflow, usualGap, cardHidden, sideWidth, topHeight, fillsBottom } from '../lib/config.svelte.js';
+  import { t } from '../lib/tpl.js';
+  import { splitCss } from '../lib/css.js';
 
   let { available, autoDevice, offset = 0 } = $props(); // offset: space taken on the left (the editor panel when docked left)
   // The window height, less the screen edges Panalume pads itself (safearea.svelte.js).
@@ -514,6 +516,11 @@
     if (card.style.scale === 100) delete card.style.scale;
     changed();
   }
+  // The view's own background and Custom CSS, both templates (#215): e.g. a background
+  // that follows the weather, with moving layers drawn by ::before / ::after.
+  const curView = $derived(app.config.views.find((v) => v.id === app.view));
+  const viewBg = $derived(curView?.background ? String(t(curView.background) ?? '').trim() : '');
+  const viewCss = $derived(curView?.css ? splitCss(t(curView.css) ?? '', `main.zone.main[data-view="${curView.id}"]`) : { decls: '', rules: '' });
 </script>
 
 <svelte:window bind:innerHeight={winH} bind:scrollY />
@@ -565,6 +572,7 @@
   {/if}
 {/snippet}
 
+{#if viewCss.rules}{@html `<style>${viewCss.rules}</style>`}{/if}
 <div class="stage" class:editing={app.editing} class:dragging={!!op} class:right={L.sidebar.side === 'right'} class:top={topBar}
   style="width:{stageW}px;zoom:{scale};margin-left:{left / scale}px;--grid:{GRID}px">
   {#if topBar}
@@ -579,7 +587,7 @@
       <div class="inner" role="presentation" style="height:{sideH}px;--sb-scroll:{sbScroll}" onpointerdown={(e) => bgDown(e, 'sidebar')} onpointermove={move} onpointerup={end}>{@render zone('sidebar', sideList)}</div>
     </aside>
   {/if}
-  <main class="zone main" role="presentation" data-size="{L.width}px layout · edge of the canvas" style="width:{mainW}px;height:{mainH}px;zoom:{mainZ};{app.config.views.find((v) => v.id === app.view)?.background ? 'background:' + app.config.views.find((v) => v.id === app.view).background : ''}"
+  <main class="zone main" role="presentation" data-size="{L.width}px layout · edge of the canvas" data-view={app.view} style="width:{mainW}px;height:{mainH}px;zoom:{mainZ};{viewBg ? 'background:' + viewBg + ';' : ''}{viewCss.decls}"
     onpointerdown={(e) => bgDown(e, app.view)} onpointermove={move} onpointerup={end}>
     {@render zone(app.view, mainList)}
   </main>
