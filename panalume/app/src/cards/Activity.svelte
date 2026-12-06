@@ -8,6 +8,8 @@
       { key: 'name', label: 'Title (blank = Activity)', type: 'text', section: 'head' },
       { key: 'entities', label: 'Only these (blank = everything)', type: 'entities', names: true, hint: 'Leave blank for all of Home Assistant\'s activity, or pick the things you care about so it isn\'t swamped.' },
       { key: 'area', label: 'Or only this area', type: 'text', placeholder: 'Kitchen', hint: 'An area\'s name or id; everything in it. Used when no entities are picked.' },
+      { key: 'ignore', label: 'Leave out these', type: 'entities', hint: 'Things that are too chatty, such as a phone\'s Wi-Fi name.' },
+      { key: 'ignore_text', label: 'Or leave out anything matching', type: 'text', placeholder: 'ssid, *_battery, signal', hint: 'Words, separated by commas, matched against the entity id and name; * matches anything. "ssid" leaves out every entity with ssid in it.' },
       { key: 'hours', label: 'Look back (hours)', type: 'number' },
       { key: 'max', label: 'Most rows', type: 'number' },
     ],
@@ -59,8 +61,18 @@
 
   // binary_sensor.front_door_contact → Front door contact, for things the dashboard isn't watching.
   const tidy = (id) => { const s = id.split('.')[1].replace(/_/g, ' '); return s[0].toUpperCase() + s.slice(1); };
+  // Left out (#127): picked entities, and words or * patterns matched against the id and name.
+  const ignored = $derived(new Set((props.ignore || []).filter(Boolean)));
+  const patterns = $derived(String(t(props.ignore_text) ?? '').split(',').map((w) => w.trim().toLowerCase()).filter(Boolean)
+    .map((w) => (w.includes('*') ? new RegExp('^' + w.split('*').map((x) => x.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*') + '$') : w)));
+  const left = (x) => {
+    if (x.entity_id && ignored.has(x.entity_id)) return true;
+    if (!patterns.length) return false;
+    const hay = [x.entity_id, x.name, x.entity_id && states.get(x.entity_id)?.attributes.friendly_name].filter(Boolean).map((v) => String(v).toLowerCase());
+    return patterns.some((p) => hay.some((h) => (typeof p === 'string' ? h.includes(p) : p.test(h) || p.test(h.split('.').pop()))));
+  };
   // One line per event: the thing, what it did, what caused it.
-  const rows = $derived(events.slice(0, max).map((x, i) => {
+  const rows = $derived(events.filter((x) => !left(x)).slice(0, max).map((x, i) => {
     const e = x.entity_id ? states.get(x.entity_id) : null;
     // The state as it was then, in the words the dashboard uses now (no current brightness etc.).
     const then = x.entity_id ? { entity_id: x.entity_id, state: x.state, attributes: { device_class: e?.attributes.device_class, unit_of_measurement: e?.attributes.unit_of_measurement } } : null;
