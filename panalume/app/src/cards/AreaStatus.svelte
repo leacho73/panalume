@@ -29,7 +29,7 @@
   const title = $derived(t(props.title) || areaRegistry.areas.find((a) => a.area_id === props.area)?.name || 'Area Status');
   const indicators = $derived.by(() => (props.indicators || []).filter((item) => item.enabled !== false).map((item) => {
     const ids = indicatorEntities(props, item, areaRegistry, states);
-    return { item, ids, summary: indicatorSummary(item.kind, ids, states) };
+    return { item, ids, summary: indicatorSummary(item.kind, ids, states, !!item.hide_unavailable) };
   }).filter((row) => row.ids.length || (!props.hide_empty && !row.item.entities?.length)));
   const detailIds = $derived(details ? indicatorEntities(props, details, areaRegistry, states) : []);
   function show(item) { details = item; dialog.showModal(); }

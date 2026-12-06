@@ -68,11 +68,14 @@ export function indicatorEntities(props, item, registry, states) {
   return ids;
 }
 
-export function indicatorSummary(kind, ids, states) {
-  const entries = ids.map((id) => states.get(id)), missing = entries.filter(unknown).length;
+// `hideMissing` (#226): leave unavailable things out of the text, for things that are
+// unavailable by design, such as a bulb behind a wall switch. All unavailable still says so.
+export function indicatorSummary(kind, ids, states, hideMissing = false) {
+  const entries = ids.map((id) => states.get(id)), allMissing = entries.filter(unknown).length;
+  const missing = hideMissing && allMissing < ids.length ? 0 : allMissing;
   const active = entries.filter((e) => !unknown(e) && e.state === (kind === 'covers' ? 'open' : 'on')).length;
   if (!ids.length) return { text: '—', active: false, missing: 0 };
-  if (missing === ids.length) return { text: 'Unavailable', active: false, missing };
+  if (allMissing === ids.length) return { text: 'Unavailable', active: false, missing: allMissing };
   if (!['lights', 'covers', 'windows', 'doors', 'motion', 'smoke'].includes(kind)) return { entity: entries[0], active: false, missing };
   const moving = kind === 'covers' ? entries.filter((e) => ['opening', 'closing'].includes(e?.state)).length : 0;
   let text = kind === 'lights' ? `${active} on` : ['motion', 'smoke'].includes(kind) ? (active ? 'Detected' : missing ? '0 detected' : 'Clear') : (active || missing || moving ? `${active} open` : 'Closed');

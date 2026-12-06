@@ -170,3 +170,16 @@ test('covers deduplicate groups and report moving, closed and unavailable states
   assert.equal(indicatorSummary('covers', ['cover.missing'], states).text, 'Unavailable');
   assert.ok(areaStatusWatch({ indicators: [{ entities: ['cover.group'] }] }, {}, states).includes('cover.b'));
 });
+
+test('hide the unavailable count leaves it out unless everything is unavailable (#226)', () => {
+  const st = new Map([
+    ['light.bulb', { entity_id: 'light.bulb', state: 'unavailable', attributes: {} }],
+    ['light.lamp', { entity_id: 'light.lamp', state: 'off', attributes: {} }],
+    ['binary_sensor.pir', { entity_id: 'binary_sensor.pir', state: 'unavailable', attributes: {} }],
+    ['binary_sensor.pir2', { entity_id: 'binary_sensor.pir2', state: 'off', attributes: {} }],
+  ]);
+  assert.equal(indicatorSummary('lights', ['light.bulb', 'light.lamp'], st).text, '0 on · 1 unavailable');
+  assert.equal(indicatorSummary('lights', ['light.bulb', 'light.lamp'], st, true).text, '0 on');
+  assert.equal(indicatorSummary('motion', ['binary_sensor.pir', 'binary_sensor.pir2'], st, true).text, 'Clear');
+  assert.equal(indicatorSummary('lights', ['light.bulb'], st, true).text, 'Unavailable');
+});
