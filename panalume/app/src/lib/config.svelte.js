@@ -249,6 +249,7 @@ function normalise(c) {
   c.style ??= {};
   c.tap ??= {};
   c.hold ??= {};
+  c.double_tap ??= {};
   // Cameras imported from ha-fusion were saved as "more-info"; they now open full screen.
   if (c.type === 'camera' && c.tap.action === 'more-info' && !c.tap.entity) delete c.tap.action;
   return c;

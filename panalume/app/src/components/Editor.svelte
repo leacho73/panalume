@@ -89,6 +89,9 @@
     ...(a?.action === 'ha-page' ? [{ key: 'path', label: 'Home Assistant page', type: 'text', placeholder: '/config/devices/dashboard', hint: 'The part of the address after the Home Assistant host, e.g. /lovelace/energy or /history. Template ok. Where Panalume isn\'t opened through Home Assistant (direct port, Docker), use the full address instead.' }] : []),
     ...(a?.action === 'url' ? [{ key: 'url', label: 'URL', type: 'text' }] : []),
   ];
+  // Double tap does nothing unless it's set; a card with one waits a moment after a tap
+  // in case a second one follows (#224).
+  const dblFields = (a) => actFields(a).map((f) => (f.key === 'action' ? { ...f, options: ['none', ...ACTIONS.filter((x) => x !== 'default' && x !== 'none')], hint: 'With a double tap set, a single tap waits a quarter of a second in case a second tap follows.' } : f));
   // Copy and paste a card's look (its Style tab), remembered on this screen; and saved
   // styles that cards can use, so changing one changes them all (#177).
   let styleClip = $state((() => { try { return JSON.parse(localStorage.getItem('hd-style-clip') || 'null'); } catch { return null; } })());
@@ -373,6 +376,8 @@
           <div class="fields">{#each actFields(card.tap) as f (f.key)}<Field obj={card.tap} {f} />{/each}</div>
           <h4>Hold</h4>
           <div class="fields">{#each actFields(card.hold) as f (f.key)}<Field obj={card.hold} {f} />{/each}</div>
+          <h4>Double tap</h4>
+          {#if card.double_tap}<div class="fields">{#each dblFields(card.double_tap) as f (f.key)}<Field obj={card.double_tap} {f} />{/each}</div>{/if}
           <Field obj={card} f={{ key: 'popupHeight', label: 'Height when shown inside a pop-up', type: 'number' }} />
         {:else}
           <div class="grid4">
