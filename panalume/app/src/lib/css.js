@@ -15,6 +15,9 @@ export function splitCss(css, scope) {
       }
     } else if (ch === '}') {
       if (depth > 0 && --depth === 0) {
+        // @keyframes and @font-face are global by nature: kept as they are, so a card or
+        // view can carry its own animation (#215).
+        if (/^@(-webkit-)?(keyframes|font-face|property)\b/i.test(sel)) { rules += `${sel} { ${buf} }\n`; buf = ''; continue; }
         const s = sel.split(',').map((x) => x.trim()).filter(Boolean)
           .map((x) => (x.includes('&') ? x.replace(/&/g, scope) : `${scope} ${x}`)).join(', ');
         if (s) rules += `${s} { ${buf} }\n`;
