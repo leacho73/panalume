@@ -1,0 +1,92 @@
+<script module>
+  export const meta = {
+    type: 'firetv-remote',
+    name: 'Fire TV remote',
+    icon: 'mdi:remote-tv',
+    category: 'Media',
+    size: { w: 240, h: 420 },
+    fields: [
+      { key: 'entity', label: 'Fire TV entity', type: 'entity' },
+    ],
+    sections: [
+      { key: 'power', label: 'Power / Home row' },
+      { key: 'dpad', label: 'D-pad' },
+      { key: 'nav', label: 'Back / Menu row' },
+      { key: 'media', label: 'Playback row' },
+      { key: 'volume', label: 'Volume row' },
+    ],
+    autofill: () => ({ entity: find(/^media_player\.(fire_tv|bedroom_tv)/) }),
+  };
+</script>
+
+<script>
+  // PLACEHOLDERS: copy the real prop name and service-call helper
+  // from an existing card (e.g. Media player or Door lock).
+  let { card } = $props();
+
+  function press(command) {
+    callService('androidtv', 'adb_command', {
+      entity_id: card.entity,
+      command,
+    });
+  }
+
+  const rows = {
+    power:  [['POWER', '⏻'], ['HOME', '⌂']],
+    nav:    [['BACK', '↩'], ['MENU', '☰']],
+    media:  [['MEDIA_REWIND', '⏪'], ['MEDIA_PLAY_PAUSE', '⏯'], ['MEDIA_FAST_FORWARD', '⏩']],
+    volume: [['VOLUME_DOWN', '🔉'], ['MUTE', '🔇'], ['VOLUME_UP', '🔊']],
+  };
+</script>
+
+<div class="remote">
+  <div class="row">
+    {#each rows.power as [cmd, label]}
+      <button onclick={() => press(cmd)}>{label}</button>
+    {/each}
+  </div>
+
+  <div class="dpad">
+    <span></span>
+    <button onclick={() => press('UP')}>▲</button>
+    <span></span>
+    <button onclick={() => press('LEFT')}>◀</button>
+    <button class="ok" onclick={() => press('CENTER')}>OK</button>
+    <button onclick={() => press('RIGHT')}>▶</button>
+    <span></span>
+    <button onclick={() => press('DOWN')}>▼</button>
+    <span></span>
+  </div>
+
+  <div class="row">
+    {#each rows.nav as [cmd, label]}
+      <button onclick={() => press(cmd)}>{label}</button>
+    {/each}
+  </div>
+
+  <div class="row">
+    {#each rows.media as [cmd, label]}
+      <button onclick={() => press(cmd)}>{label}</button>
+    {/each}
+  </div>
+
+  <div class="row">
+    {#each rows.volume as [cmd, label]}
+      <button onclick={() => press(cmd)}>{label}</button>
+    {/each}
+  </div>
+</div>
+
+<style>
+  .remote { display: flex; flex-direction: column; gap: 10px; height: 100%; padding: 10px; }
+  .row { display: flex; gap: 8px; }
+  .row button { flex: 1; }
+  .dpad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; flex: 1; }
+  button {
+    border: 0; border-radius: 14px; font-size: 1.1rem;
+    background: rgba(255,255,255,0.12); color: inherit;
+    backdrop-filter: blur(8px); cursor: pointer; padding: 10px;
+  }
+  button:active { background: rgba(255,255,255,0.28); }
+  .ok { border-radius: 50%; }
+</style>
