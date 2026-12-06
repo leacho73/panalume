@@ -49,6 +49,11 @@ async function load() {
 }
 /** Areas and the entities in each, as read from Home Assistant (reactive). */
 export const areaRegistry = () => areas;
+/** The other entities on the same device as `id`, from Home Assistant's registry ([] until it's read). */
+export function deviceSiblings(id) {
+  const d = ents.get(id)?.di;
+  return d ? [...ents].filter(([, v]) => v.di === d).map(([k]) => k) : [];
+}
 export const reloadRegistries = load;
 const later = () => { clearTimeout(timer); timer = setTimeout(load, 1500); };
 onConnect(load);

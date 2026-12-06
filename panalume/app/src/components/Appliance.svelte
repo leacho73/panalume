@@ -17,16 +17,16 @@
   const se = $derived(ent(props.state));
   const raw = $derived(String(se?.state ?? '').toLowerCase());
   const phaseRaw = $derived(String(ent(props.phase)?.state ?? '').toLowerCase());
-  const paused = $derived(raw === 'pause' || raw === 'paused' || ent(props.paused)?.state === 'on' && raw !== 'off');
-  const delayed = $derived(/delay|reserved/.test(raw) || phaseRaw === 'delay_wash');
+  const paused = $derived(raw === 'pause' || raw === 'paused' || raw === 'rinse_hold' || ent(props.paused)?.state === 'on' && raw !== 'off');
+  const delayed = $derived(/delay|reserved|waiting_to_start/.test(raw) || phaseRaw === 'delay_wash');
   const finished = $derived(/finish|end|done|complete/.test(raw) || phaseRaw === 'finish');
-  const error = $derived(/error|fault|actionrequired|power_fail/.test(raw));
+  const error = $derived(/error|fault|actionrequired|power_fail|failure|interrupted/.test(raw));
   // A smart plug's own draw (or a machine left on) isn't running: with "Running only above",
   // the power has to be over it too, and with no status entity the power alone decides.
   const watts = $derived(Number(ent(props.power)?.state));
   const minW = $derived(Number(props.running_above) || 0);
   const overMin = $derived(!minW || !Number.isFinite(watts) || watts > minW);
-  const running = $derived(!paused && !finished && !error && !delayed && (se ? /^(on|run|running|active|true|wash|rinsing|rinse|spin|drying|night_dry|dry|cooling|aborting)$/.test(raw) && overMin : !!minW && Number.isFinite(watts) && watts > minW));
+  const running = $derived(!paused && !finished && !error && !delayed && (se ? /^(on|run|running|active|true|wash|rinsing|rinse|spin|drying|night_dry|dry|cooling|aborting|in_use)$/.test(raw) && overMin : !!minW && Number.isFinite(watts) && watts > minW));
   const active = $derived(running || paused || delayed);
 
   const ms = (v) => (v == null ? NaN : typeof v === 'number' ? v * 1000 : Date.parse(v));
