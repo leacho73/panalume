@@ -14,7 +14,7 @@
   import { HUB_CHARGING, MYENERGI_OWN } from './lib/octopus.js';
   import { GRID } from './lib/config.svelte.js';
   import { setKiosk } from './lib/kiosk.js';
-  import { safe, startSafeArea } from './lib/safearea.svelte.js';
+  import { safe, startSafeArea, hideHaSidebar } from './lib/safearea.svelte.js';
   import { connectLive } from './lib/live.js';
   import { param, setParentHash } from './lib/params.js';
   import { cards as cardTypes } from './lib/registry.js';
@@ -110,6 +110,7 @@
     if (!app.config) return;
     const on = kioskParam != null ? kioskParam !== '0' : !!app.config.layouts[app.device]?.kiosk;
     setKiosk(on && !revealed);
+    hideHaSidebar(on && !revealed && !!app.config.layouts[app.device]?.kiosk_sidebar);
   });
 
   const th = $derived(app.config?.theme);

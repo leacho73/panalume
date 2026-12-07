@@ -37,5 +37,20 @@ export function startSafeArea() {
     checkTop();
     timer ??= setInterval(checkTop, 2000);
   });
-  window.parent.postMessage({ type: 'home-assistant/subscribe-properties', handleSafeArea: true }, '*');
+  tell(false);
+}
+
+// What we ask of Home Assistant's app page: to leave the screen edges to us and, with
+// `kioskMode`, to hide its sidebar (and header). It puts them back by itself when you
+// leave Panalume, and leaves alone a kiosk mode something else turned on.
+const tell = (kioskMode) => window.parent.postMessage({ type: 'home-assistant/subscribe-properties', handleSafeArea: true, ...(kioskMode ? { kioskMode } : {}) }, '*');
+
+let sidebarHidden = false;
+/** Hide Home Assistant's sidebar while this is open, or bring it back (#238). */
+export function hideHaSidebar(on) {
+  if (window.parent === window || on === sidebarHidden) return;
+  sidebarHidden = on;
+  // The only way to end it is to unsubscribe, so ask for the screen edges again after.
+  if (!on) window.parent.postMessage({ type: 'home-assistant/unsubscribe-properties' }, '*');
+  tell(on);
 }
