@@ -143,6 +143,17 @@
   const unplaced = $derived(Object.values(app.config.cards).filter((c) => !Object.values(layout().zones).some((z) => z.some((p) => p.card === c.id))));
   const label = (c) => `${cards[c.type]?.meta.name || c.type}${c.props?.name ? ' · ' + c.props.name : c.props?.entity ? ' · ' + c.props.entity : c.props?.title ? ' · ' + c.props.title : ''}`;
   const num = (k, v) => { ensureEditable(); const p = selectedPlacement(); p[k] = Math.max(k === 'w' || k === 'h' ? 20 : 0, Number(v) || 0); changed(); };
+  // The Size boxes: while typing, only a size the card can have is used, so the box can be
+  // cleared and retyped (#243). On leaving it, a number that's too small becomes the smallest
+  // and an empty box goes back to the card's size.
+  let sizing = '';
+  const sizeOf = () => `${app.view}|${app.selected?.zone}|${app.selected?.index}`;
+  const typeSize = (k, v) => { if (v !== '' && Number(v) >= (k === 'w' || k === 'h' ? 20 : 0)) num(k, v); };
+  function leaveSize(k, el) {
+    if (sizing !== sizeOf()) return; // another card was picked meanwhile
+    if (el.value !== '' && Number(el.value) !== selectedPlacement()?.[k]) num(k, el.value);
+    el.value = selectedPlacement()?.[k] ?? '';
+  }
   const multiCount = $derived(selectionSet().length);
   function align(k) {
     ensureEditable();
@@ -382,7 +393,7 @@
         {:else}
           <div class="grid4">
             {#each [['x', 'X'], ['y', 'Y'], ['w', 'Width'], ['h', 'Height']] as [k, l]}
-              <label>{l}<input type="number" step="10" value={place[k]} oninput={(e) => num(k, e.currentTarget.value)} /></label>
+              <label>{l}<input type="number" step="10" value={place[k]} onfocus={() => (sizing = sizeOf())} oninput={(e) => typeSize(k, e.currentTarget.value)} onblur={(e) => leaveSize(k, e.currentTarget)} /></label>
             {/each}
           </div>
           <div class="row">
