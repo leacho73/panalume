@@ -61,6 +61,8 @@
       { key: 'name', label: 'Name', type: 'text' },
       { key: 'soc', label: 'Battery %', type: 'entity', domain: 'sensor' },
       { key: 'range', label: 'Range', type: 'entity', domain: 'sensor' },
+      { key: 'fuel_range', label: 'Fuel range (hybrids, optional)', type: 'entity', domain: 'sensor', section: 'range' },
+      { key: 'total_range', label: 'Total range (optional, blank = electric + fuel)', type: 'entity', domain: 'sensor', section: 'range' },
       { key: 'target', label: 'Target %', type: 'entity', domain: ['sensor', 'number'], section: 'status' },
       { key: 'charging', label: 'Charging state', type: 'entity', domain: 'sensor', section: 'status' },
       { key: 'power', label: 'Charging power', type: 'entity', domain: 'sensor', section: 'status' },
@@ -85,7 +87,8 @@
   const tgt = $derived(Number(ent(props.target)?.state));
   const charging = $derived(/charg/i.test(ent(props.charging)?.state || '') && !/not|complete|end|wait|error|stop|flap|ready|conserv|idle/i.test(ent(props.charging)?.state || ''));
   const plug = $derived(ent(props.plug));
-  const plugged = $derived(plug?.state === 'on' || /^plugged/i.test(plug?.state || ''));
+  // "on", or words such as Plugged in / Connected (Volvo, #247); not Disconnected.
+  const plugged = $derived(plug?.state === 'on' || /^(plugged|connected)/i.test(plug?.state || ''));
   // Renault: climate is a "start air conditioner" button; its HVAC sensor says if it's running.
   const climBtn = $derived(props.climate?.startsWith('button.'));
   const climOn = $derived(climBtn ? ent(props.climate.replace(/^button\.(.+)_start_air_conditioner$/, 'binary_sensor.$1_hvac'))?.state === 'on' : ent(props.climate)?.state !== 'off');
@@ -101,6 +104,12 @@
     return Math.round(u.startsWith('h') ? v * 60 : u === 's' ? v / 60 : v);
   });
   const short = $derived(h < 150 || w < 320);
+  // Hybrids (#246): the fuel range, and the total (the car's own, or electric + fuel in the same unit).
+  const num = (id) => { const v = parseFloat(ent(id)?.state); return Number.isFinite(v) ? v : null; };
+  const unitOf = (id) => ent(id)?.attributes.unit_of_measurement || '';
+  const fuel = $derived(props.fuel_range ? num(props.fuel_range) : null);
+  const total = $derived(props.total_range ? num(props.total_range) : fuel != null && num(props.range) != null && unitOf(props.fuel_range) === unitOf(props.range) ? fuel + num(props.range) : null);
+  const totalUnit = $derived(props.total_range ? unitOf(props.total_range) : unitOf(props.range));
   // While charging the time left matters most, so it comes first on small cards.
   const status = $derived.by(() => {
     const kw = props.power && Number(ent(props.power)?.state) > 0 ? stateText(ent(props.power)) : '';
@@ -135,6 +144,7 @@
   <div class="info">
     <div class="name">{name}</div>
     {#if props.range && show('range')}<div class="range">{formatNumber(ent(props.range)?.state, 0)} <span>{ent(props.range)?.attributes.unit_of_measurement || ''}</span></div>{/if}
+    {#if show('range') && (fuel != null || (props.total_range && total != null))}<div class="dim fuel">{#if fuel != null}<Icon icon="mdi:gas-station" size="1em" />{formatNumber(fuel, 0)} {unitOf(props.fuel_range)}{/if}{#if total != null}{fuel != null ? ' · ' : ''}total {formatNumber(total, 0)} {totalUnit}{/if}</div>{/if}
     {#if show('status') && showStatus && status}<div class="dim" class:one={short} title={status}>{status}</div>{/if}
     <div class="chipbox" bind:clientWidth={roomW}>
       {#snippet chipset()}
@@ -180,4 +190,5 @@
   .car { position: absolute; right: -10px; bottom: -10px; height: 70%; opacity: .9; pointer-events: none; }
   /* Older Safari doesn't size text by the card (container units). */
   @supports not (font-size: 1cqmin) { .pct { font-size: 1.6em; } }
+  .fuel { display: flex; align-items: center; gap: 4px; }
 </style>
