@@ -40,6 +40,10 @@
   const below = $derived(show('buttons') && h >= (tilt ? 190 : 100) && (!slider || w < 330));
   // The tilt slider needs the set-position feature and room beside the buttons.
   const tiltSlider = $derived(tilt && tiltPos != null && (!!(feats & 128) || !tiltBtns) && (!tiltBtns || w >= 300));
+  // Open and close icons as Home Assistant draws them for the kind of cover (#252): an
+  // awning or screen comes down to open, curtains part, doors and gates have their own.
+  const ARROWS = { awning: ['mdi:arrow-down', 'mdi:arrow-up'], curtain: ['mdi:arrow-expand-horizontal', 'mdi:arrow-collapse-horizontal'], door: ['mdi:door-open', 'mdi:door-closed'], gate: ['mdi:gate-open', 'mdi:gate'] };
+  const arrows = $derived(ARROWS[e?.attributes?.device_class] || ['mdi:arrow-up', 'mdi:arrow-down']);
 </script>
 
 <div class="cv">
@@ -67,9 +71,9 @@
 
 {#snippet btns()}
   <div class="btns" class:below data-stop>
-    <button onclick={() => svc('open_cover')} aria-label="Open"><Icon icon="mdi:arrow-up" size="1.3em" /></button>
+    <button onclick={() => svc('open_cover')} aria-label="Open"><Icon icon={arrows[0]} size="1.3em" /></button>
     <button onclick={() => svc('stop_cover')} aria-label="Stop"><Icon icon="mdi:stop" size="1.3em" /></button>
-    <button onclick={() => svc('close_cover')} aria-label="Close"><Icon icon="mdi:arrow-down" size="1.3em" /></button>
+    <button onclick={() => svc('close_cover')} aria-label="Close"><Icon icon={arrows[1]} size="1.3em" /></button>
   </div>
 {/snippet}
 
