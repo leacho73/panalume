@@ -658,7 +658,14 @@ export function removeView(id) {
 // from where things were when the edit began (until it pauses for 2 s), so
 // typing "350" (via 3 and 35) doesn't drift.
 let fitBase = null, fitTimer;
-const zw = (z, l) => zoneWidth(z === 'sidebar' ? 'sidebar' : 'main', l);
+// How wide a zone is, for that view itself rather than the one on screen (#255): a view that
+// hides the sidebar gets the full width, and the sidebar is as wide as it's set to be.
+const zw = (z, l) => {
+  const side = l.sidebar.enabled ? (l.sidebar.side === 'top' ? l.width : Number(l.sidebar.width) || 0) : 0;
+  if (z === 'sidebar') return side;
+  const hides = !!app.config?.views.find((v) => v.id === z)?.no_sidebar;
+  return l.width - (l.sidebar.enabled && l.sidebar.side !== 'top' && !hides ? side : 0);
+};
 function refit(list, from, to) {
   const right = list.reduce((m, p) => Math.max(m, p.x + p.w), 0);
   const k = right > from ? (right > to ? to / (right + Math.max(0, Math.min(...list.map((p) => p.x)))) : 1)
@@ -674,10 +681,10 @@ export function setMainWidth(apply) {
   clearTimeout(fitTimer);
   const settle = () => (fitTimer = setTimeout(() => (zw('main', l) > 100 && (!l.sidebar.enabled || zw('sidebar', l) > 100) ? (fitBase = null) : settle()), 2000));
   settle();
-  if (fitBase?.l !== l) fitBase = { l, main: zw('main', l), sidebar: zw('sidebar', l), zones: $state.snapshot(l.zones) };
+  if (fitBase?.l !== l) fitBase = { l, from: Object.fromEntries(Object.keys(l.zones).map((z) => [z, zw(z, l)])), zones: $state.snapshot(l.zones) };
   apply(l);
   for (const [z, list] of Object.entries(fitBase.zones)) {
-    const from = fitBase[z === 'sidebar' ? 'sidebar' : 'main'], to = zw(z, l);
+    const from = fitBase.from[z], to = zw(z, l);
     if (l.zones[z] && from > 100 && to > 100) l.zones[z] = refit(list, from, to);
   }
   changed();
@@ -692,11 +699,10 @@ export function setSidebarSide(side) {
   if (side === was) return;
   ensureEditable();
   if (side !== 'top' && was !== 'top') { l.sidebar.side = side; changed(); return; }
-  const before = zoneWidth('main', l);
+  const before = Object.fromEntries(app.config.views.map((v) => [v.id, zw(v.id, l)]));
   l.sidebar.side = side;
   if (side === 'top') l.sidebar.height ??= 100;
-  const after = zoneWidth('main', l);
-  for (const v of app.config.views) if (l.zones[v.id]?.length && before > 100 && after > 100) l.zones[v.id] = refit(l.zones[v.id], before, after);
+  for (const v of app.config.views) { const after = zw(v.id, l); if (l.zones[v.id]?.length && before[v.id] > 100 && after > 100 && after !== before[v.id]) l.zones[v.id] = refit(l.zones[v.id], before[v.id], after); }
   const G = GRID * 2;
   const cards = [...(l.zones.sidebar || [])].sort((a, b) => a.y - b.y || a.x - b.x);
   if (side === 'top') {
