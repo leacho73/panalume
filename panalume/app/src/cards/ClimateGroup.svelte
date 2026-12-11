@@ -45,8 +45,12 @@
   const on = $derived(units.filter((e) => !isOff(e)));
   const tgt = (e) => targetTemp(e);
   const step = $derived(Math.max(...units.map((e) => e.attributes.target_temp_step || 0.5), 0.5));
-  const min = $derived(Math.max(...units.map((e) => e.attributes.min_temp ?? 7), 7));
-  const max = $derived(Math.min(...units.map((e) => e.attributes.max_temp ?? 35), 35));
+  // The range every unit accepts, from their own limits (#256): in Fahrenheit those are
+  // around 45 to 95. 7 and 35 are only a fallback for Celsius units that don't say.
+  const fahrenheit = $derived(/F/i.test(units[0]?.attributes.temperature_unit || '') || units.some((e) => (e.attributes.max_temp ?? 0) > 50));
+  const lims = (key) => units.map((e) => e.attributes[key]).filter((v) => typeof v === 'number' && Number.isFinite(v));
+  const min = $derived(lims('min_temp').length ? Math.max(...lims('min_temp')) : fahrenheit ? 45 : 7);
+  const max = $derived(lims('max_temp').length ? Math.min(...lims('max_temp')) : fahrenheit ? 95 : 35);
   const unit = $derived(units[0]?.attributes.temperature_unit || '°');
   const clamp = (v) => Math.min(max, Math.max(min, Math.round(v / step) * step));
 
