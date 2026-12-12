@@ -1,5 +1,6 @@
 <script module>
   import { states } from '../lib/ha.svelte.js';
+  import { registryIds } from '../lib/names.svelte.js';
   // Finds a UGREEN NAS (Tom-Bom-badil/home-assistant_ugreen-nas): its entities are named
   // after the NAS, "<prefix>_nas_name", "<prefix>_cpu_usage", "<prefix>_pool_1_total_size"…
   function autofill() {
@@ -10,6 +11,9 @@
   export const meta = {
     type: 'nas', name: 'NAS', icon: 'mdi:nas', category: 'Info',
     size: { w: 420, h: 300 }, tap: 'none', hold: 'none', autofill,
+    // Its entities come from the prefix rather than its settings, so say which to keep live
+    // (#225). Home Assistant's registry lists them before any of them has been loaded.
+    watch: (p) => { const pre = String(p.prefix || '').trim().replace(/^sensor\./, '').replace(/_$/, ''); return pre ? [...new Set([...registryIds(), ...states.keys()])].filter((k) => k.startsWith(`sensor.${pre}_`)) : []; },
     defaults: { prefix: '', name: '', warm: 60, hot: 70 },
     sections: [{ key: 'head', label: 'Name and status' }, { key: 'load', label: 'CPU, memory and temperature' }, { key: 'network', label: 'Network' }, { key: 'pools', label: 'Storage pools' }, { key: 'disks', label: 'Disks' }],
     fields: [

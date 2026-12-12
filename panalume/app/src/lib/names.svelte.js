@@ -49,6 +49,8 @@ async function load() {
 }
 /** Areas and the entities in each, as read from Home Assistant (reactive). */
 export const areaRegistry = () => areas;
+/** Every entity id in Home Assistant's registry (reactive; empty until it's read). */
+export const registryIds = () => [...ents.keys()];
 /** The other entities on the same device as `id`, from Home Assistant's registry ([] until it's read). */
 export function deviceSiblings(id) {
   const d = ents.get(id)?.di;
