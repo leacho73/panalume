@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.44.1
+
+- **NAS card** (thanks, [@JizzMann](https://github.com/JizzMann)). It now keeps its readings up to date by itself. In 0.44.0 it only showed them after opening the editor.
+
 ## 0.44.0
 
 🎄 **The last update of the year.** We're taking a festive break, and the next update will be in January. Thanks for all your help in 2026, and wishing everyone a lovely break, however you spend it, and a happy new year!
