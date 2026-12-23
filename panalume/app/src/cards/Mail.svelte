@@ -1,4 +1,5 @@
 <script module>
+  import { tr, locale } from '../lib/messages.js';
   import { states } from '../lib/ha.svelte.js';
 
   // The Mail and Packages integration's sensors, by their usual ids: sensor.mail_usps_mail,
@@ -21,17 +22,17 @@
   };
 
   export const meta = {
-    type: 'mail', name: 'Mail & parcels', icon: 'mdi:mailbox-outline', category: 'Info',
+    type: 'mail', get name() { return tr("Mail & parcels"); }, icon: 'mdi:mailbox-outline', category: 'Info',
     size: { w: 320, h: 260 }, tap: 'none', autofill,
     defaults: { name: '', mailbox: '', waiting: '', camera: '', parcels: true },
-    sections: [{ key: 'head', label: 'Title' }, { key: 'post', label: 'Post' }, { key: 'parcels', label: 'Parcels' }, { key: 'picture', label: 'Mail picture' }],
+    sections: [{ key: 'head', get label() { return tr("Title"); } }, { key: 'post', get label() { return tr("Post"); } }, { key: 'parcels', get label() { return tr("Parcels"); } }, { key: 'picture', get label() { return tr("Mail picture"); } }],
     watch: (p) => [p.mailbox, p.waiting, p.camera, ...MAIL_SENSORS].filter(Boolean),
     fields: [
-      { key: 'name', label: 'Name (blank = Post)', type: 'text', section: 'head' },
-      { key: 'mailbox', label: 'Letterbox sensor (optional)', type: 'entity', domain: 'binary_sensor', section: 'post', hint: 'A door, contact or vibration sensor on the letterbox. Opened today means the post has come.' },
-      { key: 'waiting', label: 'Post waiting (optional)', type: 'entity', domain: ['input_boolean', 'binary_sensor', 'switch'], section: 'post', hint: 'An on/off that\'s on while post is waiting, e.g. an input_boolean an automation turns on when the letterbox opens. A helper gets a Collected button that turns it off. Used instead of the letterbox sensor.' },
-      { key: 'parcels', label: 'Parcels from Mail and Packages', type: 'bool', section: 'parcels', hint: 'Found by themselves from the Mail and Packages integration\'s sensors: what\'s on the way and delivered today, by carrier.' },
-      { key: 'camera', label: 'Mail picture camera (optional)', type: 'entity', domain: 'camera', section: 'picture', hint: 'e.g. camera.mail_usps_camera, the scanned letters from Mail and Packages. Tap it for full screen.' },
+      { key: 'name', get label() { return tr("Name (blank = Post)"); }, type: 'text', section: 'head' },
+      { key: 'mailbox', get label() { return tr("Letterbox sensor (optional)"); }, type: 'entity', domain: 'binary_sensor', section: 'post', get hint() { return tr("A door, contact or vibration sensor on the letterbox. Opened today means the post has come."); } },
+      { key: 'waiting', get label() { return tr("Post waiting (optional)"); }, type: 'entity', domain: ['input_boolean', 'binary_sensor', 'switch'], section: 'post', get hint() { return tr("An on/off that's on while post is waiting, e.g. an input_boolean an automation turns on when the letterbox opens. A helper gets a Collected button that turns it off. Used instead of the letterbox sensor."); } },
+      { key: 'parcels', get label() { return tr("Parcels from Mail and Packages"); }, type: 'bool', section: 'parcels', get hint() { return tr("Found by themselves from the Mail and Packages integration's sensors: what's on the way and delivered today, by carrier."); } },
+      { key: 'camera', get label() { return tr("Mail picture camera (optional)"); }, type: 'entity', domain: 'camera', section: 'picture', get hint() { return tr("e.g. camera.mail_usps_camera, the scanned letters from Mail and Packages. Tap it for full screen."); } },
     ],
   };
 </script>
@@ -50,7 +51,7 @@
 
   // Home Assistant's times come as seconds here.
   const when = (v) => new Date(typeof v === 'number' ? v * 1000 : v);
-  const hm = (d) => d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const hm = (d) => d.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
   const today = (d) => d.toDateString() === new Date(clock.now).toDateString();
   const num = (id) => { const v = Number(states.get(id)?.state); return Number.isFinite(v) ? v : 0; };
 
@@ -60,13 +61,13 @@
     if (w) {
       const on = w.state === 'on';
       const at = when(w.last_changed);
-      return { on, text: on ? `Post waiting${today(at) ? ' since ' + hm(at) : ''}` : 'No post waiting', clear: on && ['input_boolean', 'switch'].includes(domain(w.entity_id)) };
+      return { on, text: on ? tr("Post waiting{value1}", { value1: today(at) ? ' ' + tr('since') + ' ' + hm(at) : '' }) : tr("No post waiting"), clear: on && ['input_boolean', 'switch'].includes(domain(w.entity_id)) };
     }
     const b = props.mailbox && states.get(props.mailbox);
     if (b) {
       const at = when(b.last_changed);
       const on = b.state === 'on' || today(at);
-      return { on, text: b.state === 'on' ? 'Letterbox open' : on ? `Post came at ${hm(at)}` : 'No post yet today' };
+      return { on, text: b.state === 'on' ? tr("Letterbox open") : on ? tr("Post came at {value1}", { value1: hm(at) }) : tr("No post yet today") };
     }
     return null;
   });
@@ -96,24 +97,24 @@
 </script>
 
 <div class="mail">
-  {#if show('head')}<div class="title"><Icon icon={post?.on ? 'mdi:mailbox-up' : 'mdi:mailbox-outline'} size="1.1em" /><span>{t(props.name) || 'Post'}</span></div>{/if}
+  {#if show('head')}<div class="title"><Icon icon={post?.on ? 'mdi:mailbox-up' : 'mdi:mailbox-outline'} size="1.1em" /><span>{t(props.name) || tr("Post")}</span></div>{/if}
   {#if nothing}
-    <div class="none">Pick a letterbox sensor, or add the Mail and Packages integration</div>
+    <div class="none">{tr("Pick a letterbox sensor, or add the Mail and Packages integration")}</div>
   {:else}
     {#if post && show('post')}
       <div class="post" class:on={post.on}>
         <span class="pi"><Icon icon={post.on ? 'mdi:email-alert-outline' : 'mdi:email-outline'} size="1.2em" /></span>
-        <span class="pt">{post.text}{#if letters}<small>{letters} letter{letters === 1 ? '' : 's'} today</small>{/if}</span>
-        {#if post.clear}<button data-stop onclick={() => callService(domain(props.waiting), 'turn_off', {}, { entity_id: props.waiting })}>Collected</button>{/if}
+        <span class="pt">{post.text}{#if letters}<small>{tr("{count} letters today", { count: letters })}</small>{/if}</span>
+        {#if post.clear}<button data-stop onclick={() => callService(domain(props.waiting), 'turn_off', {}, { entity_id: props.waiting })}>{tr("Collected")}</button>{/if}
       </div>
     {:else if letters != null && show('post')}
-      <div class="post" class:on={letters > 0}><span class="pi"><Icon icon="mdi:email-outline" size="1.2em" /></span><span class="pt">{letters ? `${letters} letter${letters === 1 ? '' : 's'} today` : 'No letters today'}</span></div>
+      <div class="post" class:on={letters > 0}><span class="pi"><Icon icon="mdi:email-outline" size="1.2em" /></span><span class="pt">{letters ? tr("{count} letters today", { count: letters }) : tr("No letters today")}</span></div>
     {/if}
     {#if parcels && show('parcels')}
       <div class="parcels">
         <div class="tot">
-          <span><b>{parcels.transit}</b> on the way</span>
-          <span><b>{parcels.delivered}</b> delivered today</span>
+          <span><b>{parcels.transit}</b> {tr("on the way")}</span>
+          <span><b>{parcels.delivered}</b> {tr("delivered today")}</span>
         </div>
         {#if parcels.rows.length}
           <div class="rows">
@@ -121,7 +122,7 @@
               <div class="row">
                 <Icon icon={r.k === 'amazon' ? 'mdi:package-variant-closed' : 'mdi:truck-delivery-outline'} size="1em" />
                 <span class="cn">{r.label}</span>
-                <span class="cv">{[r.coming && `${r.coming} coming`, r.done && `${r.done} delivered`, r.hub && `${r.hub} at a locker`].filter(Boolean).join(' · ')}</span>
+                <span class="cv">{[r.coming && tr("{value1} coming", { value1: r.coming }), r.done && tr("{value1} delivered", { value1: r.done }), r.hub && tr("{value1} at a locker", { value1: r.hub })].filter(Boolean).join(' · ')}</span>
               </div>
             {/each}
           </div>
@@ -129,7 +130,7 @@
       </div>
     {/if}
     {#if cam && show('picture') && h >= 200}
-      <button class="pic" data-stop onclick={() => (app.popup = { camera: cam, name: t(props.name) || 'Post' })} aria-label="Mail picture full screen"><img src={camSrc} alt="" /></button>
+      <button class="pic" data-stop onclick={() => (app.popup = { camera: cam, name: t(props.name) || tr("Post") })} aria-label={tr("Mail picture full screen")}><img src={camSrc} alt="" /></button>
     {/if}
   {/if}
 </div>

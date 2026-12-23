@@ -1,9 +1,10 @@
 <script module>
+  import { tr } from '../lib/messages.js';
   export const meta = {
-    type: 'markdown', name: 'Text / Markdown', icon: 'mdi:text', category: 'Info',
+    type: 'markdown', get name() { return tr("Text / Markdown"); }, icon: 'mdi:text', category: 'Info',
     size: { w: 300, h: 140 }, tap: 'none',
-    defaults: { content: '## Title\nSome **text**' },
-    fields: [{ key: 'content', label: 'Content (markdown + templates)', type: 'textarea' }],
+    defaults: { get content() { return tr('## Title\nSome **text**'); } },
+    fields: [{ key: 'content', get label() { return tr("Content (markdown + templates)"); }, type: 'textarea' }],
   };
 </script>
 

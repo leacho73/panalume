@@ -1,4 +1,5 @@
 <script module>
+  import { tr, locale } from '../lib/messages.js';
   import { states } from '../lib/ha.svelte.js';
 
   // Autofill runs by hand from the editor, after the states have arrived — unlike
@@ -7,30 +8,30 @@
   const isDate = (id) => states.get(id)?.attributes.device_class === 'date';
 
   export const meta = {
-    type: 'trash', name: 'Trash day', icon: 'mdi:trash-can', category: 'Info',
+    type: 'trash', get name() { return tr("Trash day"); }, icon: 'mdi:trash-can', category: 'Info',
     size: { w: 300, h: 180 }, tap: 'more-info',
     defaults: {
-      entity: '', bins: '', name: 'Trash day', text: 'Bins out tonight',
+      entity: '', bins: '', get name() { return tr("Trash day"); }, text: 'Bins out tonight',
       remind_eve: true, eve_hour: 17, waste: '',
       c_garbage: '#ff6a3d', c_recycle: '#2f7ff0', c_compost: '#22a06b', c_other: '#ffb020',
     },
     sections: [
-      { key: 'icon', label: 'Icon' },
-      { key: 'date', label: 'Next date' },
-      { key: 'type', label: 'Collection type' },
+      { key: 'icon', get label() { return tr("Icon"); } },
+      { key: 'date', get label() { return tr("Next date"); } },
+      { key: 'type', get label() { return tr("Collection type"); } },
     ],
     fields: [
-      { key: 'entity', label: 'Collection date', type: 'entity', domain: ['sensor', 'input_datetime'], hint: 'The next collection day — a date sensor (device class “date”), a timestamp sensor or an input_datetime.' },
-      { key: 'bins', label: '“Bins out” sensor (optional)', type: 'entity', domain: 'binary_sensor', hint: 'A binary sensor that is on while the bins are waiting at the kerb. It lights the card on its own, whatever the date says.' },
-      { key: 'name', label: 'Title', type: 'text', placeholder: 'Trash day' },
-      { key: 'text', label: 'Collection-day words', type: 'text', placeholder: 'Bins out tonight', hint: 'The big line on the bright card.' },
-      { key: 'waste', label: 'Collection type (blank = read from the entity)', type: 'text', placeholder: 'Garbage, recycling, compost…', hint: 'Blank reads the date entity’s attributes — collection_type, type, waste_type, bin_type, collection, category, kind and a few more. The type picks the colour and the icon.' },
-      { key: 'remind_eve', label: 'Highlight from the evening before', type: 'bool', hint: 'The bins go out at night, so the card lights up the evening before the collection, not the morning of it.' },
-      { key: 'eve_hour', label: 'Evening starts at (hour)', type: 'number' },
-      { key: 'c_garbage', label: 'Garbage colour', type: 'color' },
-      { key: 'c_recycle', label: 'Recycling colour', type: 'color' },
-      { key: 'c_compost', label: 'Compost colour', type: 'color' },
-      { key: 'c_other', label: 'No type / other colour', type: 'color' },
+      { key: 'entity', get label() { return tr("Collection date"); }, type: 'entity', domain: ['sensor', 'input_datetime'], get hint() { return tr("The next collection day — a date sensor (device class “date”), a timestamp sensor or an input_datetime."); } },
+      { key: 'bins', get label() { return tr("“Bins out” sensor (optional)"); }, type: 'entity', domain: 'binary_sensor', get hint() { return tr("A binary sensor that is on while the bins are waiting at the kerb. It lights the card on its own, whatever the date says."); } },
+      { key: 'name', get label() { return tr("Title"); }, type: 'text', get placeholder() { return tr("Trash day"); } },
+      { key: 'text', get label() { return tr("Collection-day words"); }, type: 'text', get placeholder() { return tr("Bins out tonight"); }, get hint() { return tr("The big line on the bright card."); } },
+      { key: 'waste', get label() { return tr("Collection type (blank = read from the entity)"); }, type: 'text', get placeholder() { return tr("Garbage, recycling, compost…"); }, get hint() { return tr("Blank reads the date entity’s attributes — collection_type, type, waste_type, bin_type, collection, category, kind and a few more. The type picks the colour and the icon."); } },
+      { key: 'remind_eve', get label() { return tr("Highlight from the evening before"); }, type: 'bool', get hint() { return tr("The bins go out at night, so the card lights up the evening before the collection, not the morning of it."); } },
+      { key: 'eve_hour', get label() { return tr("Evening starts at (hour)"); }, type: 'number' },
+      { key: 'c_garbage', get label() { return tr("Garbage colour"); }, type: 'color' },
+      { key: 'c_recycle', get label() { return tr("Recycling colour"); }, type: 'color' },
+      { key: 'c_compost', get label() { return tr("Compost colour"); }, type: 'color' },
+      { key: 'c_other', get label() { return tr("No type / other colour"); }, type: 'color' },
     ],
     autofill: () => {
       const ids = [...states.keys()];
@@ -115,7 +116,7 @@
   // Same values as `meta.defaults`: a layout written by hand carries no colours,
   // and the card must not fall back to the theme's grey because of that.
   const TINT = { garbage: '#ff6a3d', recycle: '#2f7ff0', compost: '#22a06b', other: '#ffb020' };
-  const FALLBACK_LABEL = { garbage: 'Garbage', recycle: 'Recycling', compost: 'Compost', other: '' };
+  const FALLBACK_LABEL = $derived({ garbage: tr("Garbage"), recycle: tr("Recycling"), compost: tr("Compost"), other: '' });
   const pretty = $derived(rawType
     ? rawType.split(/\s*[,;/]\s*/).filter(Boolean)
       .map((s) => s.replace(/_/g, ' ').trim().replace(/^./, (c) => c.toUpperCase()))
@@ -140,18 +141,18 @@
   }
   const ink = $derived(inkFor(colour));
 
-  const fmt = (d) => d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
-  const title = $derived(t(props.name) || 'Trash day');
-  const headline = $derived(t(props.text) || 'Bins out tonight');
-  const countdown = $derived(away == null ? '' : away === 0 ? 'Today' : away === 1 ? 'Tomorrow' : away > 1 ? `In ${away} days` : 'No date ahead');
+  const fmt = (d) => d.toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short' });
+  const title = $derived(t(props.name) || tr("Trash day"));
+  const headline = $derived(t(props.text) || tr("Bins out tonight"));
+  const countdown = $derived(away == null ? '' : away === 0 ? tr("Today") : away === 1 ? tr("Tomorrow") : away > 1 ? tr("In {away} days", { away }) : tr("No date ahead"));
 </script>
 
 {#if !props.entity}
-  <div class="trash"><div class="note">Pick the collection date in the card’s settings.</div></div>
+  <div class="trash"><div class="note">{tr("Pick the collection date in the card’s settings.")}</div></div>
 {:else if !binsOn && gone(dateEnt)}
-  <div class="trash"><div class="note">{title} · collection date unavailable</div></div>
+  <div class="trash"><div class="note">{title} {tr("· collection date unavailable")}</div></div>
 {:else if !binsOn && !target}
-  <div class="trash"><div class="note">{title} · the date entity carries no date</div></div>
+  <div class="trash"><div class="note">{title} {tr("· the date entity carries no date")}</div></div>
 {:else if hot}
   <div class="trash">
     <div class="fill hot" class:small={h < 130} style="--tc:{colour};--ink:{ink}">
@@ -163,7 +164,7 @@
         {#if (show('type') && typeLabel) || show('date')}
           <span class="sub">
             {#if show('type') && typeLabel}<span class="tag">{typeLabel}</span>{/if}
-            {#if show('date') && target}<span class="when">{binsOn && away !== 0 && away !== 1 ? fmt(target) : away === 1 ? 'Tomorrow' : away === 0 ? 'Today' : fmt(target)}</span>{/if}
+            {#if show('date') && target}<span class="when">{binsOn && away !== 0 && away !== 1 ? fmt(target) : away === 1 ? tr("Tomorrow") : away === 0 ? tr("Today") : fmt(target)}</span>{/if}
           </span>
         {/if}
       </span>
@@ -181,7 +182,7 @@
       {#if show('date')}<span class="when">{fmt(target)}</span>{/if}
     </div>
     {#if away < 0}
-      <div class="note">That date has passed — check the sensor still updates.</div>
+      <div class="note">{tr("That date has passed — check the sensor still updates.")}</div>
     {/if}
   </div>
 {/if}

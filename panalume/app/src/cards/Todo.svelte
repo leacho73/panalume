@@ -1,4 +1,5 @@
 <script module>
+  import { tr, locale } from '../lib/messages.js';
   import { states } from '../lib/ha.svelte.js';
   // The shopping list if there is one, otherwise the first to-do list.
   const autofill = () => {
@@ -6,18 +7,18 @@
     return { entity: ids.find((id) => id === 'todo.shopping_list') || ids[0] || '' };
   };
   export const meta = {
-    type: 'todo', name: 'To-do list', icon: 'mdi:clipboard-check-outline', category: 'Info',
+    type: 'todo', get name() { return tr("To-do list"); }, icon: 'mdi:clipboard-check-outline', category: 'Info',
     size: { w: 320, h: 360 }, tap: 'none',
     defaults: { entity: '', add: true, done: true, staples: '' },
     autofill,
-    sections: [{ key: 'head', label: 'Title' }, { key: 'add', label: 'Adding items' }],
+    sections: [{ key: 'head', get label() { return tr("Title"); } }, { key: 'add', get label() { return tr("Adding items"); } }],
     fields: [
-      { key: 'entity', label: 'List', type: 'entity', domain: 'todo', hint: 'Home Assistant\'s shopping list, a Local to-do list, Todoist, Google Tasks…' },
-      { key: 'name', label: 'Title (blank = the list\'s name)', type: 'text' },
-      { key: 'add', label: 'Add items from the card', type: 'bool' },
-      { key: 'staples', label: 'Quick-add items', type: 'text', hint: 'Comma separated, shown as one-tap chips: Milk, Eggs, Bread' },
-      { key: 'badges', label: 'Show quantities as badges', type: 'bool', hint: '"2 x Milk" or "Milk x2" shows as Milk with a small ×2.' },
-      { key: 'done', label: 'Show ticked items (under "Done")', type: 'bool' },
+      { key: 'entity', get label() { return tr("List"); }, type: 'entity', domain: 'todo', get hint() { return tr("Home Assistant's shopping list, a Local to-do list, Todoist, Google Tasks…"); } },
+      { key: 'name', get label() { return tr("Title (blank = the list's name)"); }, type: 'text' },
+      { key: 'add', get label() { return tr("Add items from the card"); }, type: 'bool' },
+      { key: 'staples', get label() { return tr("Quick-add items"); }, type: 'text', get hint() { return tr("Comma separated, shown as one-tap chips: Milk, Eggs, Bread"); } },
+      { key: 'badges', get label() { return tr("Show quantities as badges"); }, type: 'bool', get hint() { return tr("\"2 x Milk\" or \"Milk x2\" shows as Milk with a small ×2."); } },
+      { key: 'done', get label() { return tr("Show ticked items (under \"Done\")"); }, type: 'bool' },
     ],
   };
 </script>
@@ -112,10 +113,10 @@
     if (isNaN(d)) return null;
     const day = new Date(d); day.setHours(0, 0, 0, 0);
     const diff = Math.round((day - today()) / 864e5);
-    const label = diff === 0 ? 'Today' : diff === 1 ? 'Tomorrow' : diff === -1 ? 'Yesterday' : d.toLocaleDateString(undefined, diff > 1 && diff < 7 ? { weekday: 'short' } : { day: 'numeric', month: 'short' });
+    const label = diff === 0 ? tr("Today") : diff === 1 ? tr("Tomorrow") : diff === -1 ? tr("Yesterday") : d.toLocaleDateString(locale(), diff > 1 && diff < 7 ? { weekday: 'short' } : { day: 'numeric', month: 'short' });
     return { label, late: diff < 0 && item.status !== 'completed' };
   }
-  const title = $derived(t(props.name) || name(e) || 'To-do');
+  const title = $derived(t(props.name) || name(e) || tr("To-do"));
   const small = $derived(h < 170);
 </script>
 
@@ -129,9 +130,9 @@
   {/if}
 
   {#if !props.entity}
-    <div class="msg">Pick a to-do list in the card's settings.</div>
+    <div class="msg">{tr("Pick a to-do list in the card's settings.")}</div>
   {:else if !e}
-    <div class="msg">List not found</div>
+    <div class="msg">{tr("List not found")}</div>
   {:else}
     {#if props.add !== false && canAdd && !small}
       {#if show('add') && staples.length}
@@ -143,8 +144,8 @@
       {/if}
       {#if show('add')}
         <form class="add" onsubmit={submit} data-stop>
-          <input bind:value={text} placeholder="Add an item" enterkeyhint="done" />
-          <button type="submit" disabled={!text.trim()} aria-label="Add"><Icon icon="mdi:plus" size="1.2em" /></button>
+          <input bind:value={text} placeholder={tr("Add an item")} enterkeyhint="done" />
+          <button type="submit" disabled={!text.trim()} aria-label={tr("Add")}><Icon icon="mdi:plus" size="1.2em" /></button>
         </form>
       {/if}
     {/if}
@@ -158,12 +159,12 @@
           <span class="tx">{#if q.qty}<span class="nm"><span class="l">{q.label}</span><span class="qty">{q.qty}</span></span>{:else}{item.summary}{/if}{#if d}<small class:late={d.late}>{d.label}</small>{/if}</span>
         </button>
       {:else}
-        {#if loaded}<div class="empty"><Icon icon="mdi:check-all" size="1.3em" />All done</div>{/if}
+        {#if loaded}<div class="empty"><Icon icon="mdi:check-all" size="1.3em" />{tr("All done")}</div>{/if}
       {/each}
       {#if props.done !== false && done.length}
         <div class="donebar">
-          <button class="dt" onclick={() => (showDone = !showDone)} aria-expanded={showDone}><Icon icon={showDone ? 'mdi:chevron-down' : 'mdi:chevron-right'} size="1.1em" />Done ({done.length})</button>
-          {#if canRemove}<button class="clear" onclick={clearDone}>Clear</button>{/if}
+          <button class="dt" onclick={() => (showDone = !showDone)} aria-expanded={showDone}><Icon icon={showDone ? 'mdi:chevron-down' : 'mdi:chevron-right'} size="1.1em" />{tr("Done (")}{done.length})</button>
+          {#if canRemove}<button class="clear" onclick={clearDone}>{tr("Erase")}</button>{/if}
         </div>
         {#if showDone}
           {#each done as item (item.uid || item.summary)}

@@ -1,20 +1,21 @@
 <script module>
+  import { tr } from '../lib/messages.js';
   export const meta = {
-    type: 'sensor', name: 'Sensor', icon: 'mdi:thermometer', category: 'Info',
+    type: 'sensor', get name() { return tr("Sensor"); }, icon: 'mdi:thermometer', category: 'Info',
     size: { w: 220, h: 140 }, tap: 'more-info',
     defaults: { entity: '', graph: true, hours: 24 },
-    sections: [{ key: 'icon', label: 'Icon' }, { key: 'name', label: 'Name' }, { key: 'state', label: 'Value / state' }, { key: 'unit', label: 'Unit' }],
+    sections: [{ key: 'icon', get label() { return tr("Icon"); } }, { key: 'name', get label() { return tr("Name"); } }, { key: 'state', get label() { return tr("Value / state"); } }, { key: 'unit', get label() { return tr("Unit"); } }],
     fields: [
-      { key: 'entity', label: 'Entity', type: 'entity' },
-      { key: 'name', label: 'Name', type: 'text' },
-      { key: 'icon', label: 'Icon', type: 'icon' },
-      { key: 'value', label: 'Value (blank = the state)', type: 'text', placeholder: 'e.g. Motion, or a template', hint: 'Type your own text or a template to show instead of the state.' },
-      { key: 'unit', label: 'Unit (override)', type: 'text' },
-      { key: 'digits', label: 'Decimals', type: 'number' },
-      { key: 'value_size', label: 'Value size %', type: 'number', placeholder: 'auto', hint: 'Only the value. Blank shrinks it to fit the card.' },
-      { key: 'graph', label: 'Show graph', type: 'bool' },
-      { key: 'hours', label: 'Graph hours', type: 'number' },
-      { key: 'graph_color', label: 'Graph colour', type: 'color' },
+      { key: 'entity', get label() { return tr("Entity"); }, type: 'entity' },
+      { key: 'name', get label() { return tr("Name"); }, type: 'text' },
+      { key: 'icon', get label() { return tr("Icon"); }, type: 'icon' },
+      { key: 'value', get label() { return tr("Value (blank = the state)"); }, type: 'text', get placeholder() { return tr("e.g. Motion, or a template"); }, get hint() { return tr("Type your own text or a template to show instead of the state."); } },
+      { key: 'unit', get label() { return tr("Unit (override)"); }, type: 'text' },
+      { key: 'digits', get label() { return tr("Decimals"); }, type: 'number' },
+      { key: 'value_size', get label() { return tr("Value size %"); }, type: 'number', placeholder: 'auto', get hint() { return tr("Only the value. Blank shrinks it to fit the card."); } },
+      { key: 'graph', get label() { return tr("Show graph"); }, type: 'bool' },
+      { key: 'hours', get label() { return tr("Graph hours"); }, type: 'number' },
+      { key: 'graph_color', get label() { return tr("Graph colour"); }, type: 'color' },
     ],
   };
 </script>

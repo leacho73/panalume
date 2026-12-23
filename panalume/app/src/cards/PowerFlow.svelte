@@ -1,32 +1,33 @@
 <script module>
+  import { tr, fixed } from '../lib/messages.js';
   export const meta = {
-    type: 'powerflow', name: 'Power flow', icon: 'mdi:home-lightning-bolt', category: 'Energy',
+    type: 'powerflow', get name() { return tr("Power flow"); }, icon: 'mdi:home-lightning-bolt', category: 'Energy',
     size: { w: 340, h: 340 }, tap: 'none',
     defaults: { unit: 'W' },
-    sections: [{ key: 'solar', label: 'Solar', section: 'solar' }, { key: 'grid', label: 'Grid', section: 'grid' }, { key: 'battery', label: 'Battery', section: 'battery' }, { key: 'aux', label: 'Generator', section: 'aux' }, { key: 'ev', label: 'EV', section: 'ev' }, { key: 'home', label: 'Home', section: 'home' }, { key: 'appliances', label: 'Appliances', section: 'appliances' }, { key: 'flows', label: 'Flow lines' }],
+    sections: [{ key: 'solar', get label() { return tr("Solar"); }, section: 'solar' }, { key: 'grid', get label() { return tr("Grid"); }, section: 'grid' }, { key: 'battery', get label() { return tr("Battery"); }, section: 'battery' }, { key: 'aux', get label() { return tr("Generator"); }, section: 'aux' }, { key: 'ev', get label() { return tr("EV"); }, section: 'ev' }, { key: 'home', get label() { return tr("Home"); }, section: 'home' }, { key: 'appliances', get label() { return tr("Appliances"); }, section: 'appliances' }, { key: 'flows', get label() { return tr("Flow lines"); } }],
     fields: [
-      { key: 'solar', label: 'Solar power', type: 'entity', domain: 'sensor' },
-      { key: 'grid', label: 'Grid power (+import / −export)', type: 'entity', domain: 'sensor' },
-      { key: 'grid_invert', label: 'Invert grid sign', type: 'bool', section: 'grid' },
-      { key: 'battery', label: 'Battery power (+discharge / −charge)', type: 'entity', domain: 'sensor' },
-      { key: 'battery_invert', label: 'Invert battery sign', type: 'bool', section: 'battery' },
-      { key: 'battery_soc', label: 'Battery %', type: 'entity', domain: 'sensor', section: 'battery' },
-      { key: 'solar_2', label: 'Second solar power (optional)', type: 'entity', domain: 'sensor', section: 'solar' },
-      { key: 'solar_label', label: 'Solar label', type: 'text', section: 'solar' },
-      { key: 'solar_2_label', label: 'Second solar label', type: 'text', section: 'solar' },
-      { key: 'battery_2', label: 'Second battery power (optional)', type: 'entity', domain: 'sensor', section: 'battery' },
-      { key: 'battery_2_invert', label: 'Invert second battery sign', type: 'bool', section: 'battery' },
-      { key: 'battery_2_soc', label: 'Second battery %', type: 'entity', domain: 'sensor', section: 'battery' },
-      { key: 'battery_label', label: 'Battery label', type: 'text', section: 'battery' },
-      { key: 'battery_2_label', label: 'Second battery label', type: 'text', section: 'battery' },
-      { key: 'aux', label: 'Generator or other source (power, optional)', type: 'entity', domain: 'sensor', hint: 'Any other supply feeding the home, such as a backup generator or a wind turbine. Counted in the home\'s use.' },
-      { key: 'aux_label', label: 'Generator label', type: 'text', section: 'aux', placeholder: 'Generator' },
-      { key: 'aux_icon', label: 'Generator icon', type: 'icon', section: 'aux' },
-      { key: 'aux_energy', label: 'Generator energy (kWh, optional)', type: 'entity', domain: 'sensor', section: 'aux', hint: 'Shown under its power, e.g. how much it has made today.' },
-      { key: 'home', label: 'Home power (blank = calculated)', type: 'entity', domain: 'sensor' },
-      { key: 'ev', label: 'EV / charger power', type: 'entity', domain: 'sensor' },
-      { key: 'ev_label', label: 'EV label', type: 'text', section: 'ev' },
-      { key: 'appliances', label: 'Appliances (power sensors, up to 4)', type: 'entities', domain: 'sensor', section: 'appliances', names: true, hint: 'Shown around the house, e.g. a heat pump or hot tub. Names come from the sensors; they\'re part of the home\'s use, not added to it.' },
+      { key: 'solar', get label() { return tr("Solar power"); }, type: 'entity', domain: 'sensor' },
+      { key: 'grid', get label() { return tr("Grid power (+import / −export)"); }, type: 'entity', domain: 'sensor' },
+      { key: 'grid_invert', get label() { return tr("Invert grid sign"); }, type: 'bool', section: 'grid' },
+      { key: 'battery', get label() { return tr("Battery power (+discharge / −charge)"); }, type: 'entity', domain: 'sensor' },
+      { key: 'battery_invert', get label() { return tr("Invert battery sign"); }, type: 'bool', section: 'battery' },
+      { key: 'battery_soc', get label() { return tr("Battery %"); }, type: 'entity', domain: 'sensor', section: 'battery' },
+      { key: 'solar_2', get label() { return tr("Second solar power (optional)"); }, type: 'entity', domain: 'sensor', section: 'solar' },
+      { key: 'solar_label', get label() { return tr("Solar label"); }, type: 'text', section: 'solar' },
+      { key: 'solar_2_label', get label() { return tr("Second solar label"); }, type: 'text', section: 'solar' },
+      { key: 'battery_2', get label() { return tr("Second battery power (optional)"); }, type: 'entity', domain: 'sensor', section: 'battery' },
+      { key: 'battery_2_invert', get label() { return tr("Invert second battery sign"); }, type: 'bool', section: 'battery' },
+      { key: 'battery_2_soc', get label() { return tr("Second battery %"); }, type: 'entity', domain: 'sensor', section: 'battery' },
+      { key: 'battery_label', get label() { return tr("Battery label"); }, type: 'text', section: 'battery' },
+      { key: 'battery_2_label', get label() { return tr("Second battery label"); }, type: 'text', section: 'battery' },
+      { key: 'aux', get label() { return tr("Generator or other source (power, optional)"); }, type: 'entity', domain: 'sensor', get hint() { return tr("Any other supply feeding the home, such as a backup generator or a wind turbine. Counted in the home's use."); } },
+      { key: 'aux_label', get label() { return tr("Generator label"); }, type: 'text', section: 'aux', get placeholder() { return tr("Generator"); } },
+      { key: 'aux_icon', get label() { return tr("Generator icon"); }, type: 'icon', section: 'aux' },
+      { key: 'aux_energy', get label() { return tr("Generator energy (kWh, optional)"); }, type: 'entity', domain: 'sensor', section: 'aux', get hint() { return tr("Shown under its power, e.g. how much it has made today."); } },
+      { key: 'home', get label() { return tr("Home power (blank = calculated)"); }, type: 'entity', domain: 'sensor' },
+      { key: 'ev', get label() { return tr("EV / charger power"); }, type: 'entity', domain: 'sensor' },
+      { key: 'ev_label', get label() { return tr("EV label"); }, type: 'text', section: 'ev' },
+      { key: 'appliances', get label() { return tr("Appliances (power sensors, up to 4)"); }, type: 'entities', domain: 'sensor', section: 'appliances', names: true, get hint() { return tr("Shown around the house, e.g. a heat pump or hot tub. Names come from the sensors; they're part of the home's use, not added to it."); } },
     ],
   };
 </script>
@@ -48,18 +49,18 @@
   }
   // Up to two solar arrays and two batteries; with two, each gets its own circle.
   const solars = $derived([['solar', props.solar, t(props.solar_label)], ['solar2', props.solar_2, t(props.solar_2_label)]]
-    .filter(([, id]) => id).map(([key, id, label], i, all) => ({ key, w: Math.max(0, watts(id) ?? 0), label: label || (all.length > 1 ? `Solar ${i + 1}` : 'Solar') })));
+    .filter(([, id]) => id).map(([key, id, label], i, all) => ({ key, w: Math.max(0, watts(id) ?? 0), label: label || (all.length > 1 ? tr("Solar {value1}", { value1: i + 1 }) : tr("Solar")) })));
   const batts = $derived([['batt', props.battery, props.battery_invert, props.battery_soc, t(props.battery_label)], ['batt2', props.battery_2, props.battery_2_invert, props.battery_2_soc, t(props.battery_2_label)]]
     .filter(([, id]) => id).map(([key, id, inv, socId, label], i, all) => {
       const soc = ent(socId)?.state;
-      return { key, w: (watts(id) ?? 0) * (inv ? -1 : 1), soc: soc != null && !isNaN(Number(soc)) ? Math.round(Number(soc)) + '%' : '', label: label || (all.length > 1 ? `Battery ${i + 1}` : '') };
+      return { key, w: (watts(id) ?? 0) * (inv ? -1 : 1), soc: soc != null && !isNaN(Number(soc)) ? Math.round(Number(soc)) + '%' : '', label: label || (all.length > 1 ? tr("Battery {value1}", { value1: i + 1 }) : '') };
     }));
   const solar = $derived(solars.reduce((a, x) => a + x.w, 0));
   const grid = $derived((watts(props.grid) ?? 0) * (props.grid_invert ? -1 : 1));
   const batt = $derived(batts.reduce((a, x) => a + x.w, 0));
   // A generator or any other supply (#240), only ever feeding the home.
   const aux = $derived(props.aux ? Math.max(0, watts(props.aux) ?? 0) : 0);
-  const auxEnergy = $derived.by(() => { const e = ent(props.aux_energy); const v = e?.state === '' ? NaN : Number(e?.state); return Number.isFinite(v) ? `${v >= 100 ? Math.round(v) : Number(v.toFixed(1))} ${e.attributes.unit_of_measurement || 'kWh'}` : ''; });
+  const auxEnergy = $derived.by(() => { const e = ent(props.aux_energy); const v = e?.state === '' ? NaN : Number(e?.state); return Number.isFinite(v) ? `${v >= 100 ? Math.round(v) : fixed(Number(v), 1)} ${e.attributes.unit_of_measurement || 'kWh'}` : ''; });
   const auxOn = $derived(!!props.aux && show('aux'));
   const ev = $derived(Math.max(0, watts(myenergiPower(props.ev)) ?? 0));
   const home = $derived(props.home ? (watts(props.home) ?? 0) : Math.max(0, solar + grid + batt + aux - ev));
@@ -71,13 +72,13 @@
   const corners = (tight) => (tight ? [[10, 10], [90, 10], [10, 90], [90, 90]] : [[12, 12], [88, 12], [12, 88], [88, 88]]);
   const appliances = $derived((show('appliances') && Array.isArray(props.appliances) ? props.appliances : []).filter(Boolean).slice(0, 4).map((id, i) => {
     const e = ent(id);
-    const label = t(props.names?.[id]) || (e ? name(e) : id).replace(/\s+(current\s+)?(power|consumption|load|usage|watts)$/i, '') || 'Appliance';
+    const label = t(props.names?.[id]) || (e ? name(e) : id).replace(/\s+(current\s+)?(power|consumption|load|usage|watts)$/i, '') || tr("Appliance");
     const icon = e?.attributes.icon || APPLIANCE_ICONS.find(([re]) => re.test(label.toLowerCase()))?.[1] || 'mdi:power-plug';
     return { key: `app${i}`, w: Math.max(0, watts(id) ?? 0), label, icon, color: AC[i] };
   }));
   // With a second solar array or battery, or a generator, as well, every circle shrinks a little to make room.
   const tight = $derived(appliances.length > 0 && (solars.length > 1 || batts.length > 1 || auxOn));
-  const fmt = (w) => (Math.abs(w) >= 1000 ? (Math.abs(w) / 1000).toFixed(Math.abs(w) >= 10000 ? 0 : 1) + ' kW' : Math.round(Math.abs(w)) + ' W');
+  const fmt = (w) => (Math.abs(w) >= 1000 ? fixed(Math.abs(w) / 1000, Math.abs(w) >= 10000 ? 0 : 1) + ' kW' : Math.round(Math.abs(w)) + ' W');
   const dur = (w) => Math.max(0.6, 3.5 - Math.log10(Math.max(1, Math.abs(w))) * 0.8) + 's';
   const C = { solar: '#ffc861', grid: '#8da2c0', home: '#7aa2ff', batt: '#5bd88f', ev: '#b48cff', exp: '#ff8fb1', aux: '#ff8a5c' };
   // Node positions in a 100x100 box; a second solar / battery sits beside the first, and
@@ -118,10 +119,10 @@
     </div>
   {/snippet}
   {#if show('solar')}{#each solars as x (x.key)}{@render node(x.key, 'mdi:solar-power', x.label, x.w, C.solar)}{/each}{/if}
-  {#if props.grid && show('grid')}{@render node('grid', 'mdi:transmission-tower', grid < 0 ? 'Export' : 'Grid', grid, grid < 0 ? C.exp : C.grid)}{/if}
-  {#if auxOn}{@render node('aux', t(props.aux_icon) || 'mdi:generator-stationary', t(props.aux_label) || 'Generator', aux, C.aux, auxEnergy)}{/if}
-  {#if show('home')}{@render node('home', 'mdi:home', 'Home', home, C.home)}{/if}
-  {#if show('battery')}{#each batts as x (x.key)}{@render node(x.key, 'mdi:home-battery', x.label ? x.label : x.w < 0 ? 'Charging' : 'Battery', x.w, C.batt, x.soc)}{/each}{/if}
+  {#if props.grid && show('grid')}{@render node('grid', 'mdi:transmission-tower', grid < 0 ? tr("Export") : tr("Grid"), grid, grid < 0 ? C.exp : C.grid)}{/if}
+  {#if auxOn}{@render node('aux', t(props.aux_icon) || 'mdi:generator-stationary', t(props.aux_label) || tr("Generator"), aux, C.aux, auxEnergy)}{/if}
+  {#if show('home')}{@render node('home', 'mdi:home', tr("Home"), home, C.home)}{/if}
+  {#if show('battery')}{#each batts as x (x.key)}{@render node(x.key, 'mdi:home-battery', x.label ? x.label : x.w < 0 ? tr("Charging") : tr("Battery"), x.w, C.batt, x.soc)}{/each}{/if}
   {#if props.ev && show('ev')}{@render node('ev', 'mdi:car-electric', t(props.ev_label) || 'EV', ev, C.ev)}{/if}
   {#each appliances as x (x.key)}{@render node(x.key, x.icon, x.label, x.w, x.color, '', true)}{/each}
 </div>

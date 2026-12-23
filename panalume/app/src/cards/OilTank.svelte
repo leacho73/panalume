@@ -1,4 +1,5 @@
 <script module>
+  import { tr, locale } from '../lib/messages.js';
   import { states } from '../lib/ha.svelte.js';
   // Finds a Kingspan Watchman SENSiT tank (sensor.<tank>_oil_level and its neighbours,
   // named after the tank: _tank_percentage_full, _tank_capacity, _current_usage,
@@ -11,22 +12,22 @@
     return { litres: lvl, percent: has('tank_percentage_full'), capacity: has('tank_capacity'), usage: has('current_usage'), empty: has('forecast_empty'), read: has('last_reading_date') };
   }
   export const meta = {
-    type: 'oil-tank', name: 'Oil tank', icon: 'mdi:oil', category: 'Info',
+    type: 'oil-tank', get name() { return tr("Oil tank"); }, icon: 'mdi:oil', category: 'Info',
     size: { w: 340, h: 200 }, tap: 'more-info', hold: 'more-info',
     defaults: { green: 40, red: 20 },
     autofill,
     infoEntity: (p) => p.litres || p.percent,
-    sections: [{ key: 'picture', label: 'Tank' }, { key: 'amount', label: 'Litres left' }, { key: 'usage', label: 'Usage', section: 'usage' }, { key: 'empty', label: 'Runs out', section: 'empty' }, { key: 'read', label: 'Last reading', section: 'read' }],
+    sections: [{ key: 'picture', get label() { return tr("Tank"); } }, { key: 'amount', get label() { return tr("Litres left"); } }, { key: 'usage', get label() { return tr("Usage"); }, section: 'usage' }, { key: 'empty', get label() { return tr("Runs out"); }, section: 'empty' }, { key: 'read', get label() { return tr("Last reading"); }, section: 'read' }],
     fields: [
-      { key: 'name', label: 'Name (blank = Heating oil)', type: 'text' },
-      { key: 'litres', label: 'Oil left (litres)', type: 'entity', domain: 'sensor', hint: 'Either this or the % full sensor is enough; with the capacity, the other is worked out.' },
-      { key: 'percent', label: 'Tank % full', type: 'entity', domain: 'sensor' },
-      { key: 'capacity', label: 'Tank capacity (sensor, or a number of litres)', type: 'text', placeholder: 'sensor.oil_tank_tank_capacity or 2500' },
-      { key: 'green', label: 'Green at or above (%)', type: 'number' },
-      { key: 'red', label: 'Red below (%), yellow in between', type: 'number' },
-      { key: 'usage', label: 'Usage (optional)', type: 'entity', domain: 'sensor', section: 'usage' },
-      { key: 'empty', label: 'Days until empty (optional)', type: 'entity', domain: 'sensor', section: 'empty' },
-      { key: 'read', label: 'Last reading time (optional)', type: 'entity', domain: 'sensor', section: 'read' },
+      { key: 'name', get label() { return tr("Name (blank = Heating oil)"); }, type: 'text' },
+      { key: 'litres', get label() { return tr("Oil left (litres)"); }, type: 'entity', domain: 'sensor', get hint() { return tr("Either this or the % full sensor is enough; with the capacity, the other is worked out."); } },
+      { key: 'percent', get label() { return tr("Tank % full"); }, type: 'entity', domain: 'sensor' },
+      { key: 'capacity', get label() { return tr("Tank capacity (sensor, or a number of litres)"); }, type: 'text', get placeholder() { return tr("sensor.oil_tank_tank_capacity or 2500"); } },
+      { key: 'green', get label() { return tr("Green at or above (%)"); }, type: 'number' },
+      { key: 'red', get label() { return tr("Red below (%), yellow in between"); }, type: 'number' },
+      { key: 'usage', get label() { return tr("Usage (optional)"); }, type: 'entity', domain: 'sensor', section: 'usage' },
+      { key: 'empty', get label() { return tr("Days until empty (optional)"); }, type: 'entity', domain: 'sensor', section: 'empty' },
+      { key: 'read', get label() { return tr("Last reading time (optional)"); }, type: 'entity', domain: 'sensor', section: 'read' },
     ],
   };
 </script>
@@ -42,7 +43,7 @@
   let { props, w = 340, h = 200 } = $props();
   const show = (k) => !props.hide?.[k];
   const COLORS = { high: '#5bd88f', mid: '#ffc861', low: '#ff6b6b' };
-  const WORDS = { high: 'Plenty', mid: 'Getting low', low: 'Order soon' };
+  const WORDS = $derived({ high: tr("Plenty"), mid: tr("Getting low"), low: tr("Order soon") });
 
   const num = (id) => { const e = ent(id); const v = Number(e?.state); return e && Number.isFinite(v) ? v : null; };
   const capacity = $derived.by(() => { const c = String(t(props.capacity) ?? '').trim(); if (!c) return null; const n = Number(c); return Number.isFinite(n) ? n : num(c); });
@@ -54,15 +55,15 @@
   const known = $derived(Number.isFinite(pct));
   const lvl = $derived(!known ? null : pct >= (Number(props.green) || 40) ? 'high' : pct < (Number(props.red) || 20) ? 'low' : 'mid');
   const color = $derived(lvl ? COLORS[lvl] : '#4a5263');
-  const fmt = (v) => Math.round(v).toLocaleString();
-  const title = $derived(t(props.name) || 'Heating oil');
+  const fmt = (v) => Math.round(v).toLocaleString(locale());
+  const title = $derived(t(props.name) || tr("Heating oil"));
 
   const usageE = $derived(ent(props.usage));
   const usage = $derived(num(props.usage));
   const days = $derived(num(props.empty));
   const readAt = $derived(ent(props.read)?.state);
   const readText = $derived(readAt && Number.isFinite(Date.parse(readAt)) ? relTime(readAt) : '');
-  const emptyText = $derived(days == null ? '' : days < 1 ? 'runs out today' : days < 60 ? `about ${Math.round(days)} days left` : `about ${Math.round(days / 30)} months left`);
+  const emptyText = $derived(days == null ? '' : days < 1 ? tr("runs out today") : days < 60 ? tr("about {value1} days left", { value1: Math.round(days) }) : tr("about {value1} months left", { value1: Math.round(days / 30) }));
 
   // Picture: a bunded tank (an outer skin round the inner one), as tall as the card allows.
   const box = $derived.by(() => { const bw = Math.min(w * 0.32, (h - 20) * 1.4); return { w: Math.max(40, bw), h: Math.max(40, bw) / 1.4 }; });
@@ -91,13 +92,13 @@
       {#if known}<span class="chip {lvl}">{WORDS[lvl]}</span>{/if}
     </div>
     {#if !props.litres && !props.percent}
-      <div class="hint">Pick the tank's litres or % full sensor in the card's settings.</div>
+      <div class="hint">{tr("Pick the tank's litres or % full sensor in the card's settings.")}</div>
     {:else}
-      <div class="lvl"><b>{known ? Math.round(pct) + '%' : '—'}</b>{#if show('amount') && litres != null}<span>{fmt(litres)} L{capacity ? ` of ${fmt(capacity)} L` : ''} left</span>{/if}</div>
+      <div class="lvl"><b>{known ? Math.round(pct) + '%' : '—'}</b>{#if show('amount') && litres != null}<span>{fmt(litres)} L{capacity ? ` of ${fmt(capacity)} L` : ''} {tr("remaining")}</span>{/if}</div>
       <div class="chips">
-        {#if show('usage') && usage != null}<span><Icon icon="mdi:fire" size="1em" />{fmt(usage)} {usageE?.attributes.unit_of_measurement || 'L'} used</span>{/if}
+        {#if show('usage') && usage != null}<span><Icon icon="mdi:fire" size="1em" />{fmt(usage)} {usageE?.attributes.unit_of_measurement || 'L'} {tr("used")}</span>{/if}
         {#if show('empty') && emptyText}<span class:warn={days < 30}><Icon icon="mdi:calendar-clock" size="1em" />{emptyText}</span>{/if}
-        {#if show('read') && readText && !short}<span><Icon icon="mdi:access-point" size="1em" />read {readText}</span>{/if}
+        {#if show('read') && readText && !short}<span><Icon icon="mdi:access-point" size="1em" />{tr("read")} {readText}</span>{/if}
       </div>
     {/if}
   </div>

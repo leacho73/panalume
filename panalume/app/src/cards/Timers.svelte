@@ -1,20 +1,21 @@
 <script module>
+  import { tr, locale } from '../lib/messages.js';
   import { renderTemplate } from '../lib/ha.svelte.js';
   // Every timer in the house, found live, so a new one shows up without editing the card.
   const TIMERS = "{{ states.timer | map(attribute='entity_id') | join(',') }}";
   const allTimers = () => String(renderTemplate(TIMERS) || '').split(',').map((s) => s.trim()).filter(Boolean);
 
   export const meta = {
-    type: 'timers', name: 'Timers', icon: 'mdi:timer-outline', category: 'Info',
+    type: 'timers', get name() { return tr("Timers"); }, icon: 'mdi:timer-outline', category: 'Info',
     size: { w: 320, h: 220 }, tap: 'none', hold: 'none',
     defaults: { entities: [], finish: [], name: '', controls: true },
-    sections: [{ key: 'head', label: 'Title' }, { key: 'bar', label: 'Progress bar' }],
+    sections: [{ key: 'head', get label() { return tr("Title"); } }, { key: 'bar', get label() { return tr("Progress bar"); } }],
     watch: (p) => [...(p.entities?.length ? p.entities : allTimers()), ...(p.finish || [])],
     fields: [
-      { key: 'name', label: 'Name (blank = Timers)', type: 'text', section: 'head' },
-      { key: 'entities', label: 'Timers (blank = every timer in the house)', type: 'entities', domain: 'timer', names: true },
-      { key: 'finish', label: 'Finish times too (optional)', type: 'entities', domain: 'sensor', names: true, hint: 'Sensors that say when something will be done, e.g. a washing machine\'s or dishwasher\'s finish or completion time. Shown while that time is still ahead.' },
-      { key: 'controls', label: 'Pause and cancel buttons', type: 'bool' },
+      { key: 'name', get label() { return tr("Name (blank = Timers)"); }, type: 'text', section: 'head' },
+      { key: 'entities', get label() { return tr("Timers (blank = every timer in the house)"); }, type: 'entities', domain: 'timer', names: true },
+      { key: 'finish', get label() { return tr("Finish times too (optional)"); }, type: 'entities', domain: 'sensor', names: true, get hint() { return tr("Sensors that say when something will be done, e.g. a washing machine's or dishwasher's finish or completion time. Shown while that time is still ahead."); } },
+      { key: 'controls', get label() { return tr("Pause and cancel buttons"); }, type: 'bool' },
     ],
   };
 </script>
@@ -59,7 +60,7 @@
       const at = Date.parse(e?.state);
       if (!e || !Number.isFinite(at) || at <= now) continue;
       const left = (at - now) / 1000;
-      out.push({ id, e, kind: 'finish', left, total: null, label: `${longFmt(left)} · done ${new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` });
+      out.push({ id, e, kind: 'finish', left, total: null, label: tr("{value1} · done {value2}", { value1: longFmt(left), value2: new Date(at).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' }) }) });
     }
     return out.sort((a, b) => a.left - b.left);
   });
@@ -74,20 +75,20 @@
 </script>
 
 <div class="tm">
-  {#if show('head')}<div class="title"><Icon icon="mdi:timer-outline" size="1.1em" /><span>{t(props.name) || 'Timers'}</span></div>{/if}
+  {#if show('head')}<div class="title"><Icon icon="mdi:timer-outline" size="1.1em" /><span>{t(props.name) || tr("Timers")}</span></div>{/if}
   {#if !rows.length}
-    <div class="none">No timers running</div>
+    <div class="none">{tr("No timers running")}</div>
   {:else}
     <div class="list">
       {#each rows as r (r.id)}
         <div class="row" class:paused={r.paused}>
           <div class="line">
             <span class="nm">{name(r.e, t(props.names?.[r.id]))}</span>
-            <span class="left">{r.paused ? 'Paused · ' : ''}{r.label}</span>
+            <span class="left">{r.paused ? tr("Paused ·") + ' ' : ''}{r.label}</span>
             {#if r.kind === 'timer' && props.controls !== false}
               <span class="ctl" data-stop>
-                <button onclick={() => timer(r.paused ? 'start' : 'pause', r.id)} aria-label={r.paused ? 'Resume' : 'Pause'}><Icon icon={r.paused ? 'mdi:play' : 'mdi:pause'} size="1em" /></button>
-                <button onclick={() => timer('cancel', r.id)} aria-label="Cancel"><Icon icon="mdi:close" size="1em" /></button>
+                <button onclick={() => timer(r.paused ? 'start' : 'pause', r.id)} aria-label={r.paused ? tr("Resume") : tr("Pause")}><Icon icon={r.paused ? 'mdi:play' : 'mdi:pause'} size="1em" /></button>
+                <button onclick={() => timer('cancel', r.id)} aria-label={tr("Cancel")}><Icon icon="mdi:close" size="1em" /></button>
               </span>
             {/if}
           </div>

@@ -1,15 +1,16 @@
 <script module>
+  import { tr } from '../lib/messages.js';
   export const meta = {
-    type: 'glance', name: 'Glance', icon: 'mdi:eye', category: 'Info',
+    type: 'glance', get name() { return tr("Glance"); }, icon: 'mdi:eye', category: 'Info',
     size: { w: 420, h: 110 }, tap: 'none',
     defaults: { entities: [], show_name: true, show_state: true },
     fields: [
-      { key: 'title', label: 'Title', type: 'text' },
-      { key: 'entities', label: 'Entities', type: 'entities', names: true },
-      { key: 'show_name', label: 'Show names', type: 'bool' },
-      { key: 'show_state', label: 'Show states', type: 'bool' },
-      { key: 'icon_color', label: 'Icon colour (template ok, entity_id is each entity)', type: 'color' },
-      { key: 'tap', label: 'Tap', type: 'select', options: ['more-info', 'toggle'] },
+      { key: 'title', get label() { return tr("Title"); }, type: 'text' },
+      { key: 'entities', get label() { return tr("Entities"); }, type: 'entities', names: true },
+      { key: 'show_name', get label() { return tr("Show names"); }, type: 'bool' },
+      { key: 'show_state', get label() { return tr("Show states"); }, type: 'bool' },
+      { key: 'icon_color', get label() { return tr("Icon colour (template ok, entity_id is each entity)"); }, type: 'color' },
+      { key: 'tap', get label() { return tr("Tap"); }, type: 'select', options: ['more-info', 'toggle'] },
     ],
   };
 </script>
@@ -30,7 +31,7 @@
   {#if props.title}<div class="title">{t(props.title)}</div>{/if}
   <div class="items">
     {#if !(props.entities || []).length}
-      <div class="hint">Pick what to glance at in the card's settings.</div>
+      <div class="hint">{tr("Pick what to glance at in the card's settings.")}</div>
     {/if}
     {#each props.entities || [] as id}
       {@const e = states.get(id)}

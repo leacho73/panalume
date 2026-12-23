@@ -1,19 +1,20 @@
 <script module>
+  import { tr } from '../lib/messages.js';
   // A picture with elements placed on it as a percentage of the picture, the way
   // Home Assistant's Picture elements card works: a floorplan with light tiles,
   // a photo with a door sensor on it, a site plan with gates.
   export const meta = {
-    type: 'picture-elements', name: 'Picture elements', icon: 'mdi:image-filter-center-focus', category: 'Controls',
+    type: 'picture-elements', get name() { return tr("Picture elements"); }, icon: 'mdi:image-filter-center-focus', category: 'Controls',
     size: { w: 480, h: 320 }, tap: 'none', ownsDrag: true,
     defaults: { url: '', fit: 'contain' },
     fields: [
-      { key: 'url', label: 'Picture (URL, /local/… — template ok)', type: 'text' },
-      { key: 'fit', label: 'Fit', type: 'select', options: [
-        { value: 'contain', label: 'Whole picture (letterboxed)' },
-        { value: 'cover', label: 'Fill the card (crops the edges)' },
-        { value: 'fill', label: 'Stretch to the card' },
+      { key: 'url', get label() { return tr("Picture (URL, /local/… — template ok)"); }, type: 'text' },
+      { key: 'fit', get label() { return tr("Fit"); }, type: 'select', options: [
+        { value: 'contain', get label() { return tr("Whole picture (letterboxed)"); } },
+        { value: 'cover', get label() { return tr("Fill the card (crops the edges)"); } },
+        { value: 'fill', get label() { return tr("Stretch to the card"); } },
       ] },
-      { key: 'markers', label: 'Elements', type: 'markers', hint: 'X and Y are a percentage of the picture itself: 0,0 is its top-left corner, 100,100 its bottom-right. A marker stays on the same spot of the picture whatever size the card is drawn at.' },
+      { key: 'markers', get label() { return tr("Elements"); }, type: 'markers', get hint() { return tr("X and Y are a percentage of the picture itself: 0,0 is its top-left corner, 100,100 its bottom-right. A marker stays on the same spot of the picture whatever size the card is drawn at."); } },
     ],
   };
 </script>
@@ -70,7 +71,7 @@
     const own = String(t(m.label) ?? '').trim();
     return own || '';
   };
-  const said = (m, e) => [eName(e), stateText(e)].filter(Boolean).join(' · ') || String(m.entity || 'No entity');
+  const said = (m, e) => [eName(e), stateText(e)].filter(Boolean).join(' · ') || String(m.entity || tr("No entity"));
 
   // Tap does the element's action; press and hold does its hold action (its details
   // by default), so a light on a floorplan can switch on a tap and open its controls
@@ -154,9 +155,9 @@
       onload={(ev) => (nat = { w: ev.currentTarget.naturalWidth, h: ev.currentTarget.naturalHeight })}
       onerror={() => { broken = true; nat = { w: 0, h: 0 }; }} />{/if}
   {#if !src}
-    <div class="empty">Pick a picture</div>
+    <div class="empty">{tr("Pick a picture")}</div>
   {:else if broken}
-    <div class="empty">The picture didn’t load</div>
+    <div class="empty">{tr("The picture didn’t load")}</div>
   {:else}
     <div class="marks">
       {#each markers as m, i (i)}

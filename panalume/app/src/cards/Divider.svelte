@@ -1,12 +1,13 @@
 <script module>
+  import { tr } from '../lib/messages.js';
   export const meta = {
-    type: 'divider', name: 'Divider / shape', icon: 'mdi:minus', category: 'Layout',
+    type: 'divider', get name() { return tr("Divider / shape"); }, icon: 'mdi:minus', category: 'Layout',
     size: { w: 260, h: 20 }, tap: 'none',
     defaults: { direction: 'horizontal', thickness: 1, color: 'rgba(255,255,255,.12)' },
     fields: [
-      { key: 'direction', label: 'Direction', type: 'select', options: ['horizontal', 'vertical'] },
-      { key: 'thickness', label: 'Thickness', type: 'number' },
-      { key: 'color', label: 'Colour', type: 'color' },
+      { key: 'direction', get label() { return tr("Direction"); }, type: 'select', options: ['horizontal', 'vertical'] },
+      { key: 'thickness', get label() { return tr("Thickness"); }, type: 'number' },
+      { key: 'color', get label() { return tr("Colour"); }, type: 'color' },
     ],
   };
 </script>

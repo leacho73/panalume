@@ -1,7 +1,8 @@
 <script module>
+  import { tr, fixed } from '../lib/messages.js';
   import { find } from '../lib/octopus.js';
   export const meta = {
-    type: 'octopus-sessions', name: 'Octoplus sessions', icon: 'mdi:piggy-bank', category: 'Energy',
+    type: 'octopus-sessions', get name() { return tr("Octoplus sessions"); }, icon: 'mdi:piggy-bank', category: 'Energy',
     size: { w: 400, h: 380 }, tap: 'none',
     defaults: { show_history: true, upcoming: 5 },
     autofill: () => ({
@@ -15,19 +16,19 @@
       interval: find(/^sensor\.octopus_energy_electricity_.+_current_interval_accumulative_consumption$/),
       demand: find(/^sensor\.octopus_energy_electricity_.+_current_demand$/),
     }),
-    sections: [{ key: 'points', label: 'Points', section: 'points' }, { key: 'live', label: 'Live session' }, { key: 'upcoming', label: 'Upcoming', section: 'upcoming' }, { key: 'history', label: '12-month stats' }],
+    sections: [{ key: 'points', get label() { return tr("Points"); }, section: 'points' }, { key: 'live', get label() { return tr("Live session"); } }, { key: 'upcoming', get label() { return tr("Upcoming"); }, section: 'upcoming' }, { key: 'history', get label() { return tr("12-month stats"); } }],
     fields: [
-      { key: 'title', label: 'Title', type: 'text' },
-      { key: 'saving', label: 'Saving session events', type: 'entity', domain: 'event' },
-      { key: 'powerdown', label: 'Power-down events', type: 'entity', domain: 'event' },
-      { key: 'powerup', label: 'Power-up events', type: 'entity', domain: 'event' },
-      { key: 'free', label: 'Free electricity events', type: 'entity', domain: 'event' },
-      { key: 'points', label: 'Octopoints', type: 'entity', domain: 'sensor' },
-      { key: 'saving_baseline', label: 'Saving session baseline', type: 'entity', domain: 'sensor' },
-      { key: 'free_baseline', label: 'Free electricity baseline', type: 'entity', domain: 'sensor' },
-      { key: 'interval', label: 'Current interval consumption', type: 'entity', domain: 'sensor' },
-      { key: 'demand', label: 'Current demand (W)', type: 'entity', domain: 'sensor' },
-      { key: 'upcoming', label: 'Upcoming items', type: 'number' },
+      { key: 'title', get label() { return tr("Title"); }, type: 'text' },
+      { key: 'saving', get label() { return tr("Saving session events"); }, type: 'entity', domain: 'event' },
+      { key: 'powerdown', get label() { return tr("Power-down events"); }, type: 'entity', domain: 'event' },
+      { key: 'powerup', get label() { return tr("Power-up events"); }, type: 'entity', domain: 'event' },
+      { key: 'free', get label() { return tr("Free electricity events"); }, type: 'entity', domain: 'event' },
+      { key: 'points', get label() { return tr("Octopoints"); }, type: 'entity', domain: 'sensor' },
+      { key: 'saving_baseline', get label() { return tr("Saving session baseline"); }, type: 'entity', domain: 'sensor' },
+      { key: 'free_baseline', get label() { return tr("Free electricity baseline"); }, type: 'entity', domain: 'sensor' },
+      { key: 'interval', get label() { return tr("Current interval consumption"); }, type: 'entity', domain: 'sensor' },
+      { key: 'demand', get label() { return tr("Current demand (W)"); }, type: 'entity', domain: 'sensor' },
+      { key: 'upcoming', get label() { return tr("Upcoming items"); }, type: 'number' },
     ],
   };
 </script>
@@ -72,8 +73,8 @@
   <div class="head">
     <div class="title">{t(props.title) || 'Octoplus'}</div>
     {#if pts && show('points')}
-      <div class="pts"><Icon icon="mdi:star-four-points" size="1em" /> {formatNumber(pts.state, 0)} pts
-        {#if pts.attributes.redeemable_points != null}<span class="dim">· £{(pts.attributes.redeemable_points / 800).toFixed(2)}</span>{/if}</div>
+      <div class="pts"><Icon icon="mdi:star-four-points" size="1em" /> {formatNumber(pts.state, 0)} {tr("pts")}
+        {#if pts.attributes.redeemable_points != null}<span class="dim">· £{fixed(pts.attributes.redeemable_points / 800, 2)}</span>{/if}</div>
     {/if}
   </div>
 
@@ -83,45 +84,45 @@
     {@const base = num(s.kind === 'free' || s.kind === 'powerup' ? props.free_baseline : props.saving_baseline)}
     {@const used = num(props.interval)}
     <div class="live" style="--c:{k.color}">
-      <div class="lr"><span class="dot"></span><Icon icon={k.icon} size="1.2em" /><b>{k.label} live</b><span class="dim">ends {hm(s.end)}{' · '}{until(s.end, now)}</span></div>
+      <div class="lr"><span class="dot"></span><Icon icon={k.icon} size="1.2em" /><b>{k.label} {tr("live")}</b><span class="dim">{tr("ends")} {hm(s.end)}{' · '}{until(s.end, now)}</span></div>
       <div class="bar"><div style="width:{f * 100}%"></div></div>
       <div class="lr small">
         {#if base != null && used != null}
-          <span>This half-hour: <b>{used.toFixed(2)}</b> / baseline {base.toFixed(2)} kWh</span>
+          <span>{tr("This half-hour:")} <b>{fixed(used, 2)}</b> {tr("/ baseline")} {fixed(base, 2)} kWh</span>
           <span class:good={s.kind === 'saving' || s.kind === 'powerdown' ? used < base : used > base}>
-            {s.kind === 'saving' || s.kind === 'powerdown' ? (used < base ? 'On track' : 'Over baseline') : used > base ? 'Using free power' : 'Use more!'}
+            {s.kind === 'saving' || s.kind === 'powerdown' ? (used < base ? tr("On track") : tr("Over baseline")) : used > base ? tr("Using free power") : tr("Use more!")}
           </span>
         {/if}
-        {#if num(props.demand) != null}<span class="dim">Now {formatNumber(num(props.demand), 0)} W</span>{/if}
+        {#if num(props.demand) != null}<span class="dim">{tr("Now")} {formatNumber(num(props.demand), 0)} W</span>{/if}
       </div>
     </div>
   {/each}
 
   {#if show('upcoming')}<div class="list">
-    {#if !next.length}<div class="empty dim">No upcoming sessions</div>{/if}
+    {#if !next.length}<div class="empty dim">{tr("No upcoming sessions")}</div>{/if}
     {#each next as s (s.kind + s.id + s.start)}
       {@const k = KIND[s.kind]}
       <div class="row" style="--c:{k.color}">
         <span class="ic"><Icon icon={k.icon} size="1.3em" /></span>
         <div class="info">
-          <div class="nm">{k.label}{#if s.perKwh}<span class="dim">{' · '}{s.perKwh} pts/kWh</span>{/if}</div>
-          <div class="when">{day(s.start, now)} {hm(s.start)}–{hm(s.end)} <span class="dim">in {until(s.start, now)}</span></div>
+          <div class="nm">{k.label}{#if s.perKwh}<span class="dim">{' · '}{s.perKwh} {tr("pts/kWh")}</span>{/if}</div>
+          <div class="when">{day(s.start, now)} {hm(s.start)}–{hm(s.end)} <span class="dim">{tr("in")} {until(s.start, now)}</span></div>
         </div>
         {#if s.joinable && k.service}
-          <button data-stop disabled={joining === s.kind + s.id} onclick={() => join(s)}>{joining === s.kind + s.id ? '…' : 'Join'}</button>
+          <button data-stop disabled={joining === s.kind + s.id} onclick={() => join(s)}>{joining === s.kind + s.id ? '…' : tr("Join")}</button>
         {:else}
-          <span class="chip">{s.available === 'AVAILABLE' ? 'Available' : s.kind === 'free' ? 'Scheduled' : 'Joined'}</span>
+          <span class="chip">{s.available === 'AVAILABLE' ? tr("Available") : s.kind === 'free' ? tr("Scheduled") : tr("Joined")}</span>
         {/if}
       </div>
     {/each}
   </div>{/if}
 
   {#if props.show_history !== false && show('history')}
-    <div class="hist"><span class="dim">Last 12 months:</span>
+    <div class="hist"><span class="dim">{tr("Last 12 months:")}</span>
       {#each Object.entries(stats) as [kind, o]}
-        <div style="--c:{KIND[kind].color}"><Icon icon={KIND[kind].icon} size="1em" /> {o.n} {KIND[kind].plural}{#if o.points}{' · '}{formatNumber(o.points, 0)} pts{/if}</div>
+        <div style="--c:{KIND[kind].color}"><Icon icon={KIND[kind].icon} size="1em" /> {o.n} {KIND[kind].plural}{#if o.points}{' · '}{formatNumber(o.points, 0)} {tr("pts")}{/if}</div>
       {/each}
-      {#if lastSaving}<div class="dim">Last saving: {day(lastSaving.start, now)}{lastSaving.points ? ` · ${lastSaving.points} pts` : ''}</div>{/if}
+      {#if lastSaving}<div class="dim">{tr("Last saving:")} {day(lastSaving.start, now)}{lastSaving.points ? ` · ${lastSaving.points} pts` : ''}</div>{/if}
     </div>
   {/if}
 </div>

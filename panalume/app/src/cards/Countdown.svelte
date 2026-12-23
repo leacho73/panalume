@@ -1,4 +1,5 @@
 <script module>
+  import { tr, locale } from '../lib/messages.js';
   import { states } from '../lib/ha.svelte.js';
   // Birthdays first (the common use), then holidays, then anything else.
   const autofill = () => {
@@ -11,23 +12,23 @@
     };
   };
   export const meta = {
-    type: 'countdown', name: 'Countdown', icon: 'mdi:cake-variant', category: 'Info',
+    type: 'countdown', get name() { return tr("Countdown"); }, icon: 'mdi:cake-variant', category: 'Info',
     size: { w: 300, h: 240 }, tap: 'none',
     defaults: { entity: '', list: true, count: 4, days: 366, date: true },
     autofill,
     sections: [
-      { key: 'head', label: 'Title' },
-      { key: 'next', label: 'The countdown' },
-      { key: 'list', label: 'What comes after' },
+      { key: 'head', get label() { return tr("Title"); } },
+      { key: 'next', get label() { return tr("The countdown"); } },
+      { key: 'list', get label() { return tr("What comes after"); } },
     ],
     fields: [
-      { key: 'entity', label: 'Calendar', type: 'entity', domain: 'calendar', hint: "Home Assistant's birthdays calendar, holidays, a Google calendar of trips and dates." },
-      { key: 'name', label: 'Title (blank = the calendar\'s name)', type: 'text' },
-      { key: 'icon', label: 'Icon', type: 'icon' },
-      { key: 'count', label: 'Dates after the next one', type: 'number' },
-      { key: 'days', label: 'Look ahead (days)', type: 'number' },
-      { key: 'list', label: 'Show the dates after the next one', type: 'bool' },
-      { key: 'date', label: 'Show the date', type: 'bool' },
+      { key: 'entity', get label() { return tr("Calendar"); }, type: 'entity', domain: 'calendar', get hint() { return tr("Home Assistant's birthdays calendar, holidays, a Google calendar of trips and dates."); } },
+      { key: 'name', get label() { return tr("Title (blank = the calendar's name)"); }, type: 'text' },
+      { key: 'icon', get label() { return tr("Icon"); }, type: 'icon' },
+      { key: 'count', get label() { return tr("Dates after the next one"); }, type: 'number' },
+      { key: 'days', get label() { return tr("Look ahead (days)"); }, type: 'number' },
+      { key: 'list', get label() { return tr("Show the dates after the next one"); }, type: 'bool' },
+      { key: 'date', get label() { return tr("Show the date"); }, type: 'bool' },
     ],
   };
 </script>
@@ -46,7 +47,7 @@
 
   const cal = $derived(props.entity?.startsWith('calendar.') ? props.entity : '');
   const calName = $derived(name(ent(cal)) || '');
-  const title = $derived(t(props.name) || calName || 'Countdown');
+  const title = $derived(t(props.name) || calName || tr("Countdown"));
   const look = $derived(Math.min(1095, Math.max(1, Number(props.days) || 366)));
   const want = $derived(Math.min(12, Math.max(0, props.count == null || props.count === '' ? 4 : Number(props.count))));
   const icon = $derived(t(props.icon) || 'mdi:cake-variant');
@@ -68,7 +69,7 @@
     const allDay = !!ev.start?.date && !ev.start?.dateTime;
     const start = allDay ? fromDate(ev.start.date) : new Date(ev.start?.dateTime);
     if (isNaN(start)) return null;
-    return { key: `${ev.uid || ''}|${start.getTime()}|${ev.summary || ''}`, title: ev.summary || '(No title)', allDay, start };
+    return { key: `${ev.uid || ''}|${start.getTime()}|${ev.summary || ''}`, title: ev.summary || tr("(No title)"), allDay, start };
   }
 
   $effect(() => {
@@ -80,14 +81,14 @@
     let alive = true;
     loaded = false;
     fetch(`ha/api/calendars/${cal}${q}`)
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`Calendar: ${r.status}`))))
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(tr("Calendar: {value1}", { value1: r.status })))))
       .then((evs) => {
         if (!alive) return;
         events = evs.map(norm).filter(Boolean).sort((a, b) => a.start - b.start);
         error = '';
         loaded = true;
       })
-      .catch((e) => { if (alive) { error = e.message || 'Could not load the calendar'; loaded = true; } });
+      .catch((e) => { if (alive) { error = e.message || tr("Could not load the calendar"); loaded = true; } });
     return () => (alive = false);
   });
 
@@ -105,10 +106,10 @@
   const next = $derived(ahead[0] || null);
   const rest = $derived(ahead.slice(1, 1 + want));
   const count = $derived(next ? next.days : 0);
-  const big = $derived(next ? (count === 0 ? 'Today' : count === 1 ? 'Tomorrow' : String(count)) : '');
-  const unit = $derived(next && count > 1 ? 'days' : 'day');
-  const when = $derived(next ? next.start.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }) : '');
-  const short = (d) => (d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : d < 60 ? `in ${d} days` : `in ${Math.round(d / 30)} mo`);
+  const big = $derived(next ? (count === 0 ? tr("Today") : count === 1 ? tr("Tomorrow") : String(count)) : '');
+  const unit = $derived(tr("days", { count }));
+  const when = $derived(next ? next.start.toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short' }) : '');
+  const short = (d) => (d === 0 ? tr("Today") : d === 1 ? tr("Tomorrow") : d < 60 ? tr("in {d} days", { d }) : tr("in {value1} mo", { value1: Math.round(d / 30) }));
   const compact = $derived(h < 170 || w < 220);
 </script>
 
@@ -121,11 +122,11 @@
   {/if}
 
   {#if !cal}
-    <div class="msg">Pick a calendar in the card's settings.</div>
+    <div class="msg">{tr("Pick a calendar in the card's settings.")}</div>
   {:else if error}
     <div class="msg">{error}</div>
   {:else if !next}
-    <div class="msg">{#if loaded}<Icon icon={icon} size="1.4em" /><span>Nothing coming up</span>{:else}Loading…{/if}</div>
+    <div class="msg">{#if loaded}<Icon icon={icon} size="1.4em" /><span>{tr("Nothing coming up")}</span>{:else}{tr("Loading…")}{/if}</div>
   {:else}
     {#if show('next')}
       <div class="next">

@@ -1,22 +1,23 @@
 <script module>
+  import { tr } from '../lib/messages.js';
   export const meta = {
-    type: 'light', name: 'Light', icon: 'mdi:lightbulb', category: 'Controls',
+    type: 'light', get name() { return tr("Light"); }, icon: 'mdi:lightbulb', category: 'Controls',
     size: { w: 300, h: 170 }, tap: 'toggle', hold: 'more-info',
     defaults: { entity: '' },
     sections: [
-      { key: 'brightness', label: 'Brightness slider' }, { key: 'temp', label: 'Warm / cool' }, { key: 'colours', label: 'Colours' },
-      { key: 'state', label: 'State text' }, { key: 'members', label: 'Group count' }, { key: 'glow', label: 'Glow' },
+      { key: 'brightness', get label() { return tr("Brightness slider"); } }, { key: 'temp', get label() { return tr("Warm / cool"); } }, { key: 'colours', get label() { return tr("Colours"); } },
+      { key: 'state', get label() { return tr("State text"); } }, { key: 'members', get label() { return tr("Group count"); } }, { key: 'glow', get label() { return tr("Glow"); } },
     ],
     fields: [
-      { key: 'entity', label: 'Light', type: 'entity', domain: 'light' },
-      { key: 'name', label: 'Name', type: 'text' },
-      { key: 'icon', label: 'Icon', type: 'icon' },
-      { key: 'layout', label: 'Layout', type: 'select', options: [{ value: '', label: 'Full (slider and colours)' }, { value: 'vertical', label: 'Vertical (like a button)' }, { value: 'horizontal', label: 'Horizontal (like a button)' }, { value: 'icon', label: 'Icon (like a button)' }], hint: 'The button-style layouts match Button cards beside them. Tap to switch the light, hold for brightness and colours.' },
-      { key: 'icon_name', label: 'Name with the Icon layout', type: 'select', options: [{ value: '', label: 'Hidden' }, { value: 'below', label: 'Below the icon' }, { value: 'above', label: 'Above the icon' }], hint: 'The Icon layout shows just the icon unless you pick a place for the name here.' },
-      { key: 'effects', label: 'Effect picker', type: 'bool', hint: 'Show effects published by the light. Only the full layout shows effects.' },
-      { key: 'effect_favourites', label: 'Favourite effects (one per line)', type: 'textarea', hint: 'Up to three quick buttons, in this order. Names must match the light’s effects exactly; unsupported names are skipped. Leave blank for just the picker.' },
-      { key: 'simple_off', label: 'Simple when off', type: 'bool', hint: "When the light's off the card shows just its name and icon (tap to turn it on); the rest appears once it's on." },
-      { key: 'colours', label: 'Colour buttons (pick up to 6, or type colours)', type: 'swatches', section: 'colours', placeholder: '#ff4d4d, #ffc861, #5bd88f, #4fb4ff, #b48cff' },
+      { key: 'entity', get label() { return tr("Light"); }, type: 'entity', domain: 'light' },
+      { key: 'name', get label() { return tr("Name"); }, type: 'text' },
+      { key: 'icon', get label() { return tr("Icon"); }, type: 'icon' },
+      { key: 'layout', get label() { return tr("Layout"); }, type: 'select', options: [{ value: '', get label() { return tr("Full (slider and colours)"); } }, { value: 'vertical', get label() { return tr("Vertical (like a button)"); } }, { value: 'horizontal', get label() { return tr("Horizontal (like a button)"); } }, { value: 'icon', get label() { return tr("Icon (like a button)"); } }], get hint() { return tr("The button-style layouts match Button cards beside them. Tap to switch the light, hold for brightness and colours."); } },
+      { key: 'icon_name', get label() { return tr("Name with the Icon layout"); }, type: 'select', options: [{ value: '', get label() { return tr("Hidden"); } }, { value: 'below', get label() { return tr("Below the icon"); } }, { value: 'above', get label() { return tr("Above the icon"); } }], get hint() { return tr("The Icon layout shows just the icon unless you pick a place for the name here."); } },
+      { key: 'effects', get label() { return tr("Effect picker"); }, type: 'bool', get hint() { return tr("Show effects published by the light. Only the full layout shows effects."); } },
+      { key: 'effect_favourites', get label() { return tr("Favourite effects (one per line)"); }, type: 'textarea', get hint() { return tr("Up to three quick buttons, in this order. Names must match the light’s effects exactly; unsupported names are skipped. Leave blank for just the picker."); } },
+      { key: 'simple_off', get label() { return tr("Simple when off"); }, type: 'bool', get hint() { return tr("When the light's off the card shows just its name and icon (tap to turn it on); the rest appears once it's on."); } },
+      { key: 'colours', get label() { return tr("Colour buttons (pick up to 6, or type colours)"); }, type: 'swatches', section: 'colours', placeholder: '#ff4d4d, #ffc861, #5bd88f, #4fb4ff, #b48cff' },
     ],
   };
 </script>
@@ -55,7 +56,7 @@
   const effectReady = $derived(!!e && !['unknown', 'unavailable'].includes(e.state));
   const favourites = $derived([...new Set(String(t(props.effect_favourites) || '').split('\n').map((fx) => fx.trim()).filter((fx) => effects.includes(fx)))].slice(0, 3));
   const currentEffect = $derived(on && effects.includes(a.effect) ? a.effect : '');
-  const effectLabel = $derived(`Effect for ${t(props.name) || name(e)}`);
+  const effectLabel = $derived(tr("Effect for {value1}", { value1: t(props.name) || name(e) }));
   function setEffect(effect) {
     if (effectReady && effects.includes(effect)) return svc({ effect });
   }
@@ -70,7 +71,7 @@
   const tile = $derived(['vertical', 'horizontal', 'icon'].includes(props.layout) ? props.layout : '');
   // The Icon layout's name, if the card asks for it: 'below' or 'above' the icon.
   const iconName = $derived(tile === 'icon' && ['below', 'above'].includes(props.icon_name) ? props.icon_name : '');
-  const stateLine = $derived(on ? (dimmable ? `${pct}%` : stateWord('light', null, 'on') || 'On') : e?.state === 'off' ? stateWord('light', null, 'off') || 'Off' : e?.state || '—');
+  const stateLine = $derived(on ? (dimmable ? `${pct}%` : stateWord('light', null, 'on') || tr("On")) : e?.state === 'off' ? stateWord('light', null, 'off') || tr("Off") : e?.state || '—');
 </script>
 
 {#if tile}
@@ -82,7 +83,7 @@
   {#if tile !== 'icon'}
     <div class="txt">
       <div class="name">{t(props.name) || name(e)}</div>
-      {#if show('state')}<div class="state">{stateLine}{#if show('members') && members}<span class="mem">{' · '}{membersOn}/{members.length} on</span>{/if}</div>{/if}
+      {#if show('state')}<div class="state">{stateLine}{#if show('members') && members}<span class="mem">{' · '}{membersOn}/{members.length} {tr("on")}</span>{/if}</div>{/if}
     </div>
   {/if}
 </div>
@@ -91,7 +92,7 @@
 <div class="light" class:simple={props.simple_off && !on} class:on class:compact class:withEffects={effectsEnabled} style="--lc:{color}">
   {#if show('glow')}<div class="glow" style="opacity:{on ? 0.25 + (pct / 100) * 0.75 : 0}"></div>{/if}
   <div class="top">
-    <button class="ic" data-stop onclick={() => e && toggle(e)} aria-label="Toggle">
+    <button class="ic" data-stop onclick={() => e && toggle(e)} aria-label={tr("Toggle")}>
       <Icon icon={t(props.icon) || entityIcon(e)} size="1.5em" />
     </button>
     <div class="txt">
@@ -99,7 +100,7 @@
       {#if show('state')}
         <div class="state">
           {stateLine}
-          {#if show('members') && members}<span class="mem">{' · '}{membersOn}/{members.length} on</span>{/if}
+          {#if show('members') && members}<span class="mem">{' · '}{membersOn}/{members.length} {tr("on")}</span>{/if}
         </div>
       {/if}
     </div>
@@ -108,7 +109,7 @@
   {#if dimmable && show('brightness')}
     <div class="bri">
       <Slider value={pct} min={1} max={100} color={canMix ? 'linear-gradient(90deg, color-mix(in srgb, var(--lc) 45%, transparent), var(--lc))' : 'var(--lc)'} height={compact || effectsEnabled ? 34 : 42}
-        label={on ? '' : 'Off'} unit="%" onchange={(v) => svc({ brightness_pct: v })} />
+        label={on ? '' : tr("Off")} unit="%" onchange={(v) => svc({ brightness_pct: v })} />
     </div>
   {/if}
 
@@ -124,7 +125,7 @@
       {/if}
       <select disabled={!effectReady} aria-label={effectLabel} value={currentEffect}
         onchange={(event) => setEffect(event.currentTarget.value)}>
-        <option value="" disabled>Choose effect…</option>
+        <option value="" disabled>{tr("Choose effect…")}</option>
         {#each effects as effect}<option value={effect}>{effect}</option>{/each}
       </select>
     </div>
@@ -133,9 +134,9 @@
   {#if !compact && ((hasTemp && show('temp')) || (hasColor && show('colours')))}
     <div class="quick" data-stop>
       {#if hasTemp && show('temp')}
-        <button class="ct warm" title="Warm" onclick={() => svc({ color_temp_kelvin: a.min_color_temp_kelvin || 2700 })}></button>
-        <button class="ct neutral" title="Neutral" onclick={() => svc({ color_temp_kelvin: 4000 })}></button>
-        <button class="ct cool" title="Cool" onclick={() => svc({ color_temp_kelvin: a.max_color_temp_kelvin || 6500 })}></button>
+        <button class="ct warm" title={tr("Warm")} onclick={() => svc({ color_temp_kelvin: a.min_color_temp_kelvin || 2700 })}></button>
+        <button class="ct neutral" title={tr("Neutral")} onclick={() => svc({ color_temp_kelvin: 4000 })}></button>
+        <button class="ct cool" title={tr("Cool")} onclick={() => svc({ color_temp_kelvin: a.max_color_temp_kelvin || 6500 })}></button>
       {/if}
       {#if hasColor && show('colours')}
         {#if hasTemp && show('temp')}<span class="sep"></span>{/if}

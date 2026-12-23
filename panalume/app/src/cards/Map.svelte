@@ -1,8 +1,9 @@
 
 <script module>
+  import { tr } from '../lib/messages.js';
   export const meta = {
     type: 'map',
-    name: 'Map',
+    get name() { return tr("Map"); },
     icon: 'mdi:map-marker-radius',
     category: 'Info',
     size: { w: 480, h: 320 },
@@ -22,39 +23,39 @@
     fields: [
       {
         key: 'entities',
-        label: 'People and devices',
+        get label() { return tr("People and devices"); },
         type: 'entities',
         domain: ['person', 'device_tracker'],
       },
       {
         key: 'label',
-        label: 'Name (template; entity_id is each person)',
+        get label() { return tr("Name (template; entity_id is each person)"); },
         type: 'text',
       },
       {
         key: 'status',
-        label: 'Status (template; entity_id is each person)',
+        get label() { return tr("Status (template; entity_id is each person)"); },
         type: 'text',
       },
-      { key: 'zoom', label: 'Default zoom', type: 'number' },
-      { key: 'auto_fit', label: 'Automatically fit markers', type: 'bool' },
-      { key: 'show_names', label: 'Show names', type: 'bool' },
-      { key: 'show_status', label: 'Show status', type: 'bool' },
+      { key: 'zoom', get label() { return tr("Default zoom"); }, type: 'number' },
+      { key: 'auto_fit', get label() { return tr("Automatically fit markers"); }, type: 'bool' },
+      { key: 'show_names', get label() { return tr("Show names"); }, type: 'bool' },
+      { key: 'show_status', get label() { return tr("Show status"); }, type: 'bool' },
       {
         key: 'theme',
-        label: 'Map theme',
+        get label() { return tr("Map theme"); },
         type: 'select',
         options: [
-          { value: 'app', label: 'Application default' },
-          { value: 'light', label: 'Light' },
-          { value: 'dark', label: 'Dark' },
-          { value: 'dark-muted', label: 'Dark muted' },
-          { value: 'muted', label: 'Muted' },
-          { value: 'grayscale', label: 'Grayscale' },
+          { value: 'app', get label() { return tr("Application default"); } },
+          { value: 'light', get label() { return tr("Light"); } },
+          { value: 'dark', get label() { return tr("Dark"); } },
+          { value: 'dark-muted', get label() { return tr("Dark muted"); } },
+          { value: 'muted', get label() { return tr("Muted"); } },
+          { value: 'grayscale', get label() { return tr("Grayscale"); } },
         ],
       },
-      { key: 'tile_url', label: 'Map tile URL', type: 'text', hint: 'The map pictures load from the internet (OpenStreetMap by default), so the map server sees which area you are looking at.' },
-      { key: 'tile_attribution', label: 'Map tile attribution', type: 'text' },
+      { key: 'tile_url', get label() { return tr("Map tile URL"); }, type: 'text', get hint() { return tr("The map pictures load from the internet (OpenStreetMap by default), so the map server sees which area you are looking at."); } },
+      { key: 'tile_attribution', get label() { return tr("Map tile attribution"); }, type: 'text' },
     ],
 
     watch: () => ['zone.home'],
@@ -352,7 +353,7 @@
             ...first,
             name: names,
             group: names,
-            status: `${members.length} together`,
+            status: tr("{value1} together", { value1: members.length }),
           }
         : first;
 
@@ -644,35 +645,35 @@
 >
   {#if mapError}
     <div class="map-message">
-      Map couldn't be loaded. Check the map tile URL and network access.
+      {tr("Map couldn't be loaded. Check the map tile URL and network access.")}
     </div>
   {:else if !mapReady}
     <div class="map-message">
-      Loading map…
+      {tr("Loading map…")}
     </div>
   {/if}
 
   {#if mapReady}
     <div class="map-summary">
       <span class="summary-total">
-        {located.length} located
+        {located.length} {tr("located")}
       </span>
 
       {#if homeCount}
         <span class="summary-home">
-          {homeCount} home
+          {homeCount} {tr("home")}
         </span>
       {/if}
 
       {#if awayCount}
         <span>
-          {awayCount} away
+          {awayCount} {tr("away")}
         </span>
       {/if}
 
       {#if zoneCount}
         <span class="summary-zone">
-          {zoneCount} elsewhere
+          {zoneCount} {tr("elsewhere")}
         </span>
       {/if}
     </div>
@@ -682,7 +683,7 @@
         class="map-unlocated"
         title={withoutLocation.map((e) => e.name).join(', ')}
       >
-        {withoutLocation.length} without GPS
+        {withoutLocation.length} {tr("without GPS")}
       </div>
     {/if}
   {/if}

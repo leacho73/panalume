@@ -335,7 +335,7 @@ server.on('upgrade', (req, socket, head) => {
   wss.handleUpgrade(req, socket, head, (client) => {
     // Running on its own without a token: nothing to connect with, so say so.
     if (!SUP && !TOKEN) {
-      client.send(JSON.stringify({ type: 'unreachable', message: 'Panalume has no Home Assistant token: set HA_TOKEN (see the README)' }));
+      client.send(JSON.stringify({ type: 'unreachable', reason: 'missing_token', message: 'Panalume has no Home Assistant token: set HA_TOKEN (see the README)' }));
       return client.close();
     }
     // Give up after 10 s, so a wrong address shows a message instead of "Connecting…" for minutes.
@@ -364,7 +364,7 @@ server.on('upgrade', (req, socket, head) => {
     // Can't reach Home Assistant at all: say so (in the log and on the screen).
     ha.on('error', (e) => {
       once('reach', `Can't reach Home Assistant at ${HA_URL}: ${e.message || e.code || 'connection refused'}`);
-      if (client.readyState === WebSocket.OPEN) client.send(JSON.stringify({ type: 'unreachable', message: `Can't reach Home Assistant at ${HA_URL}` }));
+      if (client.readyState === WebSocket.OPEN) client.send(JSON.stringify({ type: 'unreachable', reason: 'unreachable', url: HA_URL, message: `Can't reach Home Assistant at ${HA_URL}` }));
     });
     client.on('message', (data) => (ready ? ha.send(data.toString()) : queue.push(data.toString())));
     const close = () => { client.close(); ha.close(); };

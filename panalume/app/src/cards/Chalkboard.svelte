@@ -1,17 +1,18 @@
 <script module>
+  import { tr } from '../lib/messages.js';
   export const meta = {
-    type: 'chalkboard', name: 'Chalkboard', icon: 'mdi:chalkboard', category: 'Info',
+    type: 'chalkboard', get name() { return tr("Chalkboard"); }, icon: 'mdi:chalkboard', category: 'Info',
     size: { w: 400, h: 300 }, tap: 'none', hold: 'none',
     defaults: { colour: '#f4f6fb', chalk: 3, board: 'slate', export: true, undo: true },
-    sections: [{ key: 'board', label: 'Board' }, { key: 'tools', label: 'Buttons' }, { key: 'hint', label: 'Hint' }],
+    sections: [{ key: 'board', get label() { return tr("Board"); } }, { key: 'tools', get label() { return tr("Buttons"); } }, { key: 'hint', get label() { return tr("Hint"); } }],
     fields: [
-      { key: 'name', label: 'Title (blank = nothing)', type: 'text' },
-      { key: 'board', label: 'Board', type: 'select', options: [{ value: 'slate', label: 'Slate' }, { value: 'green', label: 'Classroom green' }, { value: 'black', label: 'Black' }, { value: 'pink', label: 'Dusty pink' }] },
-      { key: 'colour', label: 'Chalk colour', type: 'color' },
-      { key: 'chalk', label: 'Chalk thickness', type: 'number' },
-      { key: 'export', label: 'Export PNG button', type: 'bool', section: 'tools' },
-      { key: 'undo', label: 'Undo button', type: 'bool', section: 'tools' },
-      { key: 'hint', label: 'Hint (blank = “Draw with a finger”)', type: 'text', section: 'hint' },
+      { key: 'name', get label() { return tr("Title (blank = nothing)"); }, type: 'text' },
+      { key: 'board', get label() { return tr("Board"); }, type: 'select', options: [{ value: 'slate', get label() { return tr("Slate"); } }, { value: 'green', get label() { return tr("Classroom green"); } }, { value: 'black', get label() { return tr("Black"); } }, { value: 'pink', get label() { return tr("Dusty pink"); } }] },
+      { key: 'colour', get label() { return tr("Chalk colour"); }, type: 'color' },
+      { key: 'chalk', get label() { return tr("Chalk thickness"); }, type: 'number' },
+      { key: 'export', get label() { return tr("Export PNG button"); }, type: 'bool', section: 'tools' },
+      { key: 'undo', get label() { return tr("Undo button"); }, type: 'bool', section: 'tools' },
+      { key: 'hint', get label() { return tr("Hint (blank = “Draw with a finger”)"); }, type: 'text', section: 'hint' },
     ],
   };
 </script>
@@ -234,13 +235,13 @@
     <canvas bind:this={canvas} data-stop
       onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={up} onpointerleave={up}></canvas>
     {#if empty && show('hint')}
-      <div class="hint"><Icon icon="mdi:gesture-swipe" size="1.3em" />{t(props.hint) || 'Draw with a finger'}</div>
+      <div class="hint"><Icon icon="mdi:gesture-swipe" size="1.3em" />{t(props.hint) || tr("Draw with a finger")}</div>
     {/if}
     <div class="tools" data-stop>
-      {#if props.undo !== false}<button onclick={undo} disabled={!strokes.length} title="Undo" aria-label="Undo"><Icon icon="mdi:undo" size="1.1em" /></button>{/if}
-      {#if props.export !== false}<button onclick={savePng} disabled={!strokes.length} title="Save as PNG" aria-label="Save as PNG"><Icon icon="mdi:download" size="1.1em" /></button>{/if}
-      <button class="clr" class:armed={clearArmed} onclick={clear} title={clearArmed ? 'Tap again to clear' : 'Clear'} aria-label="Clear">
-        <Icon icon={clearArmed ? 'mdi:check' : 'mdi:eraser'} size="1.1em" />{#if clearArmed}<span>Clear?</span>{/if}
+      {#if props.undo !== false}<button onclick={undo} disabled={!strokes.length} title={tr("Undo")} aria-label={tr("Undo")}><Icon icon="mdi:undo" size="1.1em" /></button>{/if}
+      {#if props.export !== false}<button onclick={savePng} disabled={!strokes.length} title={tr("Save as PNG")} aria-label={tr("Save as PNG")}><Icon icon="mdi:download" size="1.1em" /></button>{/if}
+      <button class="clr" class:armed={clearArmed} onclick={clear} title={clearArmed ? tr("Tap again to clear") : tr("Erase")} aria-label={tr("Clear")}>
+        <Icon icon={clearArmed ? 'mdi:check' : 'mdi:eraser'} size="1.1em" />{#if clearArmed}<span>{tr("Clear?")}</span>{/if}
       </button>
     </div>
   </div>

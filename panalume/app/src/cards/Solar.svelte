@@ -1,13 +1,14 @@
 <script module>
+  import { tr, locale, fixed } from '../lib/messages.js';
   import { find } from '../lib/octopus.js';
   const first = (...res) => { for (const re of res) { const id = find(re); if (id) return id; } return ''; };
   export const meta = {
-    type: 'solar', name: 'Solar', icon: 'mdi:solar-power-variant', category: 'Energy',
+    type: 'solar', get name() { return tr("Solar"); }, icon: 'mdi:solar-power-variant', category: 'Energy',
     size: { w: 440, h: 300 }, tap: 'none', hold: 'more-info',
-    defaults: { name: 'Solar', capacity: '' },
+    defaults: { name: '', capacity: '' },
     sections: [
-      { key: 'now', label: 'Generating now' }, { key: 'vs', label: 'Above / below forecast' }, { key: 'today', label: 'Today vs forecast' },
-      { key: 'chart', label: "Today's curve" }, { key: 'split', label: 'Where it’s going' }, { key: 'tomorrow', label: 'Tomorrow' }, { key: 'week', label: 'Next days' },
+      { key: 'now', get label() { return tr("Generating now"); } }, { key: 'vs', get label() { return tr("Above / below forecast"); } }, { key: 'today', get label() { return tr("Today vs forecast"); } },
+      { key: 'chart', get label() { return tr("Today's curve"); } }, { key: 'split', get label() { return tr("Where it’s going"); } }, { key: 'tomorrow', get label() { return tr("Tomorrow"); } }, { key: 'week', get label() { return tr("Next days"); } },
     ],
     // SolarEdge / generic names for the readings; Solcast or Forecast.Solar for the forecast.
     autofill: () => ({
@@ -23,16 +24,16 @@
     // Solcast's next-days sensors sit beside "forecast today".
     watch: (p) => { const b = String(p.forecast || '').match(/^(sensor\.solcast_.*_forecast)_today$/)?.[1]; return b ? [3, 4, 5, 6, 7].map((d) => `${b}_day_${d}`) : []; },
     fields: [
-      { key: 'name', label: 'Title', type: 'text' },
-      { key: 'power', label: 'Solar power now (W / kW)', type: 'entity', domain: 'sensor', section: 'now' },
-      { key: 'capacity', label: 'System size in kWp (optional, for the "% of capacity" figure)', type: 'number', section: 'now' },
-      { key: 'today', label: 'Generated today (kWh)', type: 'entity', domain: 'sensor', section: 'today' },
-      { key: 'forecast', label: "Today's forecast (kWh) — Solcast also gives the curve", type: 'entity', domain: 'sensor', section: 'today' },
-      { key: 'remaining', label: 'Forecast remaining today (kWh)', type: 'entity', domain: 'sensor', section: 'today' },
-      { key: 'tomorrow', label: "Tomorrow's forecast (kWh)", type: 'entity', domain: 'sensor', section: 'tomorrow' },
-      { key: 'to_house', label: 'Solar to house (W)', type: 'entity', domain: 'sensor', section: 'split' },
-      { key: 'to_battery', label: 'Solar to battery (W)', type: 'entity', domain: 'sensor', section: 'split' },
-      { key: 'to_grid', label: 'Solar to grid / export (W)', type: 'entity', domain: 'sensor', section: 'split' },
+      { key: 'name', get label() { return tr("Title"); }, type: 'text' },
+      { key: 'power', get label() { return tr("Solar power now (W / kW)"); }, type: 'entity', domain: 'sensor', section: 'now' },
+      { key: 'capacity', get label() { return tr("System size in kWp (optional, for the \"% of capacity\" figure)"); }, type: 'number', section: 'now' },
+      { key: 'today', get label() { return tr("Generated today (kWh)"); }, type: 'entity', domain: 'sensor', section: 'today' },
+      { key: 'forecast', get label() { return tr("Today's forecast (kWh) — Solcast also gives the curve"); }, type: 'entity', domain: 'sensor', section: 'today' },
+      { key: 'remaining', get label() { return tr("Forecast remaining today (kWh)"); }, type: 'entity', domain: 'sensor', section: 'today' },
+      { key: 'tomorrow', get label() { return tr("Tomorrow's forecast (kWh)"); }, type: 'entity', domain: 'sensor', section: 'tomorrow' },
+      { key: 'to_house', get label() { return tr("Solar to house (W)"); }, type: 'entity', domain: 'sensor', section: 'split' },
+      { key: 'to_battery', get label() { return tr("Solar to battery (W)"); }, type: 'entity', domain: 'sensor', section: 'split' },
+      { key: 'to_grid', get label() { return tr("Solar to grid / export (W)"); }, type: 'entity', domain: 'sensor', section: 'split' },
     ],
   };
 </script>
@@ -91,7 +92,7 @@
 
   // Where the solar is going right now.
   const split = $derived.by(() => {
-    const parts = [['House', kw(props.to_house), '#7aa2ff'], ['Battery', kw(props.to_battery), '#5bd88f'], ['Export', kw(props.to_grid), '#c792ff']].filter((p) => p[1] != null && p[1] > 0.005);
+    const parts = [[tr("House"), kw(props.to_house), '#7aa2ff'], [tr("Battery"), kw(props.to_battery), '#5bd88f'], [tr("Export"), kw(props.to_grid), '#c792ff']].filter((p) => p[1] != null && p[1] > 0.005);
     const sum = parts.reduce((s, p) => s + p[1], 0);
     return sum > 0.01 ? parts.map(([n, v, c]) => ({ n, v, c, f: v / sum })) : [];
   });
@@ -104,15 +105,15 @@
     for (let d = 3; d <= 7; d++) {
       const e = states.get(`${base}_day_${d}`);
       const v = Number(e?.state);
-      if (Number.isFinite(v)) out.push({ day: e.attributes.dayname?.slice(0, 3) || new Date(dayStart + (d - 1) * 864e5).toLocaleDateString([], { weekday: 'short' }), v });
+      if (Number.isFinite(v)) out.push({ day: e.attributes.dayname?.slice(0, 3) || new Date(dayStart + (d - 1) * 864e5).toLocaleDateString(locale(), { weekday: 'short' }), v });
     }
     return out;
   });
 
-  const fmtP = (v) => (v == null ? '—' : v < 1 ? `${Math.round(v * 1000)}` : v.toFixed(v < 10 ? 2 : 1));
+  const fmtP = (v) => (v == null ? '—' : v < 1 ? `${Math.round(v * 1000)}` : fixed(v, v < 10 ? 2 : 1));
   const pUnit = (v) => (v != null && v < 1 ? 'W' : 'kW');
-  const f1 = (v) => (v == null ? '—' : v.toFixed(1));
-  const tm = (x) => new Date(x).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+  const f1 = (v) => (v == null ? '—' : fixed(v, 1));
+  const tm = (x) => new Date(x).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit', hour12: false });
 
   // How much room there is decides what to show.
   const strip = $derived(h < 130);
@@ -146,9 +147,9 @@
 
 <div class="sol" class:strip class:tall class:wide class:narrow>
   <div class="head">
-    <span class="title"><Icon icon="mdi:solar-power-variant" size="1.1em" />{t(props.name) || 'Solar'}</span>
+    <span class="title"><Icon icon="mdi:solar-power-variant" size="1.1em" />{t(props.name) || tr("Solar")}</span>
     {#if show('vs') && vs != null && !strip}
-      <span class="chip" class:up={vs >= 0}>{vs >= 0 ? '▲' : '▼'} {Math.abs(Math.round(vs * 100))}%{narrow ? '' : vs >= 0 ? ' above forecast' : ' below forecast'}</span>
+      <span class="chip" class:up={vs >= 0}>{vs >= 0 ? '▲' : '▼'} {Math.abs(Math.round(vs * 100))}%{narrow ? '' : vs >= 0 ? " " + tr("above forecast") : " " + tr("below forecast")}</span>
     {/if}
   </div>
 
@@ -158,16 +159,16 @@
         <div class="big" class:off={!now}>{fmtP(now)}<small>{pUnit(now)}</small></div>
         {#if !strip}
           <div class="dim">
-            {#if cap && now != null}{Math.round((now / cap) * 100)}% of {cap} kWp{:else}generating now{/if}{#if peak && peak.kw > 0.05 && !compact}{' · '}peak {peak.kw.toFixed(1)} kW at {tm(peak.t + 900e3)}{/if}
+            {#if cap && now != null}{Math.round((now / cap) * 100)}{tr("% of")} {cap} kWp{:else}{tr("generating now")}{/if}{#if peak && peak.kw > 0.05 && !compact}{' · '}{tr("peak")} {fixed(peak.kw, 1)} {tr("kW at")} {tm(peak.t + 900e3)}{/if}
           </div>
         {/if}
       </div>
     {/if}
     {#if show('today')}
       <div class="today">
-        <div class="tv"><b>{f1(today)}</b>{#if forecast != null}<span>&nbsp;/ {f1(forecast)} kWh</span>{:else}<span>&nbsp;kWh today</span>{/if}</div>
+        <div class="tv"><b>{f1(today)}</b>{#if forecast != null}<span>&nbsp;/ {f1(forecast)} kWh</span>{:else}<span>{tr("kWh today")}</span>{/if}</div>
         {#if forecast}<div class="bar"><i style="width:{Math.min(100, ((today || 0) / forecast) * 100)}%"></i></div>{/if}
-        {#if !strip}<div class="dim">{#if remaining != null && compact}{f1(remaining)} to come{:else}{forecast != null ? 'today vs forecast' : 'generated today'}{#if remaining != null}{' · '}{f1(remaining)} to come{/if}{/if}</div>{/if}
+        {#if !strip}<div class="dim">{#if remaining != null && compact}{f1(remaining)} {tr("to come")}{:else}{forecast != null ? tr("today vs forecast") : tr("generated today")}{#if remaining != null}{' · '}{f1(remaining)} {tr("to come")}{/if}{/if}</div>{/if}
       </div>
     {/if}
   </div>
@@ -184,12 +185,12 @@
           <line x1="0" x2={cw} y1={chart.base} y2={chart.base} stroke="var(--muted)" stroke-opacity=".25" />
           {#each chart.ticks as tk}<text x={tk.x} y={ch - 2} text-anchor="middle">{tk.l}</text>{/each}
         </svg>
-        {#if curve.length && ch >= 70}<div class="key"><span><i class="a"></i>actual</span><span><i class="f"></i>forecast</span></div>{/if}
+        {#if curve.length && ch >= 70}<div class="key"><span><i class="a"></i>{tr("actual")}</span><span><i class="f"></i>{tr("forecast")}</span></div>{/if}
       {/if}
     </div>
   {/if}
 
-  {#if !strip && ((show('split') && split.length && h >= 260) || (show('tomorrow') && tomorrow != null))}
+  {#if !strip && ((show('split') && split.length && h >= 260) || (show(tr("tomorrow")) && tomorrow != null))}
     <div class="foot">
       {#if show('split') && split.length && h >= 260}
         <div class="split">
@@ -197,8 +198,8 @@
           <div class="slab">{#each split as p}<span><i style="background:{p.c}"></i>{p.n} {fmtP(p.v)}{pUnit(p.v)}</span>{/each}</div>
         </div>
       {/if}
-      {#if show('tomorrow') && tomorrow != null}
-        <div class="tom"><small>Tomorrow</small><b>{f1(tomorrow)} <span>kWh</span></b></div>
+      {#if show(tr("tomorrow")) && tomorrow != null}
+        <div class="tom"><small>{tr("Tomorrow")}</small><b>{f1(tomorrow)} <span>kWh</span></b></div>
       {/if}
     </div>
   {/if}

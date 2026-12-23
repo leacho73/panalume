@@ -1,4 +1,5 @@
 <script module>
+  import { tr, fixed } from '../lib/messages.js';
   import { find } from '../lib/octopus.js';
   export const meta = {
     type: 'octopus-intelligent', name: 'Intelligent Octopus', icon: 'mdi:ev-station', category: 'Energy',
@@ -12,21 +13,21 @@
       target: find(/^number\.octopus_energy_.+_intelligent_charge_target$/),
       ready_time: find(/^select\.octopus_energy_.+_intelligent_target_time$/),
     }),
-    sections: [{ key: 'status', label: 'Status line' }, { key: 'soc', label: 'EV %' }, { key: 'kpis', label: 'Totals' }, { key: 'slots', label: 'Slots' }, { key: 'smart', label: 'Smart charge' }, { key: 'bump', label: 'Bump charge' }, { key: 'ready', label: 'Ready by' }, { key: 'target', label: 'Charge target', section: 'target' }],
+    sections: [{ key: 'status', get label() { return tr("Status line"); } }, { key: 'soc', get label() { return tr("EV %"); } }, { key: 'kpis', get label() { return tr("Totals"); } }, { key: 'slots', get label() { return tr("Slots"); } }, { key: 'smart', get label() { return tr("Smart charge"); } }, { key: 'bump', get label() { return tr("Bump charge"); } }, { key: 'ready', get label() { return tr("Ready by"); } }, { key: 'target', get label() { return tr("Charge target"); }, section: 'target' }],
     fields: [
-      { key: 'title', label: 'Title', type: 'text' },
-      { key: 'dispatching', label: 'Intelligent dispatching', type: 'entity', domain: 'binary_sensor' },
-      { key: 'state', label: 'Intelligent state', type: 'entity', domain: 'sensor' },
-      { key: 'smart_charge', label: 'Smart charge switch', type: 'entity', domain: 'switch', section: 'smart' },
-      { key: 'bump_charge', label: 'Bump charge switch', type: 'entity', domain: 'switch', section: 'bump' },
-      { key: 'target', label: 'Charge target', type: 'entity', domain: 'number' },
-      { key: 'ready_time', label: 'Ready-by time', type: 'entity', domain: 'select', section: 'ready' },
-      { key: 'ev_soc', label: 'EV battery % (optional)', type: 'entity', domain: 'sensor', section: 'soc' },
-      { key: 'ev_plug', label: 'Its plugged-in sensor (optional: only shown while plugged in)', type: 'entity', domain: ['binary_sensor', 'sensor'], section: 'soc' },
-      { key: 'ev_soc_2', label: 'Second car battery %', type: 'entity', domain: 'sensor', section: 'soc' },
-      { key: 'ev_plug_2', label: 'Second car plugged-in sensor', type: 'entity', domain: ['binary_sensor', 'sensor'], section: 'soc' },
-      { key: 'ev_soc_3', label: 'Third car battery %', type: 'entity', domain: 'sensor', section: 'soc' },
-      { key: 'ev_plug_3', label: 'Third car plugged-in sensor', type: 'entity', domain: ['binary_sensor', 'sensor'], section: 'soc' },
+      { key: 'title', get label() { return tr("Title"); }, type: 'text' },
+      { key: 'dispatching', get label() { return tr("Intelligent dispatching"); }, type: 'entity', domain: 'binary_sensor' },
+      { key: 'state', get label() { return tr("Intelligent state"); }, type: 'entity', domain: 'sensor' },
+      { key: 'smart_charge', get label() { return tr("Smart charge switch"); }, type: 'entity', domain: 'switch', section: 'smart' },
+      { key: 'bump_charge', get label() { return tr("Bump charge switch"); }, type: 'entity', domain: 'switch', section: 'bump' },
+      { key: 'target', get label() { return tr("Charge target"); }, type: 'entity', domain: 'number' },
+      { key: 'ready_time', get label() { return tr("Ready-by time"); }, type: 'entity', domain: 'select', section: 'ready' },
+      { key: 'ev_soc', get label() { return tr("EV battery % (optional)"); }, type: 'entity', domain: 'sensor', section: 'soc' },
+      { key: 'ev_plug', get label() { return tr("Its plugged-in sensor (optional: only shown while plugged in)"); }, type: 'entity', domain: ['binary_sensor', 'sensor'], section: 'soc' },
+      { key: 'ev_soc_2', get label() { return tr("Second car battery %"); }, type: 'entity', domain: 'sensor', section: 'soc' },
+      { key: 'ev_plug_2', get label() { return tr("Second car plugged-in sensor"); }, type: 'entity', domain: ['binary_sensor', 'sensor'], section: 'soc' },
+      { key: 'ev_soc_3', get label() { return tr("Third car battery %"); }, type: 'entity', domain: 'sensor', section: 'soc' },
+      { key: 'ev_plug_3', get label() { return tr("Third car plugged-in sensor"); }, type: 'entity', domain: ['binary_sensor', 'sensor'], section: 'soc' },
     ],
   };
 </script>
@@ -75,7 +76,7 @@
     <span class="ic" class:on={active}><Icon icon="mdi:ev-station" size="1.5em" /></span>
     <div class="t">
       <div class="title">{t(props.title) || 'Intelligent Octopus'}</div>
-      {#if show('status')}<div class="st">{active ? `Dispatching until ${hm(Date.parse(d.a.current_end))}` : planned.length ? `Next slot ${day(planned[0].start, now)} ${hm(planned[0].start)} (in ${until(planned[0].start, now)})` : st || 'No slots planned'}</div>{/if}
+      {#if show('status')}<div class="st">{active ? tr("Dispatching until {value1}", { value1: hm(Date.parse(d.a.current_end)) }) : planned.length ? tr("Next slot {value1} {value2} (in {value3})", { value1: day(planned[0].start, now), value2: hm(planned[0].start), value3: until(planned[0].start, now) }) : st || tr("No slots planned")}</div>{/if}
     </div>
     {#if show('soc') && shownCars.length}
       <div class="socs">
@@ -85,32 +86,32 @@
   </div>
 
   {#if show('kpis')}<div class="kpis">
-    <div><b>{plannedKwh.toFixed(1)}</b><span>kWh planned</span></div>
-    <div><b>{doneKwh.toFixed(1)}</b><span>kWh dispatched 24h</span></div>
-    {#if d.a.charge_point_power_in_kw}<div><b>{d.a.charge_point_power_in_kw}</b><span>kW charger</span></div>{/if}
+    <div><b>{fixed(plannedKwh, 1)}</b><span>{tr("kWh planned")}</span></div>
+    <div><b>{fixed(doneKwh, 1)}</b><span>{tr("kWh dispatched 24h")}</span></div>
+    {#if d.a.charge_point_power_in_kw}<div><b>{d.a.charge_point_power_in_kw}</b><span>{tr("kW charger")}</span></div>{/if}
   </div>{/if}
 
   {#if show('slots')}<div class="slots">
     {#each planned as p}
-      <div class="slot" class:now={p.start <= now}><Icon icon="mdi:clock-outline" size="1em" /> {day(p.start, now)} {hm(p.start)}–{hm(p.end)}{#if p.kwh}<span class="dim">{' · '}{p.kwh.toFixed(1)} kWh</span>{/if}</div>
+      <div class="slot" class:now={p.start <= now}><Icon icon="mdi:clock-outline" size="1em" /> {day(p.start, now)} {hm(p.start)}–{hm(p.end)}{#if p.kwh}<span class="dim">{' · '}{fixed(p.kwh, 1)} kWh</span>{/if}</div>
     {/each}
     {#if !planned.length && recent.length}
-      <div class="dim">No planned slots. Recent:</div>
-      {#each recent as p}<div class="slot dim"><Icon icon="mdi:check" size="1em" /> {day(p.start, now)} {hm(p.start)}–{hm(p.end)}{#if p.kwh}{' · '}{p.kwh.toFixed(1)} kWh{/if}</div>{/each}
+      <div class="dim">{tr("No planned slots. Recent:")}</div>
+      {#each recent as p}<div class="slot dim"><Icon icon="mdi:check" size="1em" /> {day(p.start, now)} {hm(p.start)}–{hm(p.end)}{#if p.kwh}{' · '}{fixed(p.kwh, 1)} kWh{/if}</div>{/each}
     {/if}
   </div>{/if}
 
   <div class="ctl" data-stop>
-    {#if smart && show('smart')}<label><span>Smart charge</span><Toggle on={smart.state === 'on'} color={C} onclick={() => toggle(smart)} /></label>{/if}
-    {#if bump && show('bump')}<label><span>Bump charge</span><Toggle on={bump.state === 'on'} color={C} onclick={() => toggle(bump)} /></label>{/if}
+    {#if smart && show('smart')}<label><span>{tr("Smart charge")}</span><Toggle on={smart.state === 'on'} color={C} onclick={() => toggle(smart)} /></label>{/if}
+    {#if bump && show('bump')}<label><span>{tr("Bump charge")}</span><Toggle on={bump.state === 'on'} color={C} onclick={() => toggle(bump)} /></label>{/if}
     {#if ready && show('ready')}
-      <label><span>Ready by</span>
+      <label><span>{tr("Ready by")}</span>
         <select value={ready.state} onchange={(e) => callService('select', 'select_option', { option: e.currentTarget.value }, { entity_id: ready.entity_id })}>
           {#each ready.attributes.options || [] as o}<option value={o}>{o}</option>{/each}
         </select></label>
     {/if}
     {#if target && show('target')}
-      <div class="tg"><span>Charge target <b class:moving={tgDrag != null}>{Math.round(tgDrag ?? target.state)}%</b></span>
+      <div class="tg"><span>{tr("Charge target")} <b class:moving={tgDrag != null}>{Math.round(tgDrag ?? target.state)}%</b></span>
         <Slider unit="%" oninput={(v) => (tgDrag = v)} value={Number(target.state)} min={target.attributes.min ?? 0} max={target.attributes.max ?? 100} step={target.attributes.step ?? 5} height={30} color={C}
           onchange={(v) => callService('number', 'set_value', { value: v }, { entity_id: target.entity_id })} /></div>
     {/if}

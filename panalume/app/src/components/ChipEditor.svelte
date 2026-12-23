@@ -1,4 +1,5 @@
 <script>
+  import { tr } from '../lib/messages.js';
   // Editor for the Chips card: one row per chip, kept in the order they sit on the
   // card. Order is the only placement — the card centres and wraps them itself — so
   // the arrows are how you arrange the bar.
@@ -36,7 +37,7 @@
   }
 
   const live = (c) => (c.entity ? states.get(String(c.entity).trim()) : null);
-  const heading = (c) => String(c.label ?? '').trim() || eName(live(c)) || String(c.entity ?? '').trim() || 'New chip';
+  const heading = (c) => String(c.label ?? '').trim() || eName(live(c)) || String(c.entity ?? '').trim() || tr("New chip");
   const preview = (c) => String(c.icon ?? '').trim() || entityIcon(live(c)) || 'mdi:tag-outline';
 </script>
 
@@ -46,73 +47,73 @@
       <div class="head">
         <span class="pv"><Icon icon={preview(c)} size="1.15em" /></span>
         <span class="ttl" title={heading(c)}>{heading(c)}</span>
-        <button type="button" title="Move up" disabled={i === 0} onclick={() => move(i, -1)}><Icon icon="mdi:arrow-up" size="14px" /></button>
-        <button type="button" title="Move down" disabled={i === list.length - 1} onclick={() => move(i, 1)}><Icon icon="mdi:arrow-down" size="14px" /></button>
-        <button type="button" title="Duplicate" onclick={() => dup(i)}><Icon icon="mdi:content-copy" size="14px" /></button>
-        <button type="button" title="Remove" onclick={() => del(i)}><Icon icon="mdi:close" size="14px" /></button>
+        <button type="button" title={tr("Move up")} disabled={i === 0} onclick={() => move(i, -1)}><Icon icon="mdi:arrow-up" size="14px" /></button>
+        <button type="button" title={tr("Move down")} disabled={i === list.length - 1} onclick={() => move(i, 1)}><Icon icon="mdi:arrow-down" size="14px" /></button>
+        <button type="button" title={tr("Duplicate")} onclick={() => dup(i)}><Icon icon="mdi:content-copy" size="14px" /></button>
+        <button type="button" title={tr("Remove")} onclick={() => del(i)}><Icon icon="mdi:close" size="14px" /></button>
       </div>
 
       <div class="cgrid">
         <div class="f full">
-          <label for="cd-{i}-entity">Entity</label>
-          <EntityPicker bind:value={() => c.entity || '', (v) => patch(i, 'entity', v)} placeholder="Search entities…" />
+          <label for="cd-{i}-entity">{tr("Entity")}</label>
+          <EntityPicker bind:value={() => c.entity || '', (v) => patch(i, 'entity', v)} placeholder={tr("Search entities…")} />
         </div>
         <div class="f full">
-          <label for="cd-{i}-icon">Icon (blank = the entity’s own)</label>
+          <label for="cd-{i}-icon">{tr("Icon (blank = the entity’s own)")}</label>
           <IconPicker bind:value={() => c.icon || '', (v) => patch(i, 'icon', v)} onchange={() => commit(clone())} />
         </div>
         <div class="f full">
-          <label for="cd-{i}-label">Label (blank = the entity’s name, template ok)</label>
-          <input id="cd-{i}-label" type="text" value={c.label ?? ''} placeholder="Kitchen" oninput={(e) => patch(i, 'label', e.currentTarget.value)} />
+          <label for="cd-{i}-label">{tr("Label (blank = the entity’s name, template ok)")}</label>
+          <input id="cd-{i}-label" type="text" value={c.label ?? ''} placeholder={tr("Kitchen")} oninput={(e) => patch(i, 'label', e.currentTarget.value)} />
         </div>
         <div class="f">
-          <label for="cd-{i}-show">Shows</label>
+          <label for="cd-{i}-show">{tr("Shows")}</label>
           <select id="cd-{i}-show" value={c.show || 'name'} onchange={(e) => patch(i, 'show', e.currentTarget.value)}>
-            <option value="name">Name</option>
-            <option value="state">State</option>
-            <option value="both">Name and state</option>
-            <option value="icon">Icon only</option>
+            <option value="name">{tr("Name")}</option>
+            <option value="state">{tr("State")}</option>
+            <option value="both">{tr("Name and state")}</option>
+            <option value="icon">{tr("Icon only")}</option>
           </select>
         </div>
         <div class="f">
-          <label for="cd-{i}-control">Kind</label>
+          <label for="cd-{i}-control">{tr("Kind")}</label>
           <select id="cd-{i}-control" value={c.control || ''} onchange={(e) => patch(i, 'control', e.currentTarget.value)}>
-            <option value="">Button (tap it)</option>
-            <option value="slider">Slider (drag it)</option>
+            <option value="">{tr("Button (tap it)")}</option>
+            <option value="slider">{tr("Slider (drag it)")}</option>
           </select>
         </div>
         {#if c.control === 'slider'}
           <div class="f">
-            <label>Drags</label>
-            <div class="note">Brightness on a light, position on a cover, the set point on a thermostat, volume on a speaker, a number helper's value — over the entity's own range, with the arrow keys on a desk.</div>
+            <label>{tr("Drags")}</label>
+            <div class="note">{tr("Brightness on a light, position on a cover, the set point on a thermostat, volume on a speaker, a number helper's value — over the entity's own range, with the arrow keys on a desk.")}</div>
           </div>
         {:else}
           <div class="f">
-            <label for="cd-{i}-action">Tap does</label>
+            <label for="cd-{i}-action">{tr("Tap does")}</label>
             <select id="cd-{i}-action" value={c.action || ''} onchange={(e) => patch(i, 'action', e.currentTarget.value)}>
-              <option value="">Automatic (lights and switches toggle; locks, doors and the rest open their details)</option>
-              <option value="toggle">Toggle</option>
-              <option value="more-info">More info</option>
-              <option value="none">Nothing</option>
+              <option value="">{tr("Automatic (lights and switches toggle; locks, doors and the rest open their details)")}</option>
+              <option value="toggle">{tr("Toggle")}</option>
+              <option value="more-info">{tr("More info")}</option>
+              <option value="none">{tr("Nothing")}</option>
             </select>
           </div>
         {/if}
         <div class="f full">
-          <label for="cd-{i}-color">Colour (template ok, `entity_id` is this chip’s entity)</label>
+          <label for="cd-{i}-color">{tr("Colour (template ok, `entity_id` is this chip’s entity)")}</label>
           <div class="col">
             <input type="color" value={/^#[0-9a-f]{6}$/i.test(c.color || '') ? c.color : '#7aa2ff'} oninput={(e) => patch(i, 'color', e.currentTarget.value)} />
-            <input id="cd-{i}-color" type="text" value={c.color ?? ''} placeholder="the light’s own colour when on" oninput={(e) => patch(i, 'color', e.currentTarget.value)} />
+            <input id="cd-{i}-color" type="text" value={c.color ?? ''} placeholder={tr("the light’s own colour when on")} oninput={(e) => patch(i, 'color', e.currentTarget.value)} />
           </div>
         </div>
         <div class="f full">
-          <label for="cd-{i}-visible">Visible when (template, blank = always)</label>
+          <label for="cd-{i}-visible">{tr("Visible when (template, blank = always)")}</label>
           <input id="cd-{i}-visible" type="text" value={c.visible ?? ''} placeholder={"{{ is_state('sun.sun', 'below_horizon') }}"} oninput={(e) => patch(i, 'visible', e.currentTarget.value)} />
         </div>
       </div>
     </div>
   {/each}
 
-  <button type="button" class="add" onclick={add}><Icon icon="mdi:plus" size="15px" /> Add chip</button>
+  <button type="button" class="add" onclick={add}><Icon icon="mdi:plus" size="15px" /> {tr("Add chip")}</button>
 </div>
 
 <style>

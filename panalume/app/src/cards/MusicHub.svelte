@@ -1,14 +1,15 @@
 <script module>
+  import { tr } from '../lib/messages.js';
   // Imported here because autofill below reads the live states; the instance script
   // shares this one module scope and uses the same import.
   import { states } from '../lib/ha.svelte.js';
   export const meta = {
-    type: 'music-hub', name: 'Music hub', icon: 'mdi:speaker-multiple', category: 'Media',
+    type: 'music-hub', get name() { return tr("Music hub"); }, icon: 'mdi:speaker-multiple', category: 'Media',
     size: { w: 420, h: 320 }, tap: 'none', hold: 'none',
     defaults: { players: [], max: 6, show_volume: true, artwork: false },
     sections: [
-      { key: 'now', label: 'Now playing' }, { key: 'art', label: 'Cover' },
-      { key: 'players', label: 'Players' }, { key: 'volume', label: 'Volume' },
+      { key: 'now', get label() { return tr("Now playing"); } }, { key: 'art', get label() { return tr("Cover"); } },
+      { key: 'players', get label() { return tr("Players"); } }, { key: 'volume', get label() { return tr("Volume"); } },
     ],
     watch: (p) => p.players || [],
     // Every player the house has, Music Assistant's own first: it names its players
@@ -20,12 +21,12 @@
       return { players: (mass.length ? mass : live).slice(0, 8) };
     },
     fields: [
-      { key: 'name', label: 'Title', type: 'text' },
-      { key: 'players', label: 'Players (in this order)', type: 'entities', domain: 'media_player' },
-      { key: 'target', label: 'Now playing from (blank = whichever is playing)', type: 'entity', domain: 'media_player', section: 'now' },
-      { key: 'artwork', label: 'Cover art (fetches artwork)', type: 'bool', section: 'art' },
-      { key: 'max', label: 'Most players listed', type: 'number' },
-      { key: 'show_volume', label: 'Volume per player', type: 'bool', section: 'volume' },
+      { key: 'name', get label() { return tr("Title"); }, type: 'text' },
+      { key: 'players', get label() { return tr("Players (in this order)"); }, type: 'entities', domain: 'media_player' },
+      { key: 'target', get label() { return tr("Now playing from (blank = whichever is playing)"); }, type: 'entity', domain: 'media_player', section: 'now' },
+      { key: 'artwork', get label() { return tr("Cover art (fetches artwork)"); }, type: 'bool', section: 'art' },
+      { key: 'max', get label() { return tr("Most players listed"); }, type: 'number' },
+      { key: 'show_volume', get label() { return tr("Volume per player"); }, type: 'bool', section: 'volume' },
     ],
   };
 </script>
@@ -79,7 +80,7 @@
   const focus = $derived(ent(focusId));
   const fa = $derived(focus?.attributes || {});
   const art = $derived(props.artwork ? haImage(fa.entity_picture_local || fa.entity_picture) : '');
-  const title = $derived(trackOf(focus) || (focus ? (off(focus) ? 'Off' : focus.state === 'idle' ? 'Idle' : focus.state) : 'No players'));
+  const title = $derived(trackOf(focus) || (focus ? (off(focus) ? tr("Off") : focus.state === 'idle' ? tr("Idle") : focus.state) : tr("No players")));
   const sub = $derived(
     [fa.media_artist, fa.media_album_name].filter(Boolean).join(' — ') || fa.app_name || fa.source || '',
   );
@@ -98,35 +99,35 @@
     <div class="now">
       {#if art}<div class="art" style="background-image:url('{art}')"></div>{/if}
       <div class="txt">
-        <div class="label"><Icon icon={isGroup(focus) ? 'mdi:speaker-multiple' : 'mdi:speaker'} size="1em" /><span>{t(props.name) || (focus && name(focus)) || 'Nothing playing'}</span></div>
+        <div class="label"><Icon icon={isGroup(focus) ? 'mdi:speaker-multiple' : 'mdi:speaker'} size="1em" /><span>{t(props.name) || (focus && name(focus)) || tr("Nothing playing")}</span></div>
         <div class="title">{cut(title, 80)}</div>
         {#if sub}<div class="sub">{cut(sub, 90)}</div>{/if}
       </div>
       <div class="ctl" data-stop>
-        {#if has(focus, 16)}<button onclick={() => svc(focusId, 'media_previous_track')} aria-label="Previous"><Icon icon="mdi:skip-previous" size="1.4em" /></button>{/if}
-        <button class="play" onclick={() => focus && press({ id: focusId, e: focus })} aria-label={playing(focus) ? 'Pause' : 'Play'}>
+        {#if has(focus, 16)}<button onclick={() => svc(focusId, 'media_previous_track')} aria-label={tr("Previous")}><Icon icon="mdi:skip-previous" size="1.4em" /></button>{/if}
+        <button class="play" onclick={() => focus && press({ id: focusId, e: focus })} aria-label={playing(focus) ? tr("Pause") : tr("Play")}>
           <Icon icon={off(focus) ? 'mdi:power' : playing(focus) ? 'mdi:pause' : 'mdi:play'} size="1.5em" />
         </button>
-        {#if has(focus, 32)}<button onclick={() => svc(focusId, 'media_next_track')} aria-label="Next"><Icon icon="mdi:skip-next" size="1.4em" /></button>{/if}
+        {#if has(focus, 32)}<button onclick={() => svc(focusId, 'media_next_track')} aria-label={tr("Next")}><Icon icon="mdi:skip-next" size="1.4em" /></button>{/if}
       </div>
     </div>
   {/if}
 
   {#if show('players')}
     {#if !rows.length}
-      <div class="empty"><Icon icon="mdi:speaker-off" size="1.5em" />Pick the players to show</div>
+      <div class="empty"><Icon icon="mdi:speaker-off" size="1.5em" />{tr("Pick the players to show")}</div>
     {:else}
       <div class="list">
         {#each shownRows as r (r.id)}
           {@const e = r.e}
           {@const st = off(e) ? 'off' : playing(e) ? 'playing' : e.state}
           <div class="row" class:gone={st === 'off' || st === 'unavailable'} class:live={playing(e) || e.state === 'paused'}>
-            <button class="ic" onclick={() => press(r)} aria-label={playing(e) ? 'Pause' : 'Play'} data-stop>
+            <button class="ic" onclick={() => press(r)} aria-label={playing(e) ? tr("Pause") : tr("Play")} data-stop>
               <Icon icon={playing(e) ? 'mdi:pause' : off(e) ? 'mdi:power' : 'mdi:play'} size="1.15em" />
             </button>
             <div class="who">
               <div class="nm">
-                {#if isGroup(e)}<span class="tag"><Icon icon="mdi:speaker-multiple" size=".95em" />{members(e).length > 1 ? `Group of ${members(e).length}` : 'Group'}</span>{/if}
+                {#if isGroup(e)}<span class="tag"><Icon icon="mdi:speaker-multiple" size=".95em" />{members(e).length > 1 ? tr("Group of {value1}", { value1: members(e).length }) : tr("Group")}</span>{/if}
                 <span class="n">{name(e)}</span>
               </div>
               <div class="st">
@@ -135,7 +136,7 @@
             </div>
             {#if props.show_volume !== false && has(e, 4)}
               <div class="vol" data-stop>
-                <button class="mute" onclick={() => svc(r.id, 'volume_mute', { is_volume_muted: !e.attributes.is_volume_muted })} aria-label="Mute">
+                <button class="mute" onclick={() => svc(r.id, 'volume_mute', { is_volume_muted: !e.attributes.is_volume_muted })} aria-label={tr("Mute")}>
                   <Icon icon={e.attributes.is_volume_muted || !e.attributes.volume_level ? 'mdi:volume-off' : e.attributes.volume_level < 0.4 ? 'mdi:volume-low' : 'mdi:volume-high'} size="1em" />
                 </button>
                 <Slider value={Math.round((e.attributes.volume_level ?? 0) * 100)} height={24} unit="%" onchange={(v) => svc(r.id, 'volume_set', { volume_level: v / 100 })} />
@@ -143,7 +144,7 @@
             {/if}
           </div>
         {/each}
-        {#if moreFits}<div class="more">and {hidden} more</div>{/if}
+        {#if moreFits}<div class="more">{tr("and")} {hidden} {tr("more")}</div>{/if}
       </div>
     {/if}
   {/if}

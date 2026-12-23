@@ -1,4 +1,5 @@
 <script>
+  import { locale } from '../lib/messages.js';
   // Screensaver: after this device's "Screensaver after" minutes without a touch
   // (or ?saver=N in the address), the dashboard is covered by a dim clock, or a
   // photo slideshow from Home Assistant's media with the clock over it. The clock
@@ -45,10 +46,10 @@
     return () => { clearTimeout(first); clearInterval(i); };
   });
   // The time in the viewer's own format, with AM / PM (if any) set smaller.
-  const parts = $derived(new Intl.DateTimeFormat([], { hour: '2-digit', minute: '2-digit' }).formatToParts(now));
+  const parts = $derived(new Intl.DateTimeFormat(locale(), { hour: '2-digit', minute: '2-digit' }).formatToParts(now));
   const time = $derived(parts.filter((x) => x.type !== 'dayPeriod').map((x) => x.value).join('').trim());
   const ampm = $derived(parts.find((x) => x.type === 'dayPeriod')?.value || '');
-  const date = $derived(now.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' }));
+  const date = $derived(now.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' }));
 </script>
 
 <svelte:window onclickcapture={swallow} />

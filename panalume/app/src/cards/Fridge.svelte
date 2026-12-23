@@ -1,4 +1,5 @@
 <script module>
+  import { tr, fixed } from '../lib/messages.js';
   import { states } from '../lib/ha.svelte.js';
   // Finds a fridge: LG ThinQ's fridge and freezer temperature settings
   // (number.<fridge>_fridge_temperature / _freezer_temperature), its door and its switches.
@@ -16,20 +17,20 @@
     };
   }
   export const meta = {
-    type: 'fridge', name: 'Fridge', icon: 'mdi:fridge-outline', category: 'Controls',
+    type: 'fridge', get name() { return tr("Fridge"); }, icon: 'mdi:fridge-outline', category: 'Controls',
     size: { w: 360, h: 220 }, tap: 'none', hold: 'more-info', autofill,
     defaults: { name: '', door_warn: 2 },
     infoEntity: (p) => p.fridge || p.freezer,
-    sections: [{ key: 'head', label: 'Title' }, { key: 'door', label: 'Door' }, { key: 'switches', label: 'Switches' }],
+    sections: [{ key: 'head', get label() { return tr("Title"); } }, { key: 'door', get label() { return tr("Door"); } }, { key: 'switches', get label() { return tr("Switches"); } }],
     fields: [
-      { key: 'name', label: 'Name (blank = Fridge)', type: 'text', section: 'head' },
-      { key: 'fridge', label: 'Fridge temperature (a setting or a sensor)', type: 'entity', domain: ['number', 'input_number', 'sensor'] },
-      { key: 'fridge_now', label: 'Fridge temperature now (optional sensor)', type: 'entity', domain: 'sensor' },
-      { key: 'freezer', label: 'Freezer temperature (a setting or a sensor)', type: 'entity', domain: ['number', 'input_number', 'sensor'] },
-      { key: 'freezer_now', label: 'Freezer temperature now (optional sensor)', type: 'entity', domain: 'sensor' },
-      { key: 'door', label: 'Door', type: 'entity', domain: 'binary_sensor', section: 'door' },
-      { key: 'door_warn', label: 'Warn when the door is open longer than (minutes)', type: 'number', section: 'door' },
-      { key: 'switches', label: 'Switches (Express cool, Eco…)', type: 'entities', domain: ['switch', 'input_boolean', 'binary_sensor', 'select'], names: true, section: 'switches' },
+      { key: 'name', get label() { return tr("Name (blank = Fridge)"); }, type: 'text', section: 'head' },
+      { key: 'fridge', get label() { return tr("Fridge temperature (a setting or a sensor)"); }, type: 'entity', domain: ['number', 'input_number', 'sensor'] },
+      { key: 'fridge_now', get label() { return tr("Fridge temperature now (optional sensor)"); }, type: 'entity', domain: 'sensor' },
+      { key: 'freezer', get label() { return tr("Freezer temperature (a setting or a sensor)"); }, type: 'entity', domain: ['number', 'input_number', 'sensor'] },
+      { key: 'freezer_now', get label() { return tr("Freezer temperature now (optional sensor)"); }, type: 'entity', domain: 'sensor' },
+      { key: 'door', get label() { return tr("Door"); }, type: 'entity', domain: 'binary_sensor', section: 'door' },
+      { key: 'door_warn', get label() { return tr("Warn when the door is open longer than (minutes)"); }, type: 'number', section: 'door' },
+      { key: 'switches', get label() { return tr("Switches (Express cool, Eco…)"); }, type: 'entities', domain: ['switch', 'input_boolean', 'binary_sensor', 'select'], names: true, section: 'switches' },
     ],
   };
 </script>
@@ -59,7 +60,7 @@
     const unit = e?.attributes.unit_of_measurement || ent(props[nowKey])?.attributes.unit_of_measurement || '°C';
     return { key, e, label, icon, settable, set, now, unit, step: Number(e?.attributes.step) || 1, min: e?.attributes.min, max: e?.attributes.max, off: !e || /^(unavailable|unknown)$/.test(e.state) };
   }
-  const sides = $derived([side('fridge', 'fridge_now', 'Fridge', 'mdi:fridge-top'), side('freezer', 'freezer_now', 'Freezer', 'mdi:snowflake')].filter(Boolean));
+  const sides = $derived([side('fridge', 'fridge_now', tr("Fridge"), 'mdi:fridge-top'), side('freezer', 'freezer_now', tr("Freezer"), 'mdi:snowflake')].filter(Boolean));
   function nudge(s, by) {
     if (!s.settable || s.set == null) return;
     let v = Math.round((s.set + by * s.step) * 100) / 100;
@@ -94,32 +95,32 @@
     return n;
   });
   const chipName = (x) => t(props.names?.[x.id]) || name(x.e).split(/\s+/).slice(shared).join(' ');
-  const fmt = (v) => (v == null ? '—' : Number.isInteger(v) ? String(v) : v.toFixed(1));
+  const fmt = (v) => (v == null ? '—' : Number.isInteger(v) ? String(v) : fixed(v, 1));
   const narrow = $derived(w < 280);
 </script>
 
 <div class="fr" class:alert={warn}>
   {#if show('head')}
     <div class="top">
-      <span class="title"><Icon icon={warn ? 'mdi:fridge-alert-outline' : 'mdi:fridge-outline'} size="1.1em" /><span>{t(props.name) || 'Fridge'}</span></span>
+      <span class="title"><Icon icon={warn ? 'mdi:fridge-alert-outline' : 'mdi:fridge-outline'} size="1.1em" /><span>{t(props.name) || tr("Fridge")}</span></span>
       {#if show('door') && door}
-        <span class="door" class:open={doorOpen} class:warn>{doorOpen ? `Door open${openFor >= 1 ? ' ' + Math.floor(openFor) + ' min' : ''}` : 'Door closed'}</span>
+        <span class="door" class:open={doorOpen} class:warn>{doorOpen ? tr("Door open{value1}", { value1: openFor >= 1 ? ' ' + Math.floor(openFor) + ' min' : '' }) : tr("Door closed")}</span>
       {/if}
     </div>
   {/if}
   {#if !sides.length}
-    <div class="none">Pick the fridge's temperatures in the card's settings</div>
+    <div class="none">{tr("Pick the fridge's temperatures in the card's settings")}</div>
   {:else}
     <div class="sides" class:narrow>
       {#each sides as s (s.key)}
         <div class="side" class:freezer={s.key === 'freezer'}>
           <div class="lbl"><Icon icon={s.icon} size="1em" />{s.label}</div>
           <div class="temp" data-stop>
-            {#if s.settable && !s.off}<button onclick={() => nudge(s, -1)} aria-label="{s.label} colder"><Icon icon="mdi:minus" size="1.1em" /></button>{/if}
+            {#if s.settable && !s.off}<button onclick={() => nudge(s, -1)} aria-label="{s.label} {tr("colder")}"><Icon icon="mdi:minus" size="1.1em" /></button>{/if}
             <b class:busy={s.e && pending[s.e.entity_id] != null}>{s.off ? '—' : fmt(s.set)}<small>{s.unit}</small></b>
-            {#if s.settable && !s.off}<button onclick={() => nudge(s, 1)} aria-label="{s.label} warmer"><Icon icon="mdi:plus" size="1.1em" /></button>{/if}
+            {#if s.settable && !s.off}<button onclick={() => nudge(s, 1)} aria-label="{s.label} {tr("warmer")}"><Icon icon="mdi:plus" size="1.1em" /></button>{/if}
           </div>
-          {#if s.now != null}<div class="now">Now {fmt(s.now)}{s.unit}</div>{/if}
+          {#if s.now != null}<div class="now">{tr("Now")} {fmt(s.now)}{s.unit}</div>{/if}
         </div>
       {/each}
     </div>

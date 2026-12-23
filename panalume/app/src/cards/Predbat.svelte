@@ -1,7 +1,8 @@
 <script module>
+  import { tr, fixed } from '../lib/messages.js';
   import { find } from '../lib/octopus.js';
   export const meta = {
-    type: 'predbat', name: 'Predbat', icon: 'mdi:battery-sync', category: 'Energy',
+    type: 'predbat', get name() { return tr("Predbat"); }, icon: 'mdi:battery-sync', category: 'Energy',
     size: { w: 440, h: 420 }, tap: 'none',
     defaults: { hide: { summary: true } },
     autofill: () => ({
@@ -15,20 +16,20 @@
       manual_hold: find(/^select\.predbat_manual_freeze_charge$/),
     }),
     sections: [
-      { key: 'status', label: 'Status' }, { key: 'kpis', label: 'Totals' }, { key: 'chart', label: 'Plan chart' }, { key: 'rates', label: 'Rate strip' },
-      { key: 'car', label: 'Car charging' }, { key: 'slots', label: 'Upcoming slots' }, { key: 'summary', label: 'Plan summary' },
-      { key: 'mode', label: 'Mode' }, { key: 'manual', label: 'Charge / export / hold now' },
+      { key: 'status', get label() { return tr("Status"); } }, { key: 'kpis', get label() { return tr("Totals"); } }, { key: 'chart', get label() { return tr("Plan chart"); } }, { key: 'rates', get label() { return tr("Rate strip"); } },
+      { key: 'car', get label() { return tr("Car charging"); } }, { key: 'slots', get label() { return tr("Upcoming slots"); } }, { key: 'summary', get label() { return tr("Plan summary"); } },
+      { key: 'mode', get label() { return tr("Mode"); } }, { key: 'manual', get label() { return tr("Charge / export / hold now"); } },
     ],
     fields: [
-      { key: 'title', label: 'Title', type: 'text' },
-      { key: 'status', label: 'Status (predbat.status)', type: 'entity', section: 'status' },
-      { key: 'plan', label: 'Plan (predbat.plan_html)', type: 'entity', section: 'chart' },
-      { key: 'cost_today', label: 'Cost today (predbat.cost_today)', type: 'entity', section: 'kpis' },
-      { key: 'savings', label: 'Saved yesterday (predbat.savings_yesterday_pvbat)', type: 'entity', section: 'kpis' },
-      { key: 'mode', label: 'Predbat mode', type: 'entity', domain: 'select', section: 'mode' },
-      { key: 'manual_charge', label: 'Manual force charge', type: 'entity', domain: 'select', section: 'manual' },
-      { key: 'manual_export', label: 'Manual force export', type: 'entity', domain: 'select', section: 'manual' },
-      { key: 'manual_hold', label: 'Manual freeze charge (hold)', type: 'entity', domain: 'select', section: 'manual' },
+      { key: 'title', get label() { return tr("Title"); }, type: 'text' },
+      { key: 'status', get label() { return tr("Status (predbat.status)"); }, type: 'entity', section: 'status' },
+      { key: 'plan', get label() { return tr("Plan (predbat.plan_html)"); }, type: 'entity', section: 'chart' },
+      { key: 'cost_today', get label() { return tr("Cost today (predbat.cost_today)"); }, type: 'entity', section: 'kpis' },
+      { key: 'savings', get label() { return tr("Saved yesterday (predbat.savings_yesterday_pvbat)"); }, type: 'entity', section: 'kpis' },
+      { key: 'mode', get label() { return tr("Predbat mode"); }, type: 'entity', domain: 'select', section: 'mode' },
+      { key: 'manual_charge', get label() { return tr("Manual force charge"); }, type: 'entity', domain: 'select', section: 'manual' },
+      { key: 'manual_export', get label() { return tr("Manual force export"); }, type: 'entity', domain: 'select', section: 'manual' },
+      { key: 'manual_hold', get label() { return tr("Manual freeze charge (hold)"); }, type: 'entity', domain: 'select', section: 'manual' },
     ],
   };
 </script>
@@ -42,17 +43,17 @@
   import { fmtMoney, fmtRate } from '../lib/money.svelte.js';
   import { clock } from '../lib/clock.svelte.js';
   import { callService } from '../lib/ha.svelte.js';
-  import { hm, day, until } from '../lib/octopus.js';
+  import { hm, day, isToday, until } from '../lib/octopus.js';
   let { props } = $props();
   const show = (k) => !props.hide?.[k];
   const now = $derived(clock.now);
 
-  const KINDS = {
-    charge: { label: 'Charge', icon: 'mdi:battery-charging', color: '#3aee85' },
-    export: { label: 'Export', icon: 'mdi:transmission-tower-export', color: '#ffd24a' },
-    hold: { label: 'Hold', icon: 'mdi:battery-lock', color: '#7aa2ff' },
-    demand: { label: 'Demand', icon: 'mdi:home-lightning-bolt', color: '#8a94a8' },
-  };
+  const KINDS = $derived({
+    charge: { label: tr("Charge"), icon: 'mdi:battery-charging', color: '#3aee85' },
+    export: { label: tr("Export"), icon: 'mdi:transmission-tower-export', color: '#ffd24a' },
+    hold: { label: tr("Hold"), icon: 'mdi:battery-lock', color: '#7aa2ff' },
+    demand: { label: tr("Demand"), icon: 'mdi:home-lightning-bolt', color: '#8a94a8' },
+  });
   const kindOf = (s = '') => (/exp/i.test(s) ? 'export' : /frz|freeze|hold/i.test(s) ? 'hold' : /chrg|charg/i.test(s) ? 'charge' : 'demand');
 
   const raw = $derived(ent(props.plan)?.attributes.raw);
@@ -142,11 +143,11 @@
   <div class="head">
     <span class="ic" class:on={kind !== 'demand'} class:err={error}><Icon icon={error ? 'mdi:alert' : K.icon} size="1.5em" /></span>
     <div class="t">
-      <div class="title">{t(props.title) || 'Predbat'}</div>
+      <div class="title">{t(props.title) || tr("Predbat")}</div>
       {#if show('status')}
         <div class="st" class:err={error}>
           {st?.state || K.label}{#if st?.attributes.detail}{' · '}{st.attributes.detail}{/if}
-          {#if cur && kind !== 'demand'}{' · until '}{hm(windows.find((w) => w.start <= now && w.end > now)?.end ?? cur.end)}{/if}
+          {#if cur && kind !== 'demand'}{" " + tr("· until") + ' '}{hm(windows.find((w) => w.start <= now && w.end > now)?.end ?? cur.end)}{/if}
         </div>
       {/if}
     </div>
@@ -155,9 +156,9 @@
 
   {#if show('kpis')}
     <div class="kpis">
-      {#if props.cost_today}<div><b>{pounds(cost)}</b><span>cost today</span></div>{/if}
-      {#if raw?.totals?.total_cost != null}<div><b>{fmtMoney(raw.totals.total_cost)}</b><span>rest of plan</span></div>{/if}
-      {#if props.savings}<div><b class:neg={Number(saved) < 0}>{pounds(saved)}</b><span>saved yesterday</span></div>{/if}
+      {#if props.cost_today}<div><b>{pounds(cost)}</b><span>{tr("cost today")}</span></div>{/if}
+      {#if raw?.totals?.total_cost != null}<div><b>{fmtMoney(raw.totals.total_cost)}</b><span>{tr("rest of plan")}</span></div>{/if}
+      {#if props.savings}<div><b class:neg={Number(saved) < 0}>{pounds(saved)}</b><span>{tr("saved yesterday")}</span></div>{/if}
     </div>
   {/if}
 
@@ -187,12 +188,12 @@
         <div class="slot" class:now={w.start <= now} style="--k:{k.color}">
           <Icon icon={k.icon} size="1.1em" />
           <span class="what">{k.label}</span>
-          <span class="when">{day(w.start, now) === 'Today' ? '' : day(w.start, now) + ' '}{hm(w.start)}–{hm(w.end)}</span>
-          <span class="dim">{w.soc}→{w.soc2}%{' · '}{fmtRate(avg(w.rates) / 100)}{#if show('car') && w.car > 0.05}{' · '}<Icon icon="mdi:car-electric" size="1em" />{w.car.toFixed(1)}{/if}</span>
-          {#if w.start > now}<span class="in">in {until(w.start, now)}</span>{/if}
+          <span class="when">{isToday(w.start, now) ? '' : day(w.start, now) + ' '}{hm(w.start)}–{hm(w.end)}</span>
+          <span class="dim">{w.soc}→{w.soc2}%{' · '}{fmtRate(avg(w.rates) / 100)}{#if show('car') && w.car > 0.05}{' · '}<Icon icon="mdi:car-electric" size="1em" />{fixed(w.car, 1)}{/if}</span>
+          {#if w.start > now}<span class="in">{tr("in")} {until(w.start, now)}</span>{/if}
         </div>
       {:else}
-        {#if raw}<div class="dim">No charge or export planned.</div>{/if}
+        {#if raw}<div class="dim">{tr("No charge or export planned.")}</div>{/if}
       {/each}
     </div>
   {/if}
@@ -205,7 +206,7 @@
     <div class="ctl" data-stop>
       {#if show('manual')}
         {#each manuals as [k, m]}
-          <button class:on={m.on} style="--k:{KINDS[k].color}" title="{m.on ? 'Cancel' : 'Force'} {KINDS[k].label.toLowerCase()} for {m.slot}" onclick={() => flip(m)}>
+          <button class:on={m.on} style="--k:{KINDS[k].color}" title="{m.on ? tr("Cancel") : tr("Force")} {KINDS[k].label.toLowerCase()} {tr("for")} {m.slot}" onclick={() => flip(m)}>
             <Icon icon={KINDS[k].icon} size="1.1em" />{KINDS[k].label}
           </button>
         {/each}

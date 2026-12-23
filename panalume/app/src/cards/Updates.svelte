@@ -1,21 +1,22 @@
 <script module>
+  import { tr } from '../lib/messages.js';
   export const meta = {
-    type: 'updates', name: 'Updates & notifications', icon: 'mdi:bell-badge-outline', category: 'Info',
+    type: 'updates', get name() { return tr("Updates & notifications"); }, icon: 'mdi:bell-badge-outline', category: 'Info',
     size: { w: 360, h: 320 }, tap: 'none',
     defaults: { exclude: [], backup: false, confirm: true },
     sections: [
-      { key: 'head', label: 'Title' },
-      { key: 'updates', label: 'Updates' },
-      { key: 'notifications', label: 'Notifications' },
-      { key: 'repairs', label: 'Repairs' },
-      { key: 'versions', label: 'Version numbers' },
-      { key: 'install', label: 'Install buttons' },
+      { key: 'head', get label() { return tr("Title"); } },
+      { key: 'updates', get label() { return tr("Updates"); } },
+      { key: 'notifications', get label() { return tr("Notifications"); } },
+      { key: 'repairs', get label() { return tr("Repairs"); } },
+      { key: 'versions', get label() { return tr("Version numbers"); } },
+      { key: 'install', get label() { return tr("Install buttons"); } },
     ],
     fields: [
-      { key: 'title', label: 'Title (blank = Updates & notifications)', type: 'text' },
-      { key: 'exclude', label: 'Leave out these updates', type: 'entities', domain: 'update' },
-      { key: 'confirm', label: 'Tap Install twice to confirm', type: 'bool' },
-      { key: 'backup', label: 'Back up before installing (when the update supports it)', type: 'bool' },
+      { key: 'title', get label() { return tr("Title (blank = Updates & notifications)"); }, type: 'text' },
+      { key: 'exclude', get label() { return tr("Leave out these updates"); }, type: 'entities', domain: 'update' },
+      { key: 'confirm', get label() { return tr("Tap Install twice to confirm"); }, type: 'bool' },
+      { key: 'backup', get label() { return tr("Back up before installing (when the update supports it)"); }, type: 'bool' },
     ],
   };
 </script>
@@ -116,13 +117,13 @@
     refresh;
     if (!show('repairs') || !conn.connected) return void (issues = []);
     let alive = true;
+    const lang = String(money.locale || 'en').split('-')[0];
     send({ type: 'repairs/list_issues' }).then(async (r) => {
       const list = (r?.issues || []).filter((x) => !x.ignored && !x.dismissed_version);
       if (!alive) return;
       issues = list;
       const domains = [...new Set(list.map((x) => x.translation_domain || x.domain))];
       if (!domains.length) return;
-      const lang = String(money.locale || 'en').split('-')[0] || 'en';
       const get = (language) => send({ type: 'frontend/get_translations', language, category: 'issues', integration: domains }).then((x) => x?.resources || {}).catch(() => ({}));
       const [en, own] = await Promise.all([get('en'), lang === 'en' ? {} : get(lang)]);
       if (alive) words = { ...en, ...own };
@@ -139,7 +140,7 @@
   // ---- layout ----
   const total = $derived(updates.length + notifications.length + issues.length);
   const small = $derived(h < 170);
-  const title = $derived(t(props.title) || 'Updates & notifications');
+  const title = $derived(t(props.title) || tr("Updates & notifications"));
   const now = $derived(clock.now);
   const ago = (iso) => (now, relTime(iso));
   let open = $state(null);
@@ -156,11 +157,11 @@
   {/if}
 
   {#if !total}
-    <div class="msg"><Icon icon="mdi:check-circle-outline" size="2em" /><span>All up to date</span></div>
+    <div class="msg"><Icon icon="mdi:check-circle-outline" size="2em" /><span>{tr("All up to date")}</span></div>
   {:else}
     <div class="list" data-stop>
       {#if updates.length}
-        <div class="grp"><Icon icon="mdi:package-up" size="1em" />{updates.length === 1 ? '1 update' : `${updates.length} updates`}</div>
+        <div class="grp"><Icon icon="mdi:package-up" size="1em" />{tr("{count} updates", { count: updates.length })}</div>
         {#each updates as u (u.id)}
           {@const b = busy(u) || started[u.id]}
           {@const p = pct(u)}
@@ -172,7 +173,7 @@
               <button class="tap" onclick={() => toggleOpen(u.id)}>
               <span class="ti">{uName(u)}</span>
               {#if b}
-                <span class="sub acc">Installing{p != null ? ` · ${Math.round(p)}%` : '…'}</span>
+                <span class="sub acc">{tr("Installing")}{p != null ? ` · ${Math.round(p)}%` : '…'}</span>
                 <span class="prog"><i style="width:{p != null ? p : 100}%" class:indet={p == null}></i></span>
               {:else if show('versions') && (u.from || u.to)}
                 <span class="sub">{u.from || '?'} <Icon icon="mdi:arrow-right" size=".9em" /> <b>{u.to || '?'}</b></span>
@@ -181,43 +182,43 @@
               <!-- Links and buttons can't sit inside another button, so these follow it. -->
               {#if open === u.id && !b}
                 <span class="more">
-                  {#if u.url}<a href={u.url} target="_blank" rel="noopener"><Icon icon="mdi:open-in-new" size="1em" />Release notes</a>{/if}
-                  <button class="lnk" onclick={() => skip(u)}><Icon icon="mdi:debug-step-over" size="1em" />Skip this version</button>
+                  {#if u.url}<a href={u.url} target="_blank" rel="noopener"><Icon icon="mdi:open-in-new" size="1em" />{tr("Release notes")}</a>{/if}
+                  <button class="lnk" onclick={() => skip(u)}><Icon icon="mdi:debug-step-over" size="1em" />{tr("Skip this version")}</button>
                 </span>
               {/if}
             </div>
             {#if show('install') && canInstall(u) && !b && !small}
-              <button class="act" class:armed={armed === u.id} onclick={() => install(u)}>{armed === u.id ? 'Confirm' : 'Install'}</button>
+              <button class="act" class:armed={armed === u.id} onclick={() => install(u)}>{armed === u.id ? tr("Confirm") : tr("Install")}</button>
             {/if}
           </div>
         {/each}
       {/if}
 
       {#if issues.length}
-        <div class="grp"><Icon icon="mdi:tools" size="1em" />{issues.length === 1 ? '1 repair' : `${issues.length} repairs`}</div>
+        <div class="grp"><Icon icon="mdi:tools" size="1em" />{tr("{count} repairs", { count: issues.length })}</div>
         {#each issues as x (x.domain + x.issue_id)}
           <div class="row" style="--c:{SEV[x.severity] || 'var(--muted)'}">
             <span class="ico sev"><Icon icon={x.severity === 'warning' ? 'mdi:alert-outline' : 'mdi:alert-circle-outline'} size="1.1em" /></span>
             <span class="what"><span class="ti wrap">{issueTitle(x)}</span>
-              {#if x.learn_more_url && !small}<a class="sub" href={x.learn_more_url} target="_blank" rel="noopener"><Icon icon="mdi:open-in-new" size="1em" />Learn more</a>{/if}
+              {#if x.learn_more_url && !small}<a class="sub" href={x.learn_more_url} target="_blank" rel="noopener"><Icon icon="mdi:open-in-new" size="1em" />{tr("Learn more")}</a>{/if}
             </span>
           </div>
         {/each}
       {/if}
 
       {#if notifications.length}
-        <div class="grp"><Icon icon="mdi:bell-outline" size="1em" />{notifications.length === 1 ? '1 notification' : `${notifications.length} notifications`}
-          {#if notifications.length > 1 && !small}<button class="clear" onclick={dismissAll}>Dismiss all</button>{/if}</div>
+        <div class="grp"><Icon icon="mdi:bell-outline" size="1em" />{tr("{count} notifications", { count: notifications.length })}
+          {#if notifications.length > 1 && !small}<button class="clear" onclick={dismissAll}>{tr("Dismiss all")}</button>{/if}</div>
         {#each notifications as n (n.notification_id)}
           <div class="row note" class:open={open === n.notification_id}>
             <span class="ico"><Icon icon="mdi:bell-outline" size="1.1em" /></span>
             <!-- Not a <button>: the message can contain links. -->
             <div class="what tap" role="button" tabindex="0" aria-expanded={open === n.notification_id} onclick={() => toggleOpen(n.notification_id)} onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), toggleOpen(n.notification_id))}>
-              <span class="ti">{n.title || 'Notification'}</span>
+              <span class="ti">{n.title || tr("Notification")}</span>
               {#if n.message}<span class="body">{@html md(n.message)}</span>{/if}
               {#if n.created_at && !small}<span class="sub">{ago(n.created_at)}</span>{/if}
             </div>
-            <button class="x" onclick={() => dismiss(n)} aria-label="Dismiss" title="Dismiss"><Icon icon="mdi:close" size="1em" /></button>
+            <button class="x" onclick={() => dismiss(n)} aria-label={tr("Dismiss")} title={tr("Dismiss")}><Icon icon="mdi:close" size="1em" /></button>
           </div>
         {/each}
       {/if}

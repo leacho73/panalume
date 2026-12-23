@@ -1,7 +1,8 @@
 <script module>
+  import { tr, fixed } from '../lib/messages.js';
   import { find, myenergiPower, dispatches, merge } from '../lib/octopus.js';
   export const meta = {
-    type: 'myenergi', name: 'Zappi / Eddi', icon: 'mdi:ev-plug-type2', category: 'Energy',
+    type: 'myenergi', get name() { return tr("Zappi / Eddi"); }, icon: 'mdi:ev-plug-type2', category: 'Energy',
     size: { w: 400, h: 250 }, tap: 'none',
     // More info on this card opens the device's own power reading (24 h charging history).
     infoEntity: (p) => myenergiPower(p.power, p.device === 'eddi' ? 'eddi' : 'zappi', p.mode || p.status),
@@ -12,22 +13,22 @@
       const p = z.replace(/^select\.(myenergi_zappi_\d+)_charge_mode$/, '$1');
       return { dispatching: find(/^binary_sensor\.octopus_energy_.+_intelligent_dispatching$/), mode: z, status: `sensor.${p}_status`, plug: `sensor.${p}_plug_status`, session: `sensor.${p}_charge_added_session`, power: myenergiPower(find(/^sensor\.myenergi_hub_.+_power_charging/), 'zappi', z) };
     },
-    sections: [{ key: 'status', label: 'Status', section: 'status' }, { key: 'power', label: 'Power', section: 'power' }, { key: 'modes', label: 'Mode buttons' }, { key: 'boosts', label: 'Boost buttons', section: 'boosts' }],
+    sections: [{ key: 'status', get label() { return tr("Status"); }, section: 'status' }, { key: 'power', get label() { return tr("Power"); }, section: 'power' }, { key: 'modes', get label() { return tr("Mode buttons"); } }, { key: 'boosts', get label() { return tr("Boost buttons"); }, section: 'boosts' }],
     fields: [
-      { key: 'device', label: 'Device', type: 'select', options: ['zappi', 'eddi'] },
-      { key: 'name', label: 'Name', type: 'text' },
-      { key: 'mode', label: 'Mode select (charge mode / operating mode)', type: 'entity', domain: 'select', section: 'modes' },
-      { key: 'status', label: 'Status', type: 'entity', domain: 'sensor' },
-      { key: 'plug', label: 'Plug status (Zappi)', type: 'entity', domain: 'sensor' },
-      { key: 'power', label: 'Power', type: 'entity', domain: 'sensor' },
-      { key: 'session', label: 'Energy this session / today', type: 'entity', domain: 'sensor' },
-      { key: 'temp', label: 'Tank temperature (Eddi)', type: 'entity', domain: 'sensor' },
-      { key: 'boosts', label: 'Zappi boost kWh buttons', type: 'text' },
-      { key: 'cap', label: 'Intelligent Octopus Go: track the cheap charging hours (midday to midday)', type: 'bool' },
-      { key: 'cap_hours', label: 'Cheap charging hours (Intelligent Octopus Go: 6)', type: 'number' },
-      { key: 'dispatching', label: 'Intelligent dispatching sensor (only charging in a dispatch counts, not solar)', type: 'entity', domain: 'binary_sensor' },
-      { key: 'eddi_target', label: 'Eddi boost heater', type: 'text' },
-      { key: 'eddi_minutes', label: 'Eddi boost minute buttons', type: 'text' },
+      { key: 'device', get label() { return tr("Device"); }, type: 'select', options: ['zappi', 'eddi'] },
+      { key: 'name', get label() { return tr("Name"); }, type: 'text' },
+      { key: 'mode', get label() { return tr("Mode select (charge mode / operating mode)"); }, type: 'entity', domain: 'select', section: 'modes' },
+      { key: 'status', get label() { return tr("Status"); }, type: 'entity', domain: 'sensor' },
+      { key: 'plug', get label() { return tr("Plug status (Zappi)"); }, type: 'entity', domain: 'sensor' },
+      { key: 'power', get label() { return tr("Power"); }, type: 'entity', domain: 'sensor' },
+      { key: 'session', get label() { return tr("Energy this session / today"); }, type: 'entity', domain: 'sensor' },
+      { key: 'temp', get label() { return tr("Tank temperature (Eddi)"); }, type: 'entity', domain: 'sensor' },
+      { key: 'boosts', get label() { return tr("Zappi boost kWh buttons"); }, type: 'text' },
+      { key: 'cap', get label() { return tr("Intelligent Octopus Go: track the cheap charging hours (midday to midday)"); }, type: 'bool' },
+      { key: 'cap_hours', get label() { return tr("Cheap charging hours (Intelligent Octopus Go: 6)"); }, type: 'number' },
+      { key: 'dispatching', get label() { return tr("Intelligent dispatching sensor (only charging in a dispatch counts, not solar)"); }, type: 'entity', domain: 'binary_sensor' },
+      { key: 'eddi_target', get label() { return tr("Eddi boost heater"); }, type: 'text' },
+      { key: 'eddi_minutes', get label() { return tr("Eddi boost minute buttons"); }, type: 'text' },
     ],
   };
 </script>
@@ -50,7 +51,7 @@
     const v = Number(e.state);
     if (!Number.isFinite(v)) return stateText(e);
     const w = /^kw$/i.test(e.attributes.unit_of_measurement || '') ? v * 1000 : v;
-    return Math.abs(w) >= 1000 ? `${(w / 1000).toFixed(1)} kW` : `${Math.round(w)} W`;
+    return Math.abs(w) >= 1000 ? `${fixed(w / 1000, 1)} kW` : `${Math.round(w)} W`;
   }
   const power = $derived(ent(myenergiPower(props.power, props.device === 'eddi' ? 'eddi' : 'zappi', props.mode || props.status)));
   const active = $derived(Number(power?.state) > 50);
@@ -99,13 +100,13 @@
       <div class="title">{t(props.name) || (zappi ? 'Zappi' : 'Eddi')}</div>
       {#if show('status')}<div class="dim">{status || '—'}{#if plug}{' · '}{plug}{/if}</div>{/if}
     </div>
-    {#if show('power')}<div class="pw"><b>{power ? kw(power) : '—'}</b>{#if props.session}<span>{stateText(ent(props.session))}{zappi ? ' session' : ' today'}</span>{/if}{#if props.temp}<span>{stateText(ent(props.temp))}</span>{/if}</div>{/if}
+    {#if show('power')}<div class="pw"><b>{power ? kw(power) : '—'}</b>{#if props.session}<span>{stateText(ent(props.session))} {zappi ? tr('session') : tr('today')}</span>{/if}{#if props.temp}<span>{stateText(ent(props.temp))}</span>{/if}</div>{/if}
   </div>
   {#if capOn}
-    <div class="cap" class:over={!leftMs} title="Intelligent Octopus Go: only the first {capH} hours of charging between middays are at the cheap rate">
+    <div class="cap" class:over={!leftMs} title="{tr("Intelligent Octopus Go: only the first")} {capH} {tr("hours of charging between middays are at the cheap rate")}">
       <div class="cl">
-        <span><Icon icon={leftMs ? 'mdi:timer-sand' : 'mdi:alert-circle-outline'} size="1em" />{leftMs ? `${hm(leftMs)} cheap charging left` : 'Cheap hours used up'}</span>
-        <span class="dim">{[`${hm(usedMs)} of ${capH}h`, !leftMs ? 'peak rate until 12:00' : nowKw ? `≈${(nowKw * leftMs / 3600e3).toFixed(0)} kWh at this rate` : 'resets 12:00'].join(' · ')}</span>
+        <span><Icon icon={leftMs ? 'mdi:timer-sand' : 'mdi:alert-circle-outline'} size="1em" />{leftMs ? tr("{value1} cheap charging left", { value1: hm(leftMs) }) : tr("Cheap hours used up")}</span>
+        <span class="dim">{[tr("{value1} of {capH}h", { value1: hm(usedMs), capH }), !leftMs ? tr("peak rate until 12:00") : nowKw ? tr("≈{value1} kWh at this rate", { value1: fixed(nowKw * leftMs / 3600e3, 0) }) : 'resets 12:00'].join(' · ')}</span>
       </div>
       <div class="bar"><i style="width:{Math.min(100, (usedMs / (capH * 3600e3)) * 100)}%"></i></div>
     </div>
@@ -121,9 +122,9 @@
     {#if zappi}
       {#each list(props.boosts) as k}<button onclick={() => callService('myenergi', 'myenergi_boost', { amount: Number(k) }, target)}>+{k} kWh</button>{/each}
     {:else}
-      {#each list(props.eddi_minutes) as m}<button onclick={() => callService('myenergi', 'myenergi_eddi_boost', { target: props.eddi_target || 'Heater 1', time: Number(m) }, target)}>{m} min</button>{/each}
+      {#each list(props.eddi_minutes) as m}<button onclick={() => callService('myenergi', 'myenergi_eddi_boost', { target: props.eddi_target || tr("Heater 1"), time: Number(m) }, target)}>{m} min</button>{/each}
     {/if}
-    <button class="stop" onclick={() => callService('myenergi', 'myenergi_stop_boost', {}, target)}>Stop boost</button>
+    <button class="stop" onclick={() => callService('myenergi', 'myenergi_stop_boost', {}, target)}>{tr("Stop boost")}</button>
   </div>{/if}
 </div>
 

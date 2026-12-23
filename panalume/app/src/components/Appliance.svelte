@@ -1,4 +1,5 @@
 <script>
+  import { tr, fixed } from '../lib/messages.js';
   // Washing machine / tumble dryer / dishwasher: a porthole (or rack) that
   // animates while running, ringed by programme progress; time left and the
   // clock time it'll finish, programme and phase, settings, alerts and controls.
@@ -6,7 +7,7 @@
   import { t, ent } from '../lib/tpl.js';
   import { callService } from '../lib/ha.svelte.js';
   import { clock } from '../lib/clock.svelte.js';
-  import { hm, day } from '../lib/octopus.js';
+  import { hm, day, isToday } from '../lib/octopus.js';
   import { KINDS } from '../lib/appliance.js';
   import { name } from '../lib/entity.js';
   let { kind, props, w = 420, h = 220 } = $props();
@@ -67,7 +68,7 @@
     return m >= 60 ? `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m` : `${m} min`;
   });
 
-  const PHASES = { weight_sensing: 'Weighing', pre_wash: 'Pre-wash', ai_wash: 'Washing', wash: 'Washing', ai_rinse: 'Rinsing', rinse: 'Rinsing', ai_spin: 'Spinning', spin: 'Spinning', drying: 'Drying', cooling: 'Cooling', wrinkle_prevent: 'Anti-crease', air_wash: 'Air wash', freeze_protection: 'Frost protection', delay_wash: 'Delayed start' };
+  const PHASES = $derived({ weight_sensing: tr("Weighing"), pre_wash: tr("Pre-wash"), ai_wash: tr("Washing"), wash: tr("Washing"), ai_rinse: tr("Rinsing"), rinse: tr("Rinsing"), ai_spin: tr("Spinning"), spin: tr("Spinning"), drying: tr("Drying"), cooling: tr("Cooling"), wrinkle_prevent: tr("Anti-crease"), air_wash: tr("Air wash"), freeze_protection: tr("Frost protection"), delay_wash: tr("Delayed start") });
   const phase = $derived(PHASES[phaseRaw] || (phaseRaw && !/^(none|unknown|unavailable|finish|\d+)$/.test(phaseRaw) ? phaseRaw.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase()) : ''));
   const spinning = $derived(running && /spin/.test(phaseRaw));
   const program = $derived.by(() => {
@@ -75,7 +76,7 @@
     if (!s || /^(unknown|unavailable|none|no program)$/i.test(s)) return '';
     return s.replace(/^.*program(me)?_/i, '').replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
   });
-  const status = $derived(error ? 'Needs attention' : paused ? 'Paused' : delayed ? 'Delayed start' : running ? (phase || 'Running') : finished ? 'Finished' : /ready/.test(raw) ? 'Ready' : /^(power_off|off|inactive|stop)$/.test(raw) ? 'Off' : se || minW ? 'Idle' : '—');
+  const status = $derived(error ? tr("Needs attention") : paused ? tr("Paused") : delayed ? tr("Delayed start") : running ? (phase || tr("Running")) : finished ? tr("Finished") : /ready/.test(raw) ? tr("Ready") : /^(power_off|off|inactive|stop)$/.test(raw) ? tr("Off") : se || minW ? tr("Idle") : '—');
 
   // A short card keeps only the consumable that is running out, without the bars;
   // the full salt and rinse aid row needs the height.
@@ -115,15 +116,15 @@
   };
   const levels = $derived(
     [
-      { name: 'Salt', pct: props.salt ? levelPct(props.salt) : null },
-      { name: 'Rinse aid', pct: props.rinse ? levelPct(props.rinse) : null },
+      { name: tr("Salt"), pct: props.salt ? levelPct(props.salt) : null },
+      { name: tr("Rinse aid"), pct: props.rinse ? levelPct(props.rinse) : null },
     ].filter((l) => l.pct != null),
   );
   // An open door is a warning while a cycle is on; the dishwasher also says so
   // when it's left open afterwards.
   const alerts = $derived([
-    ...(active && doorOpen ? [['Door open', 'mdi:door-open']] : []),
-    ...(props.alerts || []).filter((id) => isOn(ent(id)?.state)).map((id) => [label(id).replace(/\s*nearly empty$/i, ' low'), 'mdi:alert-circle-outline']),
+    ...(active && doorOpen ? [[tr("Door open"), 'mdi:door-open']] : []),
+    ...(props.alerts || []).filter((id) => isOn(ent(id)?.state)).map((id) => [label(id).replace(/\s*nearly empty$/i, ' ' + tr('low')), 'mdi:alert-circle-outline']),
   ]);
   const leaking = $derived(ent(props.leak)?.state === 'on');
 
@@ -190,7 +191,7 @@
     <div class="top">
       <span class="name"><Icon icon={K.icon} size="1.1em" /><span class="nm">{devName}</span></span>
       {#if clean && !active}
-        <span class="chip ok"><Icon icon="mdi:silverware-clean" size="1em" />Clean</span>
+        <span class="chip ok"><Icon icon="mdi:silverware-clean" size="1em" />{tr("Clean")}</span>
       {:else}
         <span class="chip" class:on={running} class:warn={paused || delayed} class:bad={error} class:ok={finished}>{status}</span>
       {/if}
@@ -199,11 +200,11 @@
 
     {#if show('time')}
       {#if left}
-        <div class="left"><b>{left}</b><span>left{totalText ? ` of ${totalText}` : ''} · done {day(finishAt, now) === 'Today' ? '' : day(finishAt, now) + ' '}{hm(finishAt)}</span></div>
+        <div class="left"><b>{left}</b><span>{tr("remaining")}{totalText ? " " + tr("of {totalText}", { totalText }) : ''} {tr("· done")} {isToday(finishAt, now) ? '' : day(finishAt, now) + ' '}{hm(finishAt)}</span></div>
       {:else if finished && Number.isFinite(finishAt)}
-        <div class="left dim"><span>Finished {day(finishAt, now) === 'Today' ? '' : day(finishAt, now) + ' '}{hm(finishAt)}</span></div>
+        <div class="left dim"><span>{tr("Finished")} {isToday(finishAt, now) ? '' : day(finishAt, now) + ' '}{hm(finishAt)}</span></div>
       {:else if !active && Number.isFinite(finishAt) && finishAt < now && now - finishAt < 7 * 864e5}
-        <div class="left dim"><span>Last finished {day(finishAt, now) === 'Today' ? 'today' : day(finishAt, now)} {hm(finishAt)}</span></div>
+        <div class="left dim"><span>{tr("Last finished")} {isToday(finishAt, now) ? tr("today") : day(finishAt, now)} {hm(finishAt)}</span></div>
       {/if}
       {#if active && Number.isFinite(Number(ent(props.progress)?.state))}<div class="bar"><i style="width:{progress}%"></i></div>{/if}
     {/if}
@@ -211,8 +212,8 @@
     {#if show('options') || show('power')}
       <div class="chips">
         {#if show('options')}{#each (props.options || []).filter((id) => optVal(id)) as id}<span><small>{label(id)}</small>{optVal(id)}</span>{/each}{/if}
-        {#if show('power') && running && Number.isFinite(watts) && watts > 0}<span><Icon icon="mdi:flash" size="1em" />{watts >= 1000 ? (watts / 1000).toFixed(1) + ' kW' : Math.round(watts) + ' W'}</span>{/if}
-        {#if kind === 'dishwasher' && doorOpen && !active}<span class="door open"><Icon icon="mdi:door-open" size="1em" />Door open</span>{/if}
+        {#if show('power') && running && Number.isFinite(watts) && watts > 0}<span><Icon icon="mdi:flash" size="1em" />{watts >= 1000 ? fixed(watts / 1000, 1) + ' kW' : Math.round(watts) + ' W'}</span>{/if}
+        {#if kind === 'dishwasher' && doorOpen && !active}<span class="door open"><Icon icon="mdi:door-open" size="1em" />{tr("Door open")}</span>{/if}
 
       </div>
     {/if}
@@ -220,7 +221,7 @@
     {#if show('consumables') && levels.length && (!compact || levels.some((l) => l.pct <= 25))}
       <div class="lvls">
         {#each compact ? levels.filter((l) => l.pct <= 25) : levels as l}
-          <span class="lvl" class:low={l.pct <= 25} title="{Math.round(l.pct)}% left">
+          <span class="lvl" class:low={l.pct <= 25} title="{Math.round(l.pct)}{tr("% left")}">
             <small>{l.name}</small>{#if !compact}<i><b style="width:{l.pct}%"></b></i>{/if}<em>{Math.round(l.pct)}%</em>
           </span>
         {/each}
@@ -229,7 +230,7 @@
 
     {#if show('alerts') && (leaking || alerts.length)}
       <div class="alerts">
-        {#if leaking}<span class="leak"><Icon icon="mdi:water-alert" size="1em" />Leak detected</span>{/if}
+        {#if leaking}<span class="leak"><Icon icon="mdi:water-alert" size="1em" />{tr("Leak detected")}</span>{/if}
         {#each alerts as [txt, icon]}<span><Icon {icon} size="1em" />{txt}</span>{/each}
       </div>
     {/if}
@@ -237,11 +238,11 @@
     {#if show('controls') && active && ((ctl && ctlOpts.length) || props.stop)}
       <div class="ctl" data-stop>
         {#if ctl}
-          {#if running && find(/^pause$/i)}<button onclick={() => pick(find(/^pause$/i))}><Icon icon="mdi:pause" size="1.1em" />Pause</button>{/if}
-          {#if paused && find(/^(run|start|resume)$/i)}<button class="go" onclick={() => pick(find(/^(run|start|resume)$/i))}><Icon icon="mdi:play" size="1.1em" />Resume</button>{/if}
-          {#if active && find(/^stop$/i)}<button class="stop" onclick={() => confirm(`Stop the ${K.name.toLowerCase()}?`) && pick(find(/^stop$/i))}><Icon icon="mdi:stop" size="1.1em" />Stop</button>{/if}
+          {#if running && find(/^pause$/i)}<button onclick={() => pick(find(/^pause$/i))}><Icon icon="mdi:pause" size="1.1em" />{tr("Pause")}</button>{/if}
+          {#if paused && find(/^(run|start|resume)$/i)}<button class="go" onclick={() => pick(find(/^(run|start|resume)$/i))}><Icon icon="mdi:play" size="1.1em" />{tr("Resume")}</button>{/if}
+          {#if active && find(/^stop$/i)}<button class="stop" onclick={() => confirm(tr("Stop the {value1}?", { value1: K.name.toLowerCase() })) && pick(find(/^stop$/i))}><Icon icon="mdi:stop" size="1.1em" />{tr("Stop")}</button>{/if}
         {:else if props.stop && active}
-          <button class="stop" onclick={() => confirm(`Stop the ${K.name.toLowerCase()}?`) && callService('button', 'press', {}, { entity_id: props.stop })}><Icon icon="mdi:stop" size="1.1em" />Stop</button>
+          <button class="stop" onclick={() => confirm(tr("Stop the {value1}?", { value1: K.name.toLowerCase() })) && callService('button', 'press', {}, { entity_id: props.stop })}><Icon icon="mdi:stop" size="1.1em" />{tr("Stop")}</button>
         {/if}
       </div>
     {/if}

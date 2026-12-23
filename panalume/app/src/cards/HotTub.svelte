@@ -1,4 +1,5 @@
 <script module>
+  import { tr, fixed } from '../lib/messages.js';
   import { states } from '../lib/ha.svelte.js';
   // Gecko (in.touch2) names everything "<spa name>_<thing>"; find the spa by its heater.
   function gecko() {
@@ -21,38 +22,38 @@
     };
   }
   export const meta = {
-    type: 'hottub', name: 'Hot tub', icon: 'mdi:hot-tub', category: 'Controls',
+    type: 'hottub', get name() { return tr("Hot tub"); }, icon: 'mdi:hot-tub', category: 'Controls',
     size: { w: 460, h: 380 }, tap: 'none', hold: 'none',
     defaults: { hide: { graph: true } },
     autofill: gecko,
     sections: [
-      { key: 'status', label: 'Status' }, { key: 'tub', label: 'Tub picture' }, { key: 'target', label: 'Target − / +' }, { key: 'pumps', label: 'Pumps & light' },
-      { key: 'mode', label: 'WaterCare mode' }, { key: 'switches', label: 'Economy / standby' }, { key: 'lights', label: 'Status lights' },
-      { key: 'maintenance', label: 'Maintenance' }, { key: 'graph', label: '24h graph' },
+      { key: 'status', get label() { return tr("Status"); } }, { key: 'tub', get label() { return tr("Tub picture"); } }, { key: 'target', get label() { return tr("Target − / +"); } }, { key: 'pumps', get label() { return tr("Pumps & light"); } },
+      { key: 'mode', get label() { return tr("WaterCare mode"); } }, { key: 'switches', get label() { return tr("Economy / standby"); } }, { key: 'lights', get label() { return tr("Status lights"); } },
+      { key: 'maintenance', get label() { return tr("Maintenance"); } }, { key: 'graph', get label() { return tr("24h graph"); } },
     ],
     fields: [
-      { key: 'name', label: 'Name', type: 'text' },
-      { key: 'heater', label: 'Heater (climate)', type: 'entity', domain: ['climate', 'water_heater'] },
-      { key: 'current_temp', label: 'Water temperature sensor (for the graph)', type: 'entity', domain: 'sensor', section: 'graph' },
-      { key: 'pump1', label: 'Pump 1', type: 'entity', domain: ['fan', 'switch'], section: 'pumps' },
-      { key: 'pump2', label: 'Pump 2', type: 'entity', domain: ['fan', 'switch'], section: 'pumps' },
-      { key: 'blower', label: 'Blower', type: 'entity', domain: ['fan', 'switch'], section: 'pumps' },
-      { key: 'light', label: 'Light', type: 'entity', domain: ['light', 'switch'], section: 'pumps' },
-      { key: 'watercare', label: 'WaterCare / mode select', type: 'entity', domain: ['select', 'input_select'], section: 'mode' },
-      { key: 'economy', label: 'Economy switch', type: 'entity', domain: 'switch', section: 'switches' },
-      { key: 'standby', label: 'Standby switch', type: 'entity', domain: 'switch', section: 'switches' },
-      { key: 'heating', label: 'Heating', type: 'entity', domain: 'binary_sensor', section: 'lights' },
-      { key: 'circulating', label: 'Circulating pump', type: 'entity', domain: 'binary_sensor', section: 'lights' },
-      { key: 'ozone', label: 'Ozone', type: 'entity', domain: 'binary_sensor', section: 'lights' },
-      { key: 'in_use', label: 'In use', type: 'entity', domain: 'binary_sensor', section: 'status' },
-      { key: 'winter', label: 'Winter mode active', type: 'entity', domain: 'binary_sensor', section: 'lights' },
-      { key: 'filter_clean', label: 'Filter cycle: clean', type: 'entity', domain: 'binary_sensor', section: 'lights' },
-      { key: 'filter_purge', label: 'Filter cycle: purge', type: 'entity', domain: 'binary_sensor', section: 'lights' },
-      { key: 'rinse_due', label: 'Rinse filter due (date)', type: 'entity', domain: ['sensor', 'date'], section: 'maintenance' },
-      { key: 'clean_due', label: 'Clean filter due (date)', type: 'entity', domain: ['sensor', 'date'], section: 'maintenance' },
-      { key: 'water_due', label: 'Change water due (date)', type: 'entity', domain: ['sensor', 'date'], section: 'maintenance' },
-      { key: 'errors', label: 'Errors', type: 'entity', domain: 'sensor', section: 'status' },
-      { key: 'connection', label: 'Connection status', type: 'entity', domain: 'sensor', section: 'status' },
+      { key: 'name', get label() { return tr("Name"); }, type: 'text' },
+      { key: 'heater', get label() { return tr("Heater (climate)"); }, type: 'entity', domain: ['climate', 'water_heater'] },
+      { key: 'current_temp', get label() { return tr("Water temperature sensor (for the graph)"); }, type: 'entity', domain: 'sensor', section: 'graph' },
+      { key: 'pump1', get label() { return tr("Pump 1"); }, type: 'entity', domain: ['fan', 'switch'], section: 'pumps' },
+      { key: 'pump2', get label() { return tr("Pump 2"); }, type: 'entity', domain: ['fan', 'switch'], section: 'pumps' },
+      { key: 'blower', get label() { return tr("Blower"); }, type: 'entity', domain: ['fan', 'switch'], section: 'pumps' },
+      { key: 'light', get label() { return tr("Light"); }, type: 'entity', domain: ['light', 'switch'], section: 'pumps' },
+      { key: 'watercare', get label() { return tr("WaterCare / mode select"); }, type: 'entity', domain: ['select', 'input_select'], section: 'mode' },
+      { key: 'economy', get label() { return tr("Economy switch"); }, type: 'entity', domain: 'switch', section: 'switches' },
+      { key: 'standby', get label() { return tr("Standby switch"); }, type: 'entity', domain: 'switch', section: 'switches' },
+      { key: 'heating', get label() { return tr("Heating"); }, type: 'entity', domain: 'binary_sensor', section: 'lights' },
+      { key: 'circulating', get label() { return tr("Circulating pump"); }, type: 'entity', domain: 'binary_sensor', section: 'lights' },
+      { key: 'ozone', get label() { return tr("Ozone"); }, type: 'entity', domain: 'binary_sensor', section: 'lights' },
+      { key: 'in_use', get label() { return tr("In use"); }, type: 'entity', domain: 'binary_sensor', section: 'status' },
+      { key: 'winter', get label() { return tr("Winter mode active"); }, type: 'entity', domain: 'binary_sensor', section: 'lights' },
+      { key: 'filter_clean', get label() { return tr("Filter cycle: clean"); }, type: 'entity', domain: 'binary_sensor', section: 'lights' },
+      { key: 'filter_purge', get label() { return tr("Filter cycle: purge"); }, type: 'entity', domain: 'binary_sensor', section: 'lights' },
+      { key: 'rinse_due', get label() { return tr("Rinse filter due (date)"); }, type: 'entity', domain: ['sensor', 'date'], section: 'maintenance' },
+      { key: 'clean_due', get label() { return tr("Clean filter due (date)"); }, type: 'entity', domain: ['sensor', 'date'], section: 'maintenance' },
+      { key: 'water_due', get label() { return tr("Change water due (date)"); }, type: 'entity', domain: ['sensor', 'date'], section: 'maintenance' },
+      { key: 'errors', get label() { return tr("Errors"); }, type: 'entity', domain: 'sensor', section: 'status' },
+      { key: 'connection', get label() { return tr("Connection status"); }, type: 'entity', domain: 'sensor', section: 'status' },
     ],
   };
 </script>
@@ -106,7 +107,7 @@
   });
 
   const status = $derived(
-    offline ? `Offline (${ent(props.connection).state})` : err ? err : standby ? 'Standby' : heating ? `Heating to ${target}°` : on(props.in_use) ? 'In use' : on(props.winter) ? 'Winter mode' : Number.isFinite(cur) && Number.isFinite(target) && cur >= target - 0.5 ? 'Ready' : 'Idle',
+    offline ? tr("Offline ({value1})", { value1: ent(props.connection).state }) : err ? err : standby ? tr("Standby") : heating ? tr("Heating to {target}°", { target }) : on(props.in_use) ? tr("In use") : on(props.winter) ? tr("Winter mode") : Number.isFinite(cur) && Number.isFinite(target) && cur >= target - 0.5 ? tr("Ready") : tr("Idle"),
   );
 
   // Pumps: tap cycles OFF → LO → HI (fan presets) or toggles.
@@ -120,22 +121,22 @@
     }
     callService(id.split('.')[0], 'toggle', {}, { entity_id: id });
   }
-  const pumpLabel = (id) => { const e = ent(id); const m = e?.attributes.preset_mode; return e?.state === 'off' ? 'Off' : m && m !== 'OFF' ? ({ LO: 'Low', HI: 'High' }[m] || m) : e?.state === 'on' ? 'On' : 'Off'; };
+  const pumpLabel = (id) => { const e = ent(id); const m = e?.attributes.preset_mode; return e?.state === 'off' ? tr("Off") : m && m !== 'OFF' ? ({ LO: tr("Low"), HI: tr("High") }[m] || m) : e?.state === 'on' ? tr("On") : tr("Off"); };
   const nice = (id, fb) => (ent(id)?.attributes.friendly_name || fb).replace(t(props.name) || ent(props.heater)?.attributes.friendly_name?.replace(/\s*heater$/i, '') || '', '').trim() || fb;
 
   const due = $derived([
-    ['Rinse filter', props.rinse_due], ['Clean filter', props.clean_due], ['Change water', props.water_due],
+    [tr("Rinse filter"), props.rinse_due], [tr("Clean filter"), props.clean_due], [tr("Change water"), props.water_due],
   ].filter(([, id]) => id && ent(id)).map(([label, id]) => {
     const d = Math.round((Date.parse(ent(id).state) - clock.now) / 864e5);
     if (!Number.isFinite(d)) return null;
     const ago = Math.abs(d);
-    const span = ago >= 60 ? `${Math.round(ago / 30)} months` : ago >= 14 ? `${Math.round(ago / 7)} weeks` : `${ago} day${ago === 1 ? '' : 's'}`;
-    return { label, text: d < 0 ? `overdue ${span}` : d === 0 ? 'today' : `in ${span}`, level: d < 0 ? 'bad' : d <= 7 ? 'warn' : '' };
+    const span = ago >= 60 ? tr("{value1} months", { value1: Math.round(ago / 30) }) : ago >= 14 ? tr("{value1} weeks", { value1: Math.round(ago / 7) }) : tr("{count} days", { count: ago });
+    return { label, text: d < 0 ? tr('overdue {span}', { span }) : d === 0 ? tr('today') : tr('in {span}', { span }), level: d < 0 ? 'bad' : d <= 7 ? 'warn' : '' };
   }).filter(Boolean));
 
   const leds = $derived([
-    ['Heating', props.heating, 'mdi:fire', '#ff9a57'], ['Circulating', props.circulating, 'mdi:sync', '#4fb4ff'], ['Ozone', props.ozone, 'mdi:molecule', '#b48cff'],
-    ['Filter clean', props.filter_clean, 'mdi:air-filter', '#5bd88f'], ['Purge', props.filter_purge, 'mdi:water-sync', '#5bd88f'], ['Winter mode', props.winter, 'mdi:snowflake', '#9fd8ff'],
+    [tr("Heating"), props.heating, 'mdi:fire', '#ff9a57'], [tr("Circulating"), props.circulating, 'mdi:sync', '#4fb4ff'], [tr("Ozone"), props.ozone, 'mdi:molecule', '#b48cff'],
+    [tr("Filter clean"), props.filter_clean, 'mdi:air-filter', '#5bd88f'], [tr("Purge"), props.filter_purge, 'mdi:water-sync', '#5bd88f'], [tr("Winter mode"), props.winter, 'mdi:snowflake', '#9fd8ff'],
   ].filter(([, id]) => id && ent(id)));
 
   const hist = useHistory(() => (show('graph') && props.current_temp ? [props.current_temp] : []), () => 24);
@@ -175,7 +176,7 @@
         {#each [70, 100, 130] as x, i}<path d="M{x} 70 q -8 -14 0 -26 q 8 -12 0 -24" class="steam" style="animation-delay:{i * .6}s" />{/each}
       {/if}
     </svg>
-    <div class="temp" style="font-size:{Math.min(1, size / 150)}em"><b>{Number.isFinite(cur) ? cur.toFixed(1) : '—'}°</b>{#if Number.isFinite(target) && size >= 90}<small>{heating ? '→' : 'set'} {shown.toFixed(1)}°</small>{/if}</div>
+    <div class="temp" style="font-size:{Math.min(1, size / 150)}em"><b>{Number.isFinite(cur) ? fixed(cur, 1) : '—'}°</b>{#if Number.isFinite(target) && size >= 90}<small>{heating ? '→' : 'set'} {fixed(shown, 1)}°</small>{/if}</div>
   </div>
 {/snippet}
 
@@ -184,29 +185,29 @@
   {#if show('tub')}{@render tubPic(miniSize)}{/if}
   <div class="mside">
     <div class="tt">
-      <div class="name"><span class="mic" class:hot={heating}><Icon icon="mdi:hot-tub" size="1em" /></span>{t(props.name) || (heater && name(heater)) || 'Hot tub'}</div>
-      {#if show('status')}<div class="st" class:bad={offline || err} class:hot={heating}>{status}{#if !show('tub') && Number.isFinite(cur)}{' · '}{cur.toFixed(1)}°{/if}</div>{/if}
+      <div class="name"><span class="mic" class:hot={heating}><Icon icon="mdi:hot-tub" size="1em" /></span>{t(props.name) || (heater && name(heater)) || tr("Hot tub")}</div>
+      {#if show('status')}<div class="st" class:bad={offline || err} class:hot={heating}>{status}{#if !show('tub') && Number.isFinite(cur)}{' · '}{fixed(cur, 1)}°{/if}</div>{/if}
     </div>
     {#if show('target') && Number.isFinite(target)}
       <div class="tg" data-stop>
-        <button aria-label="Cooler" onclick={() => setTarget(shown - step)}><Icon icon="mdi:minus" size="1.1em" /></button>
-        <div class="tv"><b>{shown.toFixed(1)}°</b>{#if h >= 110}<span>target</span>{/if}</div>
-        <button aria-label="Warmer" onclick={() => setTarget(shown + step)}><Icon icon="mdi:plus" size="1.1em" /></button>
+        <button aria-label={tr("Cooler")} onclick={() => setTarget(shown - step)}><Icon icon="mdi:minus" size="1.1em" /></button>
+        <div class="tv"><b>{fixed(shown, 1)}°</b>{#if h >= 110}<span>{tr("target")}</span>{/if}</div>
+        <button aria-label={tr("Warmer")} onclick={() => setTarget(shown + step)}><Icon icon="mdi:plus" size="1.1em" /></button>
       </div>
     {/if}
     {#if miniBtns && ((show('pumps') && (pumps.length || props.light)) || (show('switches') && (props.economy || props.standby)))}
       <div class="mbtns" data-stop>
         {#if show('pumps')}
-          {#each [[props.pump1, 'Pump 1'], [props.pump2, 'Pump 2'], [props.blower, 'Blower']].filter(([id]) => id && ent(id)) as [id, fb]}
+          {#each [[props.pump1, tr("Pump 1")], [props.pump2, tr("Pump 2")], [props.blower, tr("Blower")]].filter(([id]) => id && ent(id)) as [id, fb]}
             <button class:on={pumpOn(id)} style="--k:#4fb4ff" title="{nice(id, fb)}: {pumpLabel(id)}" onclick={() => cycle(id)}><Icon icon="mdi:pump" size="1.1em" /></button>
           {/each}
           {#if props.light && ent(props.light)}
-            <button class:on={lit} style="--k:#7fe8ff" title="Light: {lit ? 'On' : 'Off'}" onclick={() => callService(props.light.split('.')[0], 'toggle', {}, { entity_id: props.light })}><Icon icon={lit ? 'mdi:lightbulb-on' : 'mdi:lightbulb-outline'} size="1.1em" /></button>
+            <button class:on={lit} style="--k:#7fe8ff" title="{tr("Light:")} {lit ? tr("On") : tr("Off")}" onclick={() => callService(props.light.split('.')[0], 'toggle', {}, { entity_id: props.light })}><Icon icon={lit ? 'mdi:lightbulb-on' : 'mdi:lightbulb-outline'} size="1.1em" /></button>
           {/if}
         {/if}
         {#if show('switches')}
-          {#each [[props.economy, 'Economy', 'mdi:leaf', '#5bd88f'], [props.standby, 'Standby', 'mdi:power-sleep', '#ffc861']].filter(([id]) => id && ent(id)) as [id, label, icon, c]}
-            <button class:on={on(id)} style="--k:{c}" title="{label}: {on(id) ? 'On' : 'Off'}" onclick={() => callService('switch', 'toggle', {}, { entity_id: id })}><Icon {icon} size="1.1em" /></button>
+          {#each [[props.economy, tr("Economy"), 'mdi:leaf', '#5bd88f'], [props.standby, tr("Standby"), 'mdi:power-sleep', '#ffc861']].filter(([id]) => id && ent(id)) as [id, label, icon, c]}
+            <button class:on={on(id)} style="--k:{c}" title="{label}: {on(id) ? tr("On") : tr("Off")}" onclick={() => callService('switch', 'toggle', {}, { entity_id: id })}><Icon {icon} size="1.1em" /></button>
           {/each}
         {/if}
       </div>
@@ -225,7 +226,7 @@
   <div class="head">
     <span class="ic" class:hot={heating}><Icon icon="mdi:hot-tub" size="1.5em" /></span>
     <div class="tt">
-      <div class="name">{t(props.name) || (heater && name(heater)) || 'Hot tub'}</div>
+      <div class="name">{t(props.name) || (heater && name(heater)) || tr("Hot tub")}</div>
       {#if show('status')}<div class="st" class:bad={offline || err} class:hot={heating}>{status}</div>{/if}
     </div>
     {#if show('mode') && ent(props.watercare)}
@@ -243,9 +244,9 @@
     <div class="side">
       {#if show('target') && Number.isFinite(target)}
         <div class="tg" data-stop>
-          <button aria-label="Cooler" onclick={() => setTarget(shown - step)}><Icon icon="mdi:minus" size="1.3em" /></button>
-          <div class="tv"><b>{shown.toFixed(1)}°</b><span>target</span></div>
-          <button aria-label="Warmer" onclick={() => setTarget(shown + step)}><Icon icon="mdi:plus" size="1.3em" /></button>
+          <button aria-label={tr("Cooler")} onclick={() => setTarget(shown - step)}><Icon icon="mdi:minus" size="1.3em" /></button>
+          <div class="tv"><b>{fixed(shown, 1)}°</b><span>{tr("target")}</span></div>
+          <button aria-label={tr("Warmer")} onclick={() => setTarget(shown + step)}><Icon icon="mdi:plus" size="1.3em" /></button>
         </div>
       {/if}
       {#if show('lights') && leds.length}
@@ -268,16 +269,16 @@
   {#if (show('pumps') && (pumps.length || props.light)) || (show('switches') && (props.economy || props.standby))}
     <div class="btns" data-stop>
       {#if show('pumps')}
-        {#each [[props.pump1, 'Pump 1'], [props.pump2, 'Pump 2'], [props.blower, 'Blower']].filter(([id]) => id && ent(id)) as [id, fb]}
+        {#each [[props.pump1, tr("Pump 1")], [props.pump2, tr("Pump 2")], [props.blower, tr("Blower")]].filter(([id]) => id && ent(id)) as [id, fb]}
           <button class:on={pumpOn(id)} style="--k:#4fb4ff" onclick={() => cycle(id)}><Icon icon="mdi:pump" size="1.2em" /><span>{nice(id, fb)}</span><small>{pumpLabel(id)}</small></button>
         {/each}
         {#if props.light && ent(props.light)}
-          <button class:on={lit} style="--k:#7fe8ff" onclick={() => callService(props.light.split('.')[0], 'toggle', {}, { entity_id: props.light })}><Icon icon={lit ? 'mdi:lightbulb-on' : 'mdi:lightbulb-outline'} size="1.2em" /><span>Light</span><small>{lit ? 'On' : 'Off'}</small></button>
+          <button class:on={lit} style="--k:#7fe8ff" onclick={() => callService(props.light.split('.')[0], 'toggle', {}, { entity_id: props.light })}><Icon icon={lit ? 'mdi:lightbulb-on' : 'mdi:lightbulb-outline'} size="1.2em" /><span>{tr("Light")}</span><small>{lit ? tr("On") : tr("Off")}</small></button>
         {/if}
       {/if}
       {#if show('switches')}
-        {#each [[props.economy, 'Economy', 'mdi:leaf', '#5bd88f'], [props.standby, 'Standby', 'mdi:power-sleep', '#ffc861']].filter(([id]) => id && ent(id)) as [id, label, icon, c]}
-          <button class:on={on(id)} style="--k:{c}" onclick={() => callService('switch', 'toggle', {}, { entity_id: id })}><Icon {icon} size="1.2em" /><span>{label}</span><small>{on(id) ? 'On' : 'Off'}</small></button>
+        {#each [[props.economy, tr("Economy"), 'mdi:leaf', '#5bd88f'], [props.standby, tr("Standby"), 'mdi:power-sleep', '#ffc861']].filter(([id]) => id && ent(id)) as [id, label, icon, c]}
+          <button class:on={on(id)} style="--k:{c}" onclick={() => callService('switch', 'toggle', {}, { entity_id: id })}><Icon {icon} size="1.2em" /><span>{label}</span><small>{on(id) ? tr("On") : tr("Off")}</small></button>
         {/each}
       {/if}
     </div>

@@ -1,4 +1,5 @@
 <script>
+  import { tr } from '../lib/messages.js';
   import { untrack } from 'svelte';
   import { param } from '../lib/params.js';
   import { safe } from '../lib/safearea.svelte.js';
@@ -545,9 +546,9 @@
             {#if !op}
               {@const sc = Number(card.style?.scale) || 100}
               <div class="zoomer" role="toolbar" tabindex="-1" onpointerdown={(e) => e.stopPropagation()}>
-                <button title="Smaller" onclick={() => setScale(card, sc - 10)}>−</button>
+                <button title={tr("Smaller")} onclick={() => setScale(card, sc - 10)}>−</button>
                 <span>{sc}%</span>
-                <button title="Bigger" onclick={() => setScale(card, sc + 10)}>+</button>
+                <button title={tr("Bigger")} onclick={() => setScale(card, sc + 10)}>+</button>
               </div>
             {/if}
             {#if op && op.mode !== 'box'}<div class="size">{p.w} × {p.h}{op.mode === 'move' ? `  @ ${p.x}, ${p.y}` : ''}</div>{/if}
@@ -558,7 +559,7 @@
   {/each}
   {#if selBox && selBox.zone === name}
     <div class="selbox" style="left:{selBox.x - 6}px;top:{selBox.y - 6}px;width:{selBox.w + 12}px;height:{selBox.h + 12}px">
-      <span>{sel.size} cards{list[app.selected.index]?.group && app.multi.length < 2 ? ' · group' : ''}</span>
+      <span>{tr("{count} cards", { count: sel.size })}{list[app.selected.index]?.group && app.multi.length < 2 ? " " + tr("· group") : ''}</span>
     </div>
   {/if}
   {#if op?.zone === name && op.guides?.length}

@@ -1,20 +1,21 @@
 <script module>
+  import { tr } from '../lib/messages.js';
   import { states } from '../lib/ha.svelte.js';
   export const meta = {
-    type: 'lock', name: 'Door lock', icon: 'mdi:lock', category: 'Controls',
+    type: 'lock', get name() { return tr("Door lock"); }, icon: 'mdi:lock', category: 'Controls',
     size: { w: 240, h: 240 }, tap: 'none', hold: 'more-info',
     defaults: { entity: '', confirm: 'unlock' },
     autofill: () => {
       const ids = [...states.keys()].filter((id) => id.startsWith('lock.')).sort();
       return { entity: ids.find((id) => states.get(id)?.state !== 'unavailable') || ids[0] || '' };
     },
-    sections: [{ key: 'state', label: 'State' }, { key: 'door', label: 'Door open / closed', section: 'door' }, { key: 'battery', label: 'Battery', section: 'battery' }, { key: 'open', label: 'Open button (locks that can open the latch)' }],
+    sections: [{ key: 'state', get label() { return tr("State"); } }, { key: 'door', get label() { return tr("Door open / closed"); }, section: 'door' }, { key: 'battery', get label() { return tr("Battery"); }, section: 'battery' }, { key: 'open', get label() { return tr("Open button (locks that can open the latch)"); } }],
     fields: [
-      { key: 'entity', label: 'Lock', type: 'entity', domain: 'lock' },
-      { key: 'name', label: 'Name', type: 'text' },
-      { key: 'door', label: 'Door sensor (optional)', type: 'entity', domain: 'binary_sensor', section: 'door' },
-      { key: 'battery', label: 'Battery (optional)', type: 'entity', domain: 'sensor', section: 'battery' },
-      { key: 'confirm', label: 'Tap twice to', type: 'select', options: [{ value: 'unlock', label: 'Unlock' }, { value: 'both', label: 'Lock and unlock' }, { value: 'none', label: 'Never (one tap)' }] },
+      { key: 'entity', get label() { return tr("Lock"); }, type: 'entity', domain: 'lock' },
+      { key: 'name', get label() { return tr("Name"); }, type: 'text' },
+      { key: 'door', get label() { return tr("Door sensor (optional)"); }, type: 'entity', domain: 'binary_sensor', section: 'door' },
+      { key: 'battery', get label() { return tr("Battery (optional)"); }, type: 'entity', domain: 'sensor', section: 'battery' },
+      { key: 'confirm', get label() { return tr("Tap twice to"); }, type: 'select', options: [{ value: 'unlock', get label() { return tr("Unlock"); } }, { value: 'both', get label() { return tr("Lock and unlock"); } }, { value: 'none', get label() { return tr("Never (one tap)"); } }] },
     ],
   };
 </script>
@@ -36,10 +37,10 @@
   const batt = $derived(show('battery') && props.battery ? Number(ent(props.battery)?.state) : NaN);
   const canOpen = $derived(show('open') && !!e && ((e.attributes.supported_features || 0) & 1) === 1);
 
-  const LOOK = {
-    locked: ['Locked', '#5bd88f'], unlocked: ['Unlocked', '#ffb547'], open: ['Open', '#ff8a4c'], opening: ['Opening…', '#7aa2ff'],
-    locking: ['Locking…', '#7aa2ff'], unlocking: ['Unlocking…', '#7aa2ff'], jammed: ['Jammed', '#ff6b6b'], unavailable: ['Unavailable', '#8a94a8'], unknown: ['Unknown', '#8a94a8'],
-  };
+  const LOOK = $derived({
+    locked: [tr("Locked"), '#5bd88f'], unlocked: [tr("Unlocked"), '#ffb547'], open: [tr("Open"), '#ff8a4c'], opening: [tr("Opening…"), '#7aa2ff'],
+    locking: [tr("Locking…"), '#7aa2ff'], unlocking: [tr("Unlocking…"), '#7aa2ff'], jammed: [tr("Jammed"), '#ff6b6b'], unavailable: [tr("Unavailable"), '#8a94a8'], unknown: [tr("Unknown"), '#8a94a8'],
+  });
   const [label, color] = $derived(LOOK[st] || [st, '#8a94a8']);
   const shut = $derived(st === 'locked' || st === 'locking');
   const busy = $derived(st === 'locking' || st === 'unlocking' || st === 'opening');
@@ -60,7 +61,7 @@
     callService('lock', what, {}, { entity_id: e.entity_id });
   }
   const tapLock = () => act(shut ? 'unlock' : 'lock');
-  const prompt = $derived(armed === 'unlock' ? 'Tap again to unlock' : armed === 'lock' ? 'Tap again to lock' : armed === 'open' ? 'Tap again to open' : null);
+  const prompt = $derived(armed === 'unlock' ? tr("Tap again to unlock") : armed === 'lock' ? tr("Tap again to lock") : armed === 'open' ? tr("Tap again to open") : null);
 
   // What fits under the padlock: the door line and Open button go first, then
   // it becomes a row.
@@ -74,13 +75,13 @@
 <div class="lk" class:row style="--c:{color}">
   <div class="glow"></div>
   {#if row}
-    <button class="pad small" class:shut class:busy class:armed={!!armed} onclick={tapLock} data-stop disabled={dead} aria-label={shut ? 'Unlock' : 'Lock'}>{@render padlock(26)}</button>
+    <button class="pad small" class:shut class:busy class:armed={!!armed} onclick={tapLock} data-stop disabled={dead} aria-label={shut ? tr("Unlock") : tr("Lock")}>{@render padlock(26)}</button>
     <div class="txt">
       <div class="name">{t(props.name) || name(e)}</div>
-      <div class="st">{prompt || [show('state') ? label : '', door ? (door.state === 'on' ? 'Door open' : 'Door shut') : '', Number.isFinite(batt) ? `${formatNumber(batt, 0)}%` : ''].filter(Boolean).join(' · ')}</div>
+      <div class="st">{prompt || [show('state') ? label : '', door ? (door.state === 'on' ? tr("Door open") : tr("Door shut")) : '', Number.isFinite(batt) ? `${formatNumber(batt, 0)}%` : ''].filter(Boolean).join(' · ')}</div>
     </div>
     {#if w >= 260}
-      <button class="act" class:armed={!!armed} onclick={tapLock} data-stop disabled={dead || busy}>{armed ? 'Confirm' : shut ? 'Unlock' : 'Lock'}</button>
+      <button class="act" class:armed={!!armed} onclick={tapLock} data-stop disabled={dead || busy}>{armed ? tr("Confirm") : shut ? tr("Unlock") : tr("Lock")}</button>
     {/if}
   {:else}
     <div class="head">
@@ -88,12 +89,12 @@
       {#if Number.isFinite(batt)}<span class="chip" class:low={batt <= 20}><Icon icon={batt <= 20 ? 'mdi:battery-alert-variant-outline' : 'mdi:battery-medium'} size="1em" />{formatNumber(batt, 0)}%</span>{/if}
     </div>
     <div class="mid">
-      <button class="pad" class:shut class:busy class:armed={!!armed} style="width:{dial}px;height:{dial}px" onclick={tapLock} data-stop disabled={dead} aria-label={shut ? 'Unlock' : 'Lock'}>{@render padlock(dial * 0.46)}</button>
+      <button class="pad" class:shut class:busy class:armed={!!armed} style="width:{dial}px;height:{dial}px" onclick={tapLock} data-stop disabled={dead} aria-label={shut ? tr("Unlock") : tr("Lock")}>{@render padlock(dial * 0.46)}</button>
     </div>
     <div class="foot">
       <div class="big">{prompt || (show('state') ? label : '')}</div>
-      {#if door && fitDoor}<div class="door" class:open={door.state === 'on'}><Icon icon={door.state === 'on' ? 'mdi:door-open' : 'mdi:door-closed'} size="1em" /> {door.state === 'on' ? 'Door open' : 'Door shut'}</div>{/if}
-      {#if fitOpen}<button class="open" class:armed={armed === 'open'} onclick={() => act('open')} data-stop disabled={dead || busy}><Icon icon="mdi:door-open" size="1.1em" /> {armed === 'open' ? 'Tap again' : 'Open door'}</button>{/if}
+      {#if door && fitDoor}<div class="door" class:open={door.state === 'on'}><Icon icon={door.state === 'on' ? 'mdi:door-open' : 'mdi:door-closed'} size="1em" /> {door.state === 'on' ? tr("Door open") : tr("Door shut")}</div>{/if}
+      {#if fitOpen}<button class="open" class:armed={armed === 'open'} onclick={() => act('open')} data-stop disabled={dead || busy}><Icon icon="mdi:door-open" size="1.1em" /> {armed === 'open' ? tr("Tap again") : tr("Open door")}</button>{/if}
     </div>
   {/if}
 </div>

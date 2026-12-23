@@ -1,13 +1,14 @@
 <script module>
+  import { tr, locale } from '../lib/messages.js';
   export const meta = {
-    type: 'clock', name: 'Clock & date', icon: 'mdi:clock-outline', category: 'Info',
+    type: 'clock', get name() { return tr("Clock & date"); }, icon: 'mdi:clock-outline', category: 'Info',
     size: { w: 260, h: 120 }, tap: 'none',
     defaults: { seconds: false, date: true, hour12: false },
     fields: [
-      { key: 'seconds', label: 'Show seconds', type: 'bool' },
-      { key: 'hour12', label: '12-hour', type: 'bool' },
-      { key: 'date', label: 'Show date', type: 'bool' },
-      { key: 'subtitle', label: 'Subtitle (template)', type: 'text' },
+      { key: 'seconds', get label() { return tr("Show seconds"); }, type: 'bool' },
+      { key: 'hour12', get label() { return tr('12-hour'); }, type: 'bool' },
+      { key: 'date', get label() { return tr("Show date"); }, type: 'bool' },
+      { key: 'subtitle', get label() { return tr("Subtitle (template)"); }, type: 'text' },
     ],
   };
 </script>
@@ -23,8 +24,8 @@
     tickTo();
     return () => clearTimeout(timer);
   });
-  const time = $derived(now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: props.seconds ? '2-digit' : undefined, hour12: !!props.hour12 }));
-  const date = $derived(now.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' }));
+  const time = $derived(now.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit', second: props.seconds ? '2-digit' : undefined, hour12: !!props.hour12 }));
+  const date = $derived(now.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' }));
 </script>
 
 <div class="clock">

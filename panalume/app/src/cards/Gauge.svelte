@@ -1,20 +1,21 @@
 <script module>
+  import { tr } from '../lib/messages.js';
   export const meta = {
-    type: 'gauge', name: 'Gauge', icon: 'mdi:gauge', category: 'Info',
+    type: 'gauge', get name() { return tr("Gauge"); }, icon: 'mdi:gauge', category: 'Info',
     size: { w: 200, h: 180 }, tap: 'more-info',
     defaults: { entity: '', min: 0, max: 100 },
     fields: [
-      { key: 'entity', label: 'Entity', type: 'entity' },
-      { key: 'name', label: 'Name', type: 'text' },
-      { key: 'value', label: 'Value (override/template)', type: 'text' },
-      { key: 'unit', label: 'Unit', type: 'text' },
-      { key: 'min', label: 'Min', type: 'text' },
-      { key: 'max', label: 'Max', type: 'text' },
-      { key: 'green', label: 'Green from', type: 'text' },
-      { key: 'yellow', label: 'Yellow from', type: 'text' },
-      { key: 'red', label: 'Red from', type: 'text' },
-      { key: 'bands', label: 'Colour bands (instead of green / yellow / red)', type: 'text', placeholder: '0 red, 20 orange, 40 green', hint: 'Each colour applies from its number up to the next one, so low can be red (fuel, battery) and a range can be green in the middle, e.g. 0 red, 75 yellow, 77 green, 81 yellow, 83 red. Colour names or #hex; template ok.' },
-      { key: 'color', label: 'Colour (fixed/template)', type: 'color' },
+      { key: 'entity', get label() { return tr("Entity"); }, type: 'entity' },
+      { key: 'name', get label() { return tr("Name"); }, type: 'text' },
+      { key: 'value', get label() { return tr("Value (override/template)"); }, type: 'text' },
+      { key: 'unit', get label() { return tr("Unit"); }, type: 'text' },
+      { key: 'min', get label() { return tr("Min"); }, type: 'text' },
+      { key: 'max', get label() { return tr("Max"); }, type: 'text' },
+      { key: 'green', get label() { return tr("Green from"); }, type: 'text' },
+      { key: 'yellow', get label() { return tr("Yellow from"); }, type: 'text' },
+      { key: 'red', get label() { return tr("Red from"); }, type: 'text' },
+      { key: 'bands', get label() { return tr("Colour bands (instead of green / yellow / red)"); }, type: 'text', placeholder: '0 red, 20 orange, 40 green', get hint() { return tr("Each colour applies from its number up to the next one, so low can be red (fuel, battery) and a range can be green in the middle, e.g. 0 red, 75 yellow, 77 green, 81 yellow, 83 red. Colour names or #hex; template ok."); } },
+      { key: 'color', get label() { return tr("Colour (fixed/template)"); }, type: 'color' },
     ],
   };
 </script>

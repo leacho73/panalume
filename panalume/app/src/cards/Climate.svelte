@@ -1,18 +1,19 @@
 <script module>
+  import { tr } from '../lib/messages.js';
   export const meta = {
-    type: 'climate', name: 'Thermostat', icon: 'mdi:thermostat', category: 'Controls',
+    type: 'climate', get name() { return tr("Thermostat"); }, icon: 'mdi:thermostat', category: 'Controls',
     size: { w: 300, h: 340 }, tap: 'none', hold: 'more-info',
     defaults: { entity: '', show_modes: true, grow: true },
     grow: true,
     sections: [
-      { key: 'dial', label: 'Dial' }, { key: 'current', label: 'Current temp' }, { key: 'action', label: 'Heating / cooling status' },
-      { key: 'humidity', label: 'Humidity' }, { key: 'modes', label: 'Modes' }, { key: 'presets', label: 'Presets' }, { key: 'fan', label: 'Fan' },
+      { key: 'dial', get label() { return tr("Dial"); } }, { key: 'current', get label() { return tr("Current temp"); } }, { key: 'action', get label() { return tr("Heating / cooling status"); } },
+      { key: 'humidity', get label() { return tr("Humidity"); } }, { key: 'modes', get label() { return tr("Modes"); } }, { key: 'presets', get label() { return tr("Presets"); } }, { key: 'fan', get label() { return tr("Fan"); } },
     ],
     fields: [
-      { key: 'entity', label: 'Climate / water heater', type: 'entity', domain: ['climate', 'water_heater'] },
-      { key: 'grow', label: 'Grow with the card', type: 'bool', hint: 'Make the card bigger and its buttons, text and dial grow with it, up to 1.6×. The − / + under the card (Content size) still works on top.' },
-      { key: 'name', label: 'Name', type: 'text' },
-      { key: 'icon', label: 'Icon', type: 'icon' },
+      { key: 'entity', get label() { return tr("Climate / water heater"); }, type: 'entity', domain: ['climate', 'water_heater'] },
+      { key: 'grow', get label() { return tr("Grow with the card"); }, type: 'bool', get hint() { return tr("Make the card bigger and its buttons, text and dial grow with it, up to 1.6×. The − / + under the card (Content size) still works on top."); } },
+      { key: 'name', get label() { return tr("Name"); }, type: 'text' },
+      { key: 'icon', get label() { return tr("Icon"); }, type: 'icon' },
     ],
   };
 </script>
@@ -44,9 +45,9 @@
   const COLORS = { heating: '#ff8a4c', preheating: '#ff8a4c', cooling: '#4fb4ff', drying: '#ffc861', fan: '#5bd88f', idle: '#7aa2ff', off: '#8a94a8' };
   const MODE_COLOR = { heat: '#ff8a4c', cool: '#4fb4ff', heat_cool: '#b48cff', auto: '#5bd88f', dry: '#ffc861', fan_only: '#5bd88f', off: '#8a94a8' };
   const color = $derived(COLORS[action] && action !== 'idle' ? COLORS[action] : MODE_COLOR[mode] || '#7aa2ff');
-  const MODE = { off: ['mdi:power', 'Off'], heat: ['mdi:fire', 'Heat'], cool: ['mdi:snowflake', 'Cool'], auto: ['mdi:thermostat-auto', 'Auto'], heat_cool: ['mdi:sun-snowflake-variant', 'Heat/Cool'], dry: ['mdi:water-percent', 'Dry'], fan_only: ['mdi:fan', 'Fan'], eco: ['mdi:leaf', 'Eco'], heat_pump: ['mdi:heat-pump', 'Heat pump'], electric: ['mdi:flash', 'Electric'], performance: ['mdi:rocket-launch', 'Boost'], high_demand: ['mdi:rocket-launch', 'High demand'], gas: ['mdi:fire', 'Gas'] };
-  const ACTION = { heating: ['mdi:fire', 'Heating'], preheating: ['mdi:fire', 'Pre-heating'], cooling: ['mdi:snowflake', 'Cooling'], drying: ['mdi:water-percent', 'Drying'], fan: ['mdi:fan', 'Fan'], idle: ['mdi:pause-circle-outline', 'Idle'], off: ['mdi:power', 'Off'] };
-  const label = (m) => stateWord('climate', null, m) || MODE[m]?.[1] || m.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
+  const MODE = $derived({ off: ['mdi:power', tr("Off")], heat: ['mdi:fire', tr("Heat")], cool: ['mdi:snowflake', tr("Cool")], auto: ['mdi:thermostat-auto', tr("Auto")], heat_cool: ['mdi:sun-snowflake-variant', tr("Heat/Cool")], dry: ['mdi:water-percent', tr("Dry")], fan_only: ['mdi:fan', tr("Fan")], eco: ['mdi:leaf', tr("Eco")], heat_pump: ['mdi:heat-pump', tr("Heat pump")], electric: ['mdi:flash', tr("Electric")], performance: ['mdi:rocket-launch', tr("Boost")], high_demand: ['mdi:rocket-launch', tr("High demand")], gas: ['mdi:fire', tr("Gas")] });
+  const ACTION = $derived({ heating: ['mdi:fire', tr("Heating")], preheating: ['mdi:fire', tr("Pre-heating")], cooling: ['mdi:snowflake', tr("Cooling")], drying: ['mdi:water-percent', tr("Drying")], fan: ['mdi:fan', tr("Fan")], idle: ['mdi:pause-circle-outline', tr("Idle")], off: ['mdi:power', tr("Off")] });
+  const label = (m) => attrWord(d, d === 'water_heater' ? 'operation_mode' : 'hvac_mode', m) || stateWord(d, null, m) || MODE[m]?.[1] || m.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
   // Some units don't say what they're doing, only
   // their mode (e.g. Tuya air conditioners, Hive and other hot water): show the
   // mode then, rather than claiming they're idle.
@@ -141,30 +142,30 @@
           {#if !off && shown == null && cur != null}
             <!-- No settable target (e.g. some water heaters): show the current temperature big. -->
             <div class="tgt">{formatNumber(cur, 1)}<small>{unit}</small></div>
-            <div class="now">Current</div>
+            <div class="now">{tr("Current")}</div>
           {:else}
-            <div class="tgt" class:pending={pending != null}>{off ? 'Off' : shown != null ? formatNumber(shown, step < 1 ? 1 : 0) : '—'}{#if !off && shown != null}<small>{unit}</small>{/if}</div>
-            {#if show('current') && cur != null}<div class="now">Now {formatNumber(cur, 1)}{unit}</div>{/if}
+            <div class="tgt" class:pending={pending != null}>{off ? tr("Off") : shown != null ? formatNumber(shown, step < 1 ? 1 : 0) : '—'}{#if !off && shown != null}<small>{unit}</small>{/if}</div>
+            {#if show('current') && cur != null}<div class="now">{tr("Now")} {formatNumber(cur, 1)}{unit}</div>{/if}
           {/if}
         </div>
       </div>
     {:else}
       <div class="row" data-stop>
-        {#if !off && shown != null}<button class="rb" onclick={() => setTarget((pending ?? target) - step)} aria-label="Lower"><Icon icon="mdi:minus" size="1.3em" /></button>{/if}
+        {#if !off && shown != null}<button class="rb" onclick={() => setTarget((pending ?? target) - step)} aria-label={tr("Lower")}><Icon icon="mdi:minus" size="1.3em" /></button>{/if}
         <div class="rc">
           {#if show('action')}<div class="act" class:pulse={action === 'heating' || action === 'cooling'}><Icon icon={actView[0]} size="1em" /> {actView[1]}</div>{/if}
-          <div class="tgt" class:pending={pending != null}>{off ? 'Off' : shown != null ? formatNumber(shown, step < 1 ? 1 : 0) : cur != null ? formatNumber(cur, 1) : '—'}{#if !off && (shown ?? cur) != null}<small>{unit}</small>{/if}</div>
-          {#if show('current') && cur != null && shown != null}<div class="now">Now {formatNumber(cur, 1)}{unit}</div>{/if}
+          <div class="tgt" class:pending={pending != null}>{off ? tr("Off") : shown != null ? formatNumber(shown, step < 1 ? 1 : 0) : cur != null ? formatNumber(cur, 1) : '—'}{#if !off && (shown ?? cur) != null}<small>{unit}</small>{/if}</div>
+          {#if show('current') && cur != null && shown != null}<div class="now">{tr("Now")} {formatNumber(cur, 1)}{unit}</div>{/if}
         </div>
-        {#if !off && shown != null}<button class="rb" onclick={() => setTarget((pending ?? target) + step)} aria-label="Raise"><Icon icon="mdi:plus" size="1.3em" /></button>{/if}
+        {#if !off && shown != null}<button class="rb" onclick={() => setTarget((pending ?? target) + step)} aria-label={tr("Raise")}><Icon icon="mdi:plus" size="1.3em" /></button>{/if}
       </div>
     {/if}
 
     <div class="side">
       {#if useDial && !off && shown != null}
         <div class="pm" data-stop>
-          <button onclick={() => setTarget((pending ?? target) - step)} aria-label="Lower"><Icon icon="mdi:minus" size="1.3em" /></button>
-          <button onclick={() => setTarget((pending ?? target) + step)} aria-label="Raise"><Icon icon="mdi:plus" size="1.3em" /></button>
+          <button onclick={() => setTarget((pending ?? target) - step)} aria-label={tr("Lower")}><Icon icon="mdi:minus" size="1.3em" /></button>
+          <button onclick={() => setTarget((pending ?? target) + step)} aria-label={tr("Raise")}><Icon icon="mdi:plus" size="1.3em" /></button>
         </div>
       {/if}
       {#if show('modes') && modes.length}
@@ -180,12 +181,12 @@
         <div class="extras" data-stop>
           {#if show('presets') && presets.length}
             <select value={a.preset_mode} onchange={(ev) => callService(d, 'set_preset_mode', { preset_mode: ev.currentTarget.value }, { entity_id: e.entity_id })}>
-              {#each presets as p}<option value={p}>{label(p)}</option>{/each}
+              {#each presets as p}<option value={p}>{attrWord(d, 'preset_mode', p) || p}</option>{/each}
             </select>
           {/if}
           {#if show('fan') && fans.length}
             <select value={a.fan_mode} onchange={(ev) => callService(d, 'set_fan_mode', { fan_mode: ev.currentTarget.value }, { entity_id: e.entity_id })}>
-              {#each fans as f}<option value={f}>Fan {f}</option>{/each}
+              {#each fans as f}<option value={f}>{tr("Fan")} {attrWord('climate', 'fan_mode', f) || f}</option>{/each}
             </select>
           {/if}
         </div>

@@ -1,27 +1,28 @@
 <script module>
+  import { tr } from '../lib/messages.js';
   import { states } from '../lib/ha.svelte.js';
 
   const OFF = ['off', 'unavailable', 'unknown', 'idle', 'standby'];
 
   export const meta = {
-    type: 'now-playing', name: 'Now playing', icon: 'mdi:music-box-outline', category: 'Media',
+    type: 'now-playing', get name() { return tr("Now playing"); }, icon: 'mdi:music-box-outline', category: 'Media',
     size: { w: 300, h: 300 }, tap: 'more-info', hold: 'more-info',
     defaults: { entity: '', art: 'fill' },
     sections: [
-      { key: 'art', label: 'Artwork' },
-      { key: 'source', label: 'Player name' },
-      { key: 'title', label: 'Track' },
-      { key: 'artist', label: 'Artist and album' },
-      { key: 'progress', label: 'Progress' },
-      { key: 'controls', label: 'Controls' },
+      { key: 'art', get label() { return tr("Artwork"); } },
+      { key: 'source', get label() { return tr("Player name"); } },
+      { key: 'title', get label() { return tr("Track"); } },
+      { key: 'artist', get label() { return tr("Artist and album"); } },
+      { key: 'progress', get label() { return tr("Progress"); } },
+      { key: 'controls', get label() { return tr("Controls"); } },
     ],
     // Something playing now, else the first player that could play something.
     autofill: () => ({ entity: pick() }),
     fields: [
-      { key: 'entity', label: 'Media player', type: 'entity', domain: 'media_player' },
-      { key: 'name', label: 'Name (blank = the player’s own name)', type: 'text' },
-      { key: 'volume', label: 'Volume slider', type: 'bool' },
-      { key: 'art', label: 'Artwork', type: 'select', options: ['fill', 'cover', 'none'], hint: 'fill covers the tile with the picture. cover puts a square beside the text, over a blurred copy. none is text only, for players that never have artwork.' },
+      { key: 'entity', get label() { return tr("Media player"); }, type: 'entity', domain: 'media_player' },
+      { key: 'name', get label() { return tr("Name (blank = the player’s own name)"); }, type: 'text' },
+      { key: 'volume', get label() { return tr("Volume slider"); }, type: 'bool' },
+      { key: 'art', get label() { return tr("Artwork"); }, type: 'select', options: ['fill', 'cover', 'none'], get hint() { return tr("fill covers the tile with the picture. cover puts a square beside the text, over a blurred copy. none is text only, for players that never have artwork."); } },
     ],
   };
 
@@ -56,12 +57,12 @@
   // rather than a broken image.
   const art = $derived(mode === 'none' ? '' : haImage(a.entity_picture_local || a.entity_picture));
   const title = $derived.by(() => {
-    if (!e) return 'No player picked';
-    if (e.state === 'unavailable' || e.state === 'unknown') return 'Player unavailable';
+    if (!e) return tr("No player picked");
+    if (e.state === 'unavailable' || e.state === 'unknown') return tr("Player unavailable");
     if (a.media_title) return a.media_title;
-    if (e.state === 'off') return 'Off';
-    if (e.state === 'idle') return 'Nothing playing';
-    if (e.state === 'paused') return 'Paused';
+    if (e.state === 'off') return tr("Off");
+    if (e.state === 'idle') return tr("Nothing playing");
+    if (e.state === 'paused') return tr("Paused");
     return a.media_series_title || e.state;
   });
   // The album only when it is not just the track's own name again.
@@ -116,16 +117,16 @@
 
   {#if show('controls') && e}
     <div class="controls" data-stop>
-      {#if has(16)}<button onclick={() => queue('media_previous_track')} aria-label="Previous"><Icon icon="mdi:skip-previous" size="1.5em" /></button>{:else}<span class="gap"></span>{/if}
-      <button class="play" onclick={() => (e.state === 'off' && has(128) ? svc('turn_on') : svc('media_play_pause'))} aria-label={playing ? 'Pause' : 'Play'}>
+      {#if has(16)}<button onclick={() => queue('media_previous_track')} aria-label={tr("Previous")}><Icon icon="mdi:skip-previous" size="1.5em" /></button>{:else}<span class="gap"></span>{/if}
+      <button class="play" onclick={() => (e.state === 'off' && has(128) ? svc('turn_on') : svc('media_play_pause'))} aria-label={playing ? tr("Pause") : tr("Play")}>
         <Icon icon={e.state === 'off' ? 'mdi:power' : playing ? 'mdi:pause' : 'mdi:play'} size="1.6em" />
       </button>
-      {#if has(32)}<button onclick={() => queue('media_next_track')} aria-label="Next"><Icon icon="mdi:skip-next" size="1.5em" /></button>{:else}<span class="gap"></span>{/if}
+      {#if has(32)}<button onclick={() => queue('media_next_track')} aria-label={tr("Next")}><Icon icon="mdi:skip-next" size="1.5em" /></button>{:else}<span class="gap"></span>{/if}
     </div>
   {/if}
   {#if props.volume && e && has(4) && !small}
     <div class="vol" data-stop>
-      <button onclick={() => svc('volume_mute', { is_volume_muted: !a.is_volume_muted })} aria-label={a.is_volume_muted ? 'Unmute' : 'Mute'}><Icon icon={a.is_volume_muted ? 'mdi:volume-off' : 'mdi:volume-high'} size="1.1em" /></button>
+      <button onclick={() => svc('volume_mute', { is_volume_muted: !a.is_volume_muted })} aria-label={a.is_volume_muted ? tr("Unmute") : tr("Mute")}><Icon icon={a.is_volume_muted ? 'mdi:volume-off' : 'mdi:volume-high'} size="1.1em" /></button>
       <div class="vs"><Slider value={Math.round((a.volume_level ?? 0) * 100)} unit="%" height={26} color="rgba(255,255,255,.85)" onchange={(v) => svc('volume_set', { volume_level: v / 100 })} /></div>
     </div>
   {/if}

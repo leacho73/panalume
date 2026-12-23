@@ -1,21 +1,22 @@
 <script module>
+  import { tr } from '../lib/messages.js';
   export const meta = {
-    type: 'guest-wifi', name: 'Guest WiFi', icon: 'mdi:wifi', category: 'Info',
+    type: 'guest-wifi', get name() { return tr("Guest WiFi"); }, icon: 'mdi:wifi', category: 'Info',
     size: { w: 300, h: 320 }, tap: 'none',
-    defaults: { name: 'Guest WiFi', security: 'WPA', ecl: 'M' },
+    defaults: { name: '', security: 'WPA', ecl: 'M' },
     sections: [
-      { key: 'name', label: 'Title' }, { key: 'ssid', label: 'Network name' }, { key: 'password', label: 'Password' },
-      { key: 'qr', label: 'QR code' }, { key: 'note', label: 'Note' },
+      { key: 'name', get label() { return tr("Title"); } }, { key: 'ssid', get label() { return tr("Network name"); } }, { key: 'password', get label() { return tr("Password"); } },
+      { key: 'qr', get label() { return tr("QR code"); } }, { key: 'note', get label() { return tr("Note"); } },
     ],
     fields: [
-      { key: 'name', label: 'Title', type: 'text' },
-      { key: 'ssid', label: 'Network name (SSID)', type: 'text' },
-      { key: 'password', label: 'Password', type: 'text', hint: 'Kept in the dashboard settings like any other field. It stays masked on the card until someone taps it.' },
-      { key: 'security', label: 'Security', type: 'select', options: [{ value: 'WPA', label: 'WPA / WPA2 / WPA3' }, { value: 'WEP', label: 'WEP' }, { value: 'nopass', label: 'Open network' }] },
-      { key: 'hidden', label: 'Hidden network', type: 'bool' },
-      { key: 'show_password', label: 'Password shown without a tap', type: 'bool' },
-      { key: 'note', label: 'Note under the code', type: 'text', placeholder: 'e.g. Scan to join' },
-      { key: 'ecl', label: 'Error correction', type: 'select', options: [{ value: 'L', label: 'L — smallest code' }, { value: 'M', label: 'M — recommended' }, { value: 'Q', label: 'Q' }, { value: 'H', label: 'H — survives a scratched screen' }] },
+      { key: 'name', get label() { return tr("Title"); }, type: 'text' },
+      { key: 'ssid', get label() { return tr("Network name (SSID)"); }, type: 'text' },
+      { key: 'password', get label() { return tr("Password"); }, type: 'text', get hint() { return tr("Kept in the dashboard settings like any other field. It stays masked on the card until someone taps it."); } },
+      { key: 'security', get label() { return tr("Security"); }, type: 'select', options: [{ value: 'WPA', get label() { return tr("WPA / WPA2 / WPA3"); } }, { value: 'WEP', get label() { return tr("WEP"); } }, { value: 'nopass', get label() { return tr("Open network"); } }] },
+      { key: 'hidden', get label() { return tr("Hidden network"); }, type: 'bool' },
+      { key: 'show_password', get label() { return tr("Password shown without a tap"); }, type: 'bool' },
+      { key: 'note', get label() { return tr("Note under the code"); }, type: 'text', get placeholder() { return tr("e.g. Scan to join"); } },
+      { key: 'ecl', get label() { return tr("Error correction"); }, type: 'select', options: [{ value: 'L', get label() { return tr("L — smallest code"); } }, { value: 'M', get label() { return tr("M — recommended"); } }, { value: 'Q', label: 'Q' }, { value: 'H', get label() { return tr("H — survives a scratched screen"); } }] },
     ],
   };
 </script>
@@ -72,18 +73,18 @@
 
 <div class="wifi" style="--n:{cells}">
   <div class="head">
-    {#if show('name')}<span class="title"><Icon icon="mdi:wifi" size="1.05em" />{t(props.name) || 'Guest WiFi'}</span>{/if}
+    {#if show('name')}<span class="title"><Icon icon="mdi:wifi" size="1.05em" />{t(props.name) || tr("Guest WiFi")}</span>{/if}
     {#if show('ssid') && ssid}<span class="ssid">{ssid}</span>{/if}
   </div>
 
   {#if show('qr')}
     {#if !ssid}
-      <div class="empty"><Icon icon="mdi:wifi-off" size="1.6em" />Set a network name to draw the code</div>
+      <div class="empty"><Icon icon="mdi:wifi-off" size="1.6em" />{tr("Set a network name to draw the code")}</div>
     {:else if !code}
-      <div class="empty"><Icon icon="mdi:alert-circle-outline" size="1.6em" />Name and password too long for a code</div>
+      <div class="empty"><Icon icon="mdi:alert-circle-outline" size="1.6em" />{tr("Name and password too long for a code")}</div>
     {:else}
-      <button class="code" onclick={() => reveal(!revealed)} aria-label={revealed ? 'Hide the password' : 'Show the password'} title={revealed ? 'Hide the password' : 'Show the password'}>
-        <svg viewBox="-4 -4 {code.size + 8} {code.size + 8}" shape-rendering="crispEdges" role="img" aria-label="WiFi join code for {ssid}">
+      <button class="code" onclick={() => reveal(!revealed)} aria-label={revealed ? tr("Hide the password") : tr("Show the password")} title={revealed ? tr("Hide the password") : tr("Show the password")}>
+        <svg viewBox="-4 -4 {code.size + 8} {code.size + 8}" shape-rendering="crispEdges" role="img" aria-label="{tr("WiFi join code for")} {ssid}">
           <rect x="-4" y="-4" width={code.size + 8} height={code.size + 8} class="quiet" />
           <path d={path} class="dark" />
         </svg>
@@ -93,12 +94,12 @@
 
   {#if show('password') && !open}
     {#if password}
-      <button class="pass" class:on={shown} onclick={() => reveal(!revealed)} aria-label={shown ? 'Hide the password' : 'Reveal the password'}>
+      <button class="pass" class:on={shown} onclick={() => reveal(!revealed)} aria-label={shown ? tr("Hide the password") : tr("Reveal the password")}>
         <Icon icon={shown ? 'mdi:eye-off' : 'mdi:eye'} size="1em" />
         <span class="val" class:dots={!shown}>{shown ? password : dots}</span>
       </button>
     {:else}
-      <div class="pass none"><Icon icon="mdi:lock-open-variant-outline" size="1em" /><span>No password set</span></div>
+      <div class="pass none"><Icon icon="mdi:lock-open-variant-outline" size="1em" /><span>{tr("No password set")}</span></div>
     {/if}
   {/if}
 

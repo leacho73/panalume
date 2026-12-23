@@ -1,3 +1,4 @@
+import { tr } from './messages.js';
 // A Home Assistant page inside a Panalume card, in the Home Assistant app (#138).
 //
 // In the iOS and Android apps, Home Assistant's frontend signs in by asking the app for
@@ -25,7 +26,7 @@ const outerAuth = () => { try { return window.parent.document.querySelector('hom
 
 async function token(force) {
   const auth = outerAuth();
-  if (!auth) throw new Error('No Home Assistant session around Panalume');
+  if (!auth) throw new Error(tr("No Home Assistant session around Panalume"));
   if (force || auth.expired) await auth.refreshAccessToken?.(force);
   const expires = Number(auth.data?.expires) || Date.now() + 1800e3;
   return { access_token: auth.accessToken || auth.data?.access_token, expires_in: Math.max(60, Math.round((expires - Date.now()) / 1000)) };

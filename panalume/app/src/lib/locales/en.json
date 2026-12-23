@@ -1,0 +1,74 @@
+{
+  "{count} updates": {
+    "one": "{count} update",
+    "other": "{count} updates"
+  },
+  "{count} repairs": {
+    "one": "{count} repair",
+    "other": "{count} repairs"
+  },
+  "{count} notifications": {
+    "one": "{count} notification",
+    "other": "{count} notifications"
+  },
+  "{count} recipes to choose from": {
+    "one": "{count} recipe to choose from",
+    "other": "{count} recipes to choose from"
+  },
+  "{count} days": {
+    "one": "{count} day",
+    "other": "{count} days"
+  },
+  "{count} letters today": {
+    "one": "{count} letter today",
+    "other": "{count} letters today"
+  },
+  "({count} photos)": {
+    "one": "({count} photo)",
+    "other": "({count} photos)"
+  },
+  "Switched \u2014 {count} settings had no match on that device": {
+    "one": "Switched \u2014 {count} setting had no match on that device",
+    "other": "Switched \u2014 {count} settings had no match on that device"
+  },
+  "Added {area} with {count} cards": {
+    "one": "Added {area} with {count} card",
+    "other": "Added {area} with {count} cards"
+  },
+  "{count} cards: {type}": {
+    "one": "Card: {type}",
+    "other": "{count} cards: {type}"
+  },
+  "Copied {count} cards to {target}": {
+    "one": "Copied {count} card to {target}",
+    "other": "Copied {count} cards to {target}"
+  },
+  "Moved {count} cards to {target}": {
+    "one": "Moved {count} card to {target}",
+    "other": "Moved {count} cards to {target}"
+  },
+  "Linked {count} cards to {target}": {
+    "one": "Linked {count} card to {target}",
+    "other": "Linked {count} cards to {target}"
+  },
+  "{count} cards": {
+    "one": "{count} card",
+    "other": "{count} cards"
+  },
+  "days": {
+    "one": "day",
+    "other": "days"
+  },
+  "Nothing on in the next {count} days": {
+    "one": "Nothing on in the next day",
+    "other": "Nothing on in the next {count} days"
+  },
+  "are playing:": {
+    "one": "is playing:",
+    "other": "are playing:"
+  },
+  "{count} more chips than the card has room for": {
+    "one": "{count} more chip than the card has room for",
+    "other": "{count} more chips than the card has room for"
+  }
+}

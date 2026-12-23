@@ -1,23 +1,24 @@
 <script module>
+  import { tr, locale } from '../lib/messages.js';
   // Circuits found in Home Assistant's Energy settings. The dashboard watches the entities its
   // cards report through meta.watch, and those states only arrive once this list is known, so the
   // list is held here and handed back from watch() — the effect re-runs when it fills.
   let found = $state([]);
   export const meta = {
-    type: 'circuit-energy', name: 'Circuit energy', icon: 'mdi:home-lightning-bolt', category: 'Energy',
+    type: 'circuit-energy', get name() { return tr("Circuit energy"); }, icon: 'mdi:home-lightning-bolt', category: 'Energy',
     size: { w: 640, h: 400 }, tap: 'none',
     defaults: { period: 'day' },
     // Everything comes from Home Assistant's own Energy settings: the house total from the
     // grid source, the circuits from the "Individual devices" list, the tariff from the grid
     // price. Any of the three can be pointed at an entity instead.
     watch: (props) => (props.entities?.length ? props.entities : found),
-    sections: [{ key: 'total', label: 'Totals' }, { key: 'rows', label: 'Circuits' }, { key: 'tariff', label: 'Tariff' }],
+    sections: [{ key: 'total', get label() { return tr("Totals"); } }, { key: 'rows', get label() { return tr("Circuits"); } }, { key: 'tariff', get label() { return tr("Tariff"); } }],
     fields: [
-      { key: 'title', label: 'Title', type: 'text' },
-      { key: 'period', label: 'Opens on', type: 'select', options: [{ value: 'day', label: 'Day' }, { value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }] },
-      { key: 'house', label: 'Whole-house energy (blank = from Energy settings)', type: 'entity', domain: 'sensor', section: 'total' },
-      { key: 'entities', label: 'Circuits (blank = from Energy settings)', type: 'entities', section: 'rows' },
-      { key: 'price', label: 'Price per kWh sensor (blank = from Energy settings)', type: 'entity', domain: 'sensor', section: 'tariff' },
+      { key: 'title', get label() { return tr("Title"); }, type: 'text' },
+      { key: 'period', get label() { return tr("Opens on"); }, type: 'select', options: [{ value: 'day', get label() { return tr("Day"); } }, { value: 'week', get label() { return tr("Week"); } }, { value: 'month', get label() { return tr("Month"); } }] },
+      { key: 'house', get label() { return tr("Whole-house energy (blank = from Energy settings)"); }, type: 'entity', domain: 'sensor', section: 'total' },
+      { key: 'entities', get label() { return tr("Circuits (blank = from Energy settings)"); }, type: 'entities', section: 'rows' },
+      { key: 'price', get label() { return tr("Price per kWh sensor (blank = from Energy settings)"); }, type: 'entity', domain: 'sensor', section: 'tariff' },
     ],
   };
 </script>
@@ -95,7 +96,7 @@
     try {
       prefs ??= await send({ type: 'energy/get_prefs' });
       const ids = [houseId, costId, ...circuits].filter(Boolean);
-      if (!circuits.length) { stats = {}; return void (error = 'No circuits yet: add them in Settings → Dashboards → Energy, or pick entities here.'); }
+      if (!circuits.length) { stats = {}; return void (error = tr("No circuits yet: add them in Settings → Dashboards → Energy, or pick entities here.")); }
       stats = (await send({
         type: 'recorder/statistics_during_period',
         start_time: new Date(start).toISOString(), end_time: new Date().toISOString(),
@@ -103,7 +104,7 @@
       })) || {};
       error = '';
     } catch (e) {
-      error = e?.message || 'Could not read energy statistics';
+      error = e?.message || tr("Could not read energy statistics");
     }
   }
   $effect(() => {
@@ -163,17 +164,17 @@
   // the row alone is the whole list.
   const showMore = $derived(hidden > 0 && listH >= ROW + 14);
 
-  const label = $derived(period === 'week' ? 'Last 7 days' : period === 'month'
-    ? new Date(start).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + ' – now'
-    : new Date(start).toLocaleDateString(undefined, { weekday: 'long' }));
+  const label = $derived(period === 'week' ? tr("Last 7 days") : period === 'month'
+    ? new Date(start).toLocaleDateString(locale(), { day: 'numeric', month: 'short' }) + " " + tr("– now")
+    : new Date(start).toLocaleDateString(locale(), { weekday: 'long' }));
   const f1 = (v) => fmtNum(v, v >= 100 ? 0 : 1);
 </script>
 
 <div class="ce">
   <div class="head">
-    <div class="title">{t(props.title) || 'Circuit energy'}</div>
+    <div class="title">{t(props.title) || tr("Circuit energy")}</div>
     <div class="segs">
-      {#each [['day', 'Day'], ['week', 'Week'], ['month', 'Month']] as [k, l]}
+      {#each [['day', tr("Day")], ['week', tr("Week")], ['month', tr("Month")]] as [k, l]}
         <button class="seg" class:on={period === k} data-stop onclick={() => (period = k)}>{l}</button>
       {/each}
     </div>
@@ -185,16 +186,16 @@
     <div class="tots">
       <div class="t">
         <b>{f1(metered)}<small>kWh</small></b>
-        <span>{rows.length} circuits · {label}</span>
+        <span>{rows.length} {tr("circuits ·")} {label}</span>
       </div>
       <div class="t">
         <b>{house ? f1(house) : '—'}<small>{house ? 'kWh' : ''}</small></b>
-        <span>whole house{#if house > 0 && metered > 0}<i class="pc">{' · '}{Math.round((metered / house) * 100)}% metered</i>{/if}</span>
+        <span>{tr("whole house")}{#if house > 0 && metered > 0}<i class="pc">{' · '}{Math.round((metered / house) * 100)}{tr("% metered")}</i>{/if}</span>
       </div>
       {#if show('tariff') && money(house || metered) != null}
         <div class="t money">
           <b>{fmtMoney(money(house || metered))}</b>
-          <span>at {fmtRate(rate)}/kWh{avgRate != null && !props.price ? ' average' : ''}</span>
+          <span>{tr("at")} {fmtRate(rate)}{tr("/kWh")}{avgRate != null && !props.price ? " " + tr("average") : ''}</span>
         </div>
       {/if}
     </div>
@@ -211,12 +212,12 @@
           {#if show('tariff')}<span class="cost">{money(r.kwh) == null ? '' : fmtMoney(money(r.kwh))}</span>{/if}
         </div>
       {/each}
-      {#if showMore}<div class="more">and {hidden} more</div>{/if}
+      {#if showMore}<div class="more">{tr("and")} {hidden} {tr("more")}</div>{/if}
     </div>
   {/if}
 
   {#if show('tariff') && rate != null}
-    <div class="foot">{label} · priced at {avgRate != null && !props.price ? `an average ${fmtRate(rate)}/kWh, what you paid over this period` : `${fmtRate(rate)}/kWh from your Energy settings`}; delivery and fixed charges are extra</div>
+    <div class="foot">{label} {tr("· priced at")} {avgRate != null && !props.price ? tr("an average {value1}/kWh, what you paid over this period", { value1: fmtRate(rate) }) : tr("{value1}/kWh from your Energy settings", { value1: fmtRate(rate) })}{tr("; delivery and fixed charges are extra")}</div>
   {/if}
 </div>
 

@@ -1,13 +1,14 @@
 <script module>
+  import { tr } from '../lib/messages.js';
   export const meta = {
-    type: 'iframe', name: 'Web page', icon: 'mdi:web', category: 'Media',
+    type: 'iframe', get name() { return tr("Web page"); }, icon: 'mdi:web', category: 'Media',
     size: { w: 480, h: 320 }, tap: 'none',
     defaults: { url: '', hide_ha: true, scroll_page: true },
     fields: [
-      { key: 'url', label: 'URL', type: 'text', hint: 'For a page on Home Assistant, a path like /lovelace/0 works at home and away.' },
-      { key: 'ha_view', label: 'Or one of Home Assistant\'s own dashboards', type: 'ha-view' },
-      { key: 'hide_ha', label: 'Hide Home Assistant\'s header and sidebar', type: 'bool', hint: 'When the page is part of Home Assistant.' },
-      { key: 'scroll_page', label: 'Swiping over it scrolls the dashboard', type: 'bool', hint: 'For a Home Assistant page on a phone or tablet: an up or down swipe scrolls Panalume instead of the page inside, which stops it bouncing. Taps and sideways swipes still go to the page. Untick to scroll inside a long page.' },
+      { key: 'url', get label() { return tr("URL"); }, type: 'text', get hint() { return tr("For a page on Home Assistant, a path like /lovelace/0 works at home and away."); } },
+      { key: 'ha_view', get label() { return tr("Or one of Home Assistant's own dashboards"); }, type: 'ha-view' },
+      { key: 'hide_ha', get label() { return tr("Hide Home Assistant's header and sidebar"); }, type: 'bool', get hint() { return tr("When the page is part of Home Assistant."); } },
+      { key: 'scroll_page', get label() { return tr("Swiping over it scrolls the dashboard"); }, type: 'bool', get hint() { return tr("For a Home Assistant page on a phone or tablet: an up or down swipe scrolls Panalume instead of the page inside, which stops it bouncing. Taps and sideways swipes still go to the page. Untick to scroll inside a long page."); } },
     ],
   };
 
@@ -93,9 +94,9 @@
 </script>
 
 {#if !props.url && !props.ha_view}
-  <div class="msg">Give a web address in the card's settings.</div>
+  <div class="msg">{tr("Give a web address in the card's settings.")}</div>
 {:else if props.ha_view && !haOk}
-  <div class="msg">Home Assistant's dashboards show here when Panalume is opened from Home Assistant's sidebar.</div>
+  <div class="msg">{tr("Home Assistant's dashboards show here when Panalume is opened from Home Assistant's sidebar.")}</div>
 {:else}
   <iframe bind:this={frame} {src} title="" style:pointer-events={editing ? 'none' : 'auto'} loading="lazy"></iframe>
 {/if}

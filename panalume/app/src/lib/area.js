@@ -1,3 +1,4 @@
+import { tr } from './messages.js';
 // A view built from one of Home Assistant's areas: a card for each thing in it
 // (thermostats, lights, switches, media players, cameras…) and one list for its
 // sensors. After that they're ordinary cards, to move, resize or remove.
@@ -39,6 +40,6 @@ export async function areaCards(areaId) {
     out.push({ type, props: { ...structuredClone(m.defaults || {}), entity: id, ...(tile ? { layout: 'horizontal' } : {}) }, w: tile ? 220 : m.size.w, h: tile ? 72 : m.size.h });
   }
   const listed = ids.filter((x) => LISTED.has(dom(x))).sort();
-  if (listed.length) out.push({ type: 'entities', props: { ...structuredClone(cards.entities.meta.defaults), title: 'Sensors', entities: listed }, w: 320, h: Math.min(520, 60 + listed.length * 40) });
+  if (listed.length) out.push({ type: 'entities', props: { ...structuredClone(cards.entities.meta.defaults), title: tr("Sensors"), entities: listed }, w: 320, h: Math.min(520, 60 + listed.length * 40) });
   return out;
 }

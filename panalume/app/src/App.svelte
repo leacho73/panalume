@@ -1,4 +1,7 @@
 <script>
+  import Language from './components/Language.svelte';
+  import { detectUserLanguage, loadTranslations } from './lib/i18n.svelte.js';
+  import { language, locale, tr } from './lib/messages.js';
   import Stage from './components/Stage.svelte';
   import Editor from './components/Editor.svelte';
   import Popup from './components/Popup.svelte';
@@ -38,11 +41,24 @@
   const sideW = $derived(panelOpen && side !== 'bottom' ? panelW : 0);
   const available = $derived(vw - sideW - safe.left - safe.right);
   // Toolbar dock buttons: pick a side (opening the panel), or tap the current side again to hide it.
+  const panelPosition = (side) => side === 'left' ? tr('Panel on the left') : side === 'right' ? tr('Panel on the right') : tr('Panel at the bottom');
   function dock(s) {
     if (app.panel && side === s) app.panel = null;
     else { setPanelSide(s); app.panel ??= 'add'; }
   }
 
+  detectUserLanguage();
+  $effect(() => {
+    const refresh = () => detectUserLanguage();
+    window.addEventListener('focus', refresh);
+    window.addEventListener('storage', refresh);
+    return () => {
+      window.removeEventListener('focus', refresh);
+      window.removeEventListener('storage', refresh);
+    };
+  });
+  $effect(() => { document.documentElement.lang = locale(); });
+  $effect(() => { if (conn.connected) loadTranslations(language()); });
   load();
 
   // Subscribe only to entities the dashboard uses (all of them while editing, for pickers).
@@ -102,7 +118,7 @@
   // No sidebar and no Navigation card on this view: a small views menu instead,
   // so there's always a way to switch views.
   let viewsOpen = $state(false);
-  let mineOpen = $state(false), mineReady = $state(false);
+  let mineOpen = $state(false);
   const needViews = $derived(!app.editing && app.config && shownViews().length > 1 && !sidebarOn(layout()) && !(layout().zones[app.view] || []).some((p) => app.config.cards[p.card]?.type === 'nav' || ['back', 'home', 'navigate'].includes(app.config.cards[p.card]?.tap?.action)));
   // A dot on the closed views menu while any view has a badge up.
   const menuBadge = $derived(needViews ? shownViews().map(viewBadge).find(Boolean) : null);
@@ -194,25 +210,25 @@
   {#if app.editing}
     {#if app.panel}<Editor {side} width={panelW} />{/if}
     <div class="bar">
-      <button class="done" onclick={toggleEdit} aria-label="Done"><Icon icon="mdi:check" size="1.2em" /><span class="lbl">Done</span></button>
-      <button title="Undo (Ctrl+Z)" disabled={!undo.count && !app.dirty} onclick={undoLast}><Icon icon="mdi:undo" size="1.2em" /></button>
-      <select value={app.view} onchange={(e) => setView(e.currentTarget.value)} title="View">
+      <button class="done" onclick={toggleEdit} aria-label={tr("Done")}><Icon icon="mdi:check" size="1.2em" /><span class="lbl">{tr("Done")}</span></button>
+      <button title={tr("Undo (Ctrl+Z)")} disabled={!undo.count && !app.dirty} onclick={undoLast}><Icon icon="mdi:undo" size="1.2em" /></button>
+      <select value={app.view} onchange={(e) => setView(e.currentTarget.value)} title={tr("View")}>
         {#each app.config.views as v}<option value={v.id}>{viewName(v)}</option>{/each}
       </select>
-      <select value={app.device} onchange={(e) => { app.device = e.currentTarget.value; app.selected = null; app.multi = []; }} title="Preview / edit device">
+      <select value={app.device} onchange={(e) => { app.device = e.currentTarget.value; app.selected = null; app.multi = []; }} title={tr("Preview / edit device")}>
         {#each Object.entries(DEVICES) as [k, d]}<option value={k}>{d.label}{k !== 'tablet' ? ` (${MODE_SHORT[app.config.layouts[k].mode] || app.config.layouts[k].mode})` : ''}</option>{/each}
       </select>
       <span class="docks">
         {#each [['left', 'mdi:dock-left'], ['bottom', 'mdi:dock-bottom'], ['right', 'mdi:dock-right']] as [s, ic]}
-          <button class:on={!!app.panel && side === s} title={app.panel && side === s ? 'Hide the panel' : `Panel on the ${s}`} aria-label={app.panel && side === s ? 'Hide the panel' : `Panel on the ${s}`} onclick={() => dock(s)}><Icon icon={ic} size="1.2em" /></button>
+          <button class:on={!!app.panel && side === s} title={app.panel && side === s ? tr("Hide the panel") : panelPosition(s)} aria-label={app.panel && side === s ? tr("Hide the panel") : panelPosition(s)} onclick={() => dock(s)}><Icon icon={ic} size="1.2em" /></button>
         {/each}
       </span>
-      <span class="st">{app.saving ? 'Saving…' : app.dirty ? 'Unsaved' : 'Saved'}</span>
+      <span class="st">{app.saving ? tr("Saving…") : app.dirty ? tr("Unsaved") : tr("Saved")}</span>
     </div>
   {/if}
   {#if needViews}
     <div class="views-fab" class:open={viewsOpen}>
-      <button class="vf" class:badged={menuBadge} onclick={() => (viewsOpen = !viewsOpen)} aria-label="Views"><Icon icon={viewsOpen ? 'mdi:close' : 'mdi:menu'} size="1.1em" />{#if menuBadge && !viewsOpen}<i class="vfb" style={menuBadge.color ? `background:${menuBadge.color}` : ''}></i>{/if}</button>
+      <button class="vf" class:badged={menuBadge} onclick={() => (viewsOpen = !viewsOpen)} aria-label={tr("Views")}><Icon icon={viewsOpen ? 'mdi:close' : 'mdi:menu'} size="1.1em" />{#if menuBadge && !viewsOpen}<i class="vfb" style={menuBadge.color ? `background:${menuBadge.color}` : ''}></i>{/if}</button>
       {#if viewsOpen}
         <div class="vlist">
           {#each shownViews() as v (v.id)}<button class:on={app.view === v.id} onclick={() => { setView(v.id); viewsOpen = false; }}><span class="vmark"><ViewIcon view={v} size="1.1em" box badge /></span> {v.name}</button>{/each}
@@ -221,17 +237,17 @@
     </div>
   {/if}
   {#if !app.editing && !noEdit}
-    <button class="edit-fab" onclick={toggleEdit} aria-label="Edit dashboard"><Icon icon="mdi:pencil" size="1.1em" /></button>
+    <button class="edit-fab" onclick={toggleEdit} aria-label={tr("Edit dashboard")}><Icon icon="mdi:pencil" size="1.1em" /></button>
   {:else if !app.editing && !app.canEdit && !hidePencil}
-    <!-- People who can't edit still get to make Panalume their own default page (inside Home Assistant only). -->
-    <div class="mine" class:shown={mineReady}>
-      {#if mineOpen}<div class="mine-pop"><DefaultPage bind:available={mineReady} /></div>{:else}<div hidden><DefaultPage bind:available={mineReady} /></div>{/if}
-      <button class="edit-fab" onclick={() => (mineOpen = !mineOpen)} aria-label="Settings"><Icon icon={mineOpen ? 'mdi:close' : 'mdi:cog-outline'} size="1.1em" /></button>
+    <!-- Personal settings are also available without edit rights. -->
+    <div class="mine">
+      {#if mineOpen}<div class="mine-pop"><Language /><DefaultPage /></div>{/if}
+      <button class="edit-fab" onclick={() => (mineOpen = !mineOpen)} aria-label={tr("Settings")}><Icon icon={mineOpen ? 'mdi:close' : 'mdi:cog-outline'} size="1.1em" /></button>
     </div>
   {/if}
 {/if}
 
-{#if !conn.connected}<div class="offline"><Icon icon="mdi:lan-disconnect" size="1em" /> {conn.problem || 'Connecting to Home Assistant…'}</div>{/if}
+{#if !conn.connected}<div class="offline"><Icon icon="mdi:lan-disconnect" size="1em" /> {conn.problem || tr("Connecting to Home Assistant…")}</div>{/if}
 <div class="toasts">{#each toasts as t (t.id)}<div class="toast">{t.text}</div>{/each}</div>
 <Popup />
 {#if app.config}<Screensaver />{/if}
@@ -257,7 +273,6 @@
   .st { color: var(--muted); padding: 0 6px; min-width: 56px; }
   .edit-fab { position: fixed; top: calc(10px + var(--sa-top)); right: calc(10px + var(--sa-right)); z-index: 700; width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(255,255,255,.06); color: var(--muted); opacity: .25; display: grid; place-items: center; transition: opacity .2s; }
   .edit-fab:hover { opacity: 1; }
-  .mine:not(.shown) .edit-fab { display: none; }
   .mine-pop { position: fixed; top: calc(52px + var(--sa-top)); right: calc(10px + var(--sa-right)); z-index: 700; max-width: min(320px, calc(100vw - 20px)); padding: 12px 14px; border-radius: 14px; background: #161b25; border: 1px solid rgba(255,255,255,.08); box-shadow: 0 10px 30px rgba(0,0,0,.4); }
   .views-fab { position: fixed; top: calc(10px + var(--sa-top)); left: calc(10px + var(--sa-left)); z-index: 700; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
   .vf { width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(255,255,255,.06); color: var(--muted); opacity: .5; display: grid; place-items: center; transition: opacity .2s; }

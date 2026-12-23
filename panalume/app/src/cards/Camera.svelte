@@ -1,7 +1,8 @@
 <script module>
+  import { tr } from '../lib/messages.js';
   import { states } from '../lib/ha.svelte.js';
   export const meta = {
-    type: 'camera', name: 'Camera', icon: 'mdi:cctv', category: 'Media',
+    type: 'camera', get name() { return tr("Camera"); }, icon: 'mdi:cctv', category: 'Media',
     size: { w: 400, h: 240 }, tap: 'fullscreen',
     defaults: { entity: '', mode: 'snapshot', refresh: 5, fit: 'auto', show_name: true },
     // The first camera that is actually there, rather than a wall of blanks.
@@ -10,15 +11,15 @@
       return ids.length ? { entity: ids[0] } : {};
     },
     fields: [
-      { key: 'entity', label: 'Camera', type: 'entity', domain: ['camera', 'image'] },
-      { key: 'name', label: 'Name', type: 'text' },
-      { key: 'show_name', label: 'Show name', type: 'bool' },
-      { key: 'mode', label: 'Mode', type: 'select', options: [{ value: 'snapshot', label: 'Snapshot' }, { value: 'live', label: 'Live' }, { value: 'video', label: 'Video stream (for cameras whose pictures fail)' }] },
-      { key: 'refresh', label: 'Snapshot refresh (s)', type: 'number' },
-      { key: 'trigger', label: 'Take a new picture each refresh (Blink: on unless unticked; uses the camera battery)', type: 'bool' },
-      { key: 'sound', label: 'Speaker button (live video from cameras with sound; full screen always has it)', type: 'bool' },
-      { key: 'zoom', label: 'Pinch or scroll to zoom in', type: 'bool', hint: 'Zoom into the picture on the card itself, then drag to move around. The full-screen view always zooms (double-tap there too). On a phone, one finger still scrolls the dashboard until you zoom in.' },
-      { key: 'fit', label: 'Fit', type: 'select', options: [{ value: 'auto', label: 'Auto' }, { value: 'crop', label: 'Fill the card (crops edges)' }, { value: 'contain', label: 'Whole picture' }] },
+      { key: 'entity', get label() { return tr("Camera"); }, type: 'entity', domain: ['camera', 'image'] },
+      { key: 'name', get label() { return tr("Name"); }, type: 'text' },
+      { key: 'show_name', get label() { return tr("Show name"); }, type: 'bool' },
+      { key: 'mode', get label() { return tr("Mode"); }, type: 'select', options: [{ value: 'snapshot', get label() { return tr("Snapshot"); } }, { value: 'live', get label() { return tr("Live"); } }, { value: 'video', get label() { return tr("Video stream (for cameras whose pictures fail)"); } }] },
+      { key: 'refresh', get label() { return tr("Snapshot refresh (s)"); }, type: 'number' },
+      { key: 'trigger', get label() { return tr("Take a new picture each refresh (Blink: on unless unticked; uses the camera battery)"); }, type: 'bool' },
+      { key: 'sound', get label() { return tr("Speaker button (live video from cameras with sound; full screen always has it)"); }, type: 'bool' },
+      { key: 'zoom', get label() { return tr("Pinch or scroll to zoom in"); }, type: 'bool', get hint() { return tr("Zoom into the picture on the card itself, then drag to move around. The full-screen view always zooms (double-tap there too). On a phone, one finger still scrolls the dashboard until you zoom in."); } },
+      { key: 'fit', get label() { return tr("Fit"); }, type: 'select', options: [{ value: 'auto', get label() { return tr("Auto"); } }, { value: 'crop', get label() { return tr("Fill the card (crops edges)"); } }, { value: 'contain', get label() { return tr("Whole picture"); } }] },
     ],
   };
 </script>
@@ -195,7 +196,7 @@
     const start = () => {
       if (stopped || document.visibilityState === 'hidden') return;
       const kind = order[step];
-      slow = setTimeout(() => { if (!playing) next("The camera's video didn't start"); }, kind === 'web_rtc' ? 12000 : 45000);
+      slow = setTimeout(() => { if (!playing) next(tr("The camera's video didn't start")); }, kind === 'web_rtc' ? 12000 : 45000);
       (kind === 'web_rtc' ? webrtc : hlsPlay)(id, el, (why) => { if (!stopped) next(why); }).then((fn) => { if (stopped) fn?.(); else stop = fn; });
     };
     // Only a picture counts: a WebRTC stream can "play" with no video in it.
@@ -228,7 +229,7 @@
         const c = { candidate: ev.candidate.candidate, sdpMid: ev.candidate.sdpMid, sdpMLineIndex: ev.candidate.sdpMLineIndex };
         session ? sendCand(c) : queued.push(c);
       };
-      pc.onconnectionstatechange = () => { if (!done && pc.connectionState === 'failed') { close(); fail('WebRTC connection failed'); } };
+      pc.onconnectionstatechange = () => { if (!done && pc.connectionState === 'failed') { close(); fail(tr("WebRTC connection failed")); } };
       const offer = await pc.createOffer();
       await pc.setLocalDescription(offer);
       unsub = subscribe({ type: 'camera/webrtc/offer', entity_id: id, offer: offer.sdp }, async (ev) => {
@@ -236,11 +237,11 @@
         if (ev.type === 'session') { session = ev.session_id; queued.splice(0).forEach(sendCand); }
         else if (ev.type === 'answer') await pc.setRemoteDescription({ type: 'answer', sdp: ev.answer }).catch((e) => { close(); fail(e.message); });
         else if (ev.type === 'candidate' && ev.candidate) await pc.addIceCandidate(ev.candidate).catch(() => {});
-        else if (ev.type === 'error') { close(); fail(ev.message || 'WebRTC refused'); }
+        else if (ev.type === 'error') { close(); fail(ev.message || tr("WebRTC refused")); }
       });
     } catch (e) {
       close();
-      fail(e?.message || 'WebRTC not available');
+      fail(e?.message || tr("WebRTC not available"));
     }
     return close;
   }
@@ -256,13 +257,13 @@
       else {
         hls = new Hls({ liveSyncDurationCount: 2 });
         hls.on(Hls.Events.MANIFEST_PARSED, (_, d) => { hasAudio = (d.levels || []).some((l) => l.audioCodec) || (d.audioTracks || []).length > 0 ? true : null; });
-        hls.on(Hls.Events.ERROR, (_, d) => { if (d.fatal && !done) { done = true; hls.destroy(); fail('Video stream failed, retrying…'); } });
+        hls.on(Hls.Events.ERROR, (_, d) => { if (d.fatal && !done) { done = true; hls.destroy(); fail(tr("Video stream failed, retrying…")); } });
         hls.loadSource(src);
         hls.attachMedia(el);
       }
       el.play?.().catch(() => {});
     } catch (e) {
-      fail(e?.message || 'This camera has no video stream');
+      fail(e?.message || tr("This camera has no video stream"));
     }
     return () => { done = true; hls?.destroy(); };
   }
@@ -276,12 +277,12 @@
   {:else if shown}<img src={shown} alt="" style="object-fit:{fit}" class:broken onerror={() => { broken = true; failed++; }} onload={(ev) => { broken = false; ratio = ev.currentTarget.naturalWidth / ev.currentTarget.naturalHeight || 0; }} />{/if}
   </div>
   {#if video}
-    {#if vidErr}<div class="msg">{vidErr}</div>{:else if !playing}<div class="msg starting">Starting video…</div>{/if}
+    {#if vidErr}<div class="msg">{vidErr}</div>{:else if !playing}<div class="msg starting">{tr("Starting video…")}</div>{/if}
     {#if props.sound && playing && hasAudio !== false}
-      <button class="snd" data-stop onclick={toggleSound} aria-label={muted ? 'Turn sound on' : 'Mute'} title={muted ? 'Turn sound on' : 'Mute'}><Icon icon={muted ? 'mdi:volume-off' : 'mdi:volume-high'} size="1.3em" /></button>
+      <button class="snd" data-stop onclick={toggleSound} aria-label={muted ? tr("Turn sound on") : tr("Mute")} title={muted ? tr("Turn sound on") : tr("Mute")}><Icon icon={muted ? 'mdi:volume-off' : 'mdi:volume-high'} size="1.3em" /></button>
     {/if}
   {/if}
-  {#if !props.entity}<div class="msg">Pick a camera in the card's settings.</div>{:else if !video && (broken || (!shown && failed >= 2))}<div class="msg">No picture from this camera</div>{/if}
+  {#if !props.entity}<div class="msg">{tr("Pick a camera in the card's settings.")}</div>{:else if !video && (broken || (!shown && failed >= 2))}<div class="msg">{tr("No picture from this camera")}</div>{/if}
   {#if props.show_name}<div class="lbl">{t(props.name) || name(e)}</div>{/if}
 </div>
 

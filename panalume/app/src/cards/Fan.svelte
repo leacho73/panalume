@@ -1,22 +1,23 @@
 <script module>
+  import { tr } from '../lib/messages.js';
   import { states } from '../lib/ha.svelte.js';
   // The first fan that isn't part of a hot tub (those are pumps).
   const autofill = () => ({ entity: [...states.keys()].filter((id) => id.startsWith('fan.') && !/pump|blower/.test(id)).sort()[0] || '' });
   export const meta = {
-    type: 'fan', name: 'Fan', icon: 'mdi:fan', category: 'Controls',
+    type: 'fan', get name() { return tr("Fan"); }, icon: 'mdi:fan', category: 'Controls',
     size: { w: 340, h: 250 }, tap: 'none', hold: 'more-info',
     defaults: { entity: '' },
     autofill,
     sections: [
-      { key: 'speed', label: 'Speed' }, { key: 'presets', label: 'Modes' }, { key: 'extras', label: 'Oscillate / direction' },
-      { key: 'light', label: 'Light', section: 'light' }, { key: 'sensors', label: 'Sensors', section: 'sensors' },
+      { key: 'speed', get label() { return tr("Speed"); } }, { key: 'presets', get label() { return tr("Modes"); } }, { key: 'extras', get label() { return tr("Oscillate / direction"); } },
+      { key: 'light', get label() { return tr("Light"); }, section: 'light' }, { key: 'sensors', get label() { return tr("Sensors"); }, section: 'sensors' },
     ],
     fields: [
-      { key: 'entity', label: 'Fan or air purifier', type: 'entity', domain: 'fan' },
-      { key: 'name', label: 'Name', type: 'text' },
-      { key: 'icon', label: 'Icon', type: 'icon' },
-      { key: 'light', label: 'Light (optional, e.g. a ceiling fan\'s light)', type: 'entity', domain: 'light', section: 'light' },
-      { key: 'sensors', label: 'Sensors to show (optional, e.g. PM2.5, humidity, filter life)', type: 'entities', domain: 'sensor', section: 'sensors', names: true },
+      { key: 'entity', get label() { return tr("Fan or air purifier"); }, type: 'entity', domain: 'fan' },
+      { key: 'name', get label() { return tr("Name"); }, type: 'text' },
+      { key: 'icon', get label() { return tr("Icon"); }, type: 'icon' },
+      { key: 'light', get label() { return tr("Light (optional, e.g. a ceiling fan's light)"); }, type: 'entity', domain: 'light', section: 'light' },
+      { key: 'sensors', get label() { return tr("Sensors to show (optional, e.g. PM2.5, humidity, filter life)"); }, type: 'entities', domain: 'sensor', section: 'sensors', names: true },
     ],
   };
 </script>
@@ -49,7 +50,7 @@
   const preset = (m) => attrWord('fan', 'preset_mode', m) || String(m).replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
   // One turn a second at full speed, slower below it.
   const spin = $derived(on ? `${(2.4 - 1.8 * (pct || 50) / 100).toFixed(2)}s` : '0s');
-  const status = $derived(!e ? '' : on ? [hasSpeed && a.percentage != null ? `${pct}%` : '', a.preset_mode ? preset(a.preset_mode) : ''].filter(Boolean).join(' · ') || stateWord('fan', null, 'on') || 'On' : stateWord('fan', null, e.state) || e.state);
+  const status = $derived(!e ? '' : on ? [hasSpeed && a.percentage != null ? `${pct}%` : '', a.preset_mode ? preset(a.preset_mode) : ''].filter(Boolean).join(' · ') || stateWord('fan', null, 'on') || tr("On") : stateWord('fan', null, e.state) || e.state);
 
   const lt = $derived(ent(props.light));
   const ltOn = $derived(lt?.state === 'on');
@@ -66,15 +67,15 @@
 <div class="fan" class:on class:small>
   <div class="head">
     <span class="ic" style:--spin={spin}><Icon icon={t(props.icon) || (/purif/i.test(e?.entity_id || '') ? 'mdi:air-purifier' : 'mdi:fan')} size="1.3em" /></span>
-    <span class="nm">{t(props.name) || name(e) || 'Fan'}<small>{status}</small></span>
-    {#if e}<button class="pw" class:on onclick={power} aria-label={on ? 'Turn off' : 'Turn on'} data-stop><Icon icon="mdi:power" size="1.1em" /></button>{/if}
+    <span class="nm">{t(props.name) || name(e) || tr("Fan")}<small>{status}</small></span>
+    {#if e}<button class="pw" class:on onclick={power} aria-label={on ? tr("Turn off") : tr("Turn on")} data-stop><Icon icon="mdi:power" size="1.1em" /></button>{/if}
   </div>
 
   {#if !e}
-    <div class="msg">{props.entity ? 'Fan not found' : 'Pick a fan or air purifier in the card\'s settings.'}</div>
+    <div class="msg">{props.entity ? tr("Fan not found") : tr("Pick a fan or air purifier in the card's settings.")}</div>
   {:else}
     {#if hasSpeed && show('speed')}
-      <div data-stop><Slider value={pct} min={0} max={100} {step} unit="%" height={small ? 34 : 40} label={on ? '' : 'Off'}
+      <div data-stop><Slider value={pct} min={0} max={100} {step} unit="%" height={small ? 34 : 40} label={on ? '' : tr("Off")}
         color="linear-gradient(90deg, rgba(91,216,143,.35), #5bd88f)" onchange={(v) => (v ? fan('set_percentage', { percentage: v }) : fan('turn_off'))} /></div>
     {/if}
     {#if !small && ((presets.length && show('presets')) || ((canOsc || canDir) && show('extras')))}
@@ -85,17 +86,17 @@
           {/each}
         {/if}
         {#if show('extras')}
-          {#if canOsc}<button class="chip ico" class:sel={!!a.oscillating} title="Oscillate" aria-label="Oscillate" onclick={() => fan('oscillate', { oscillating: !a.oscillating })}><Icon icon="mdi:arrow-oscillating" size="1.15em" /></button>{/if}
-          {#if canDir}<button class="chip ico" title={a.direction === 'reverse' ? 'Reverse' : 'Forward'} aria-label="Direction" onclick={() => fan('set_direction', { direction: a.direction === 'reverse' ? 'forward' : 'reverse' })}><Icon icon={a.direction === 'reverse' ? 'mdi:rotate-left' : 'mdi:rotate-right'} size="1.15em" /></button>{/if}
+          {#if canOsc}<button class="chip ico" class:sel={!!a.oscillating} title={tr("Oscillate")} aria-label={tr("Oscillate")} onclick={() => fan('oscillate', { oscillating: !a.oscillating })}><Icon icon="mdi:arrow-oscillating" size="1.15em" /></button>{/if}
+          {#if canDir}<button class="chip ico" title={a.direction === 'reverse' ? tr("Reverse") : tr("Forward")} aria-label={tr("Direction")} onclick={() => fan('set_direction', { direction: a.direction === 'reverse' ? 'forward' : 'reverse' })}><Icon icon={a.direction === 'reverse' ? 'mdi:rotate-left' : 'mdi:rotate-right'} size="1.15em" /></button>{/if}
         {/if}
       </div>
     {/if}
     {#if lt && show('light')}
       <div class="lt" data-stop style:--lc={lightColor(lt) || '#ffc861'}>
-        <button class="lb" class:on={ltOn} onclick={() => light('toggle')} aria-label="Light"><Icon icon="mdi:ceiling-light" size="1.1em" /></button>
+        <button class="lb" class:on={ltOn} onclick={() => light('toggle')} aria-label={tr("Light")}><Icon icon="mdi:ceiling-light" size="1.1em" /></button>
         {#if ltDim}
-          <div class="ls"><Slider value={ltPct} min={1} max={100} unit="%" height={32} label={ltOn ? '' : 'Light off'} color="var(--lc)" onchange={(v) => light('turn_on', { brightness_pct: v })} /></div>
-        {:else}<span class="lname">{ltOn ? 'Light on' : 'Light off'}</span>{/if}
+          <div class="ls"><Slider value={ltPct} min={1} max={100} unit="%" height={32} label={ltOn ? '' : tr("Light off")} color="var(--lc)" onchange={(v) => light('turn_on', { brightness_pct: v })} /></div>
+        {:else}<span class="lname">{ltOn ? tr("Light on") : tr("Light off")}</span>{/if}
       </div>
     {/if}
     {#if sensors.length && show('sensors') && !small}

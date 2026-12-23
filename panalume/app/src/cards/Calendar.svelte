@@ -1,22 +1,23 @@
 <script module>
+  import { tr, locale } from '../lib/messages.js';
   import { states } from '../lib/ha.svelte.js';
   export const meta = {
-    type: 'calendar', name: 'Calendar', icon: 'mdi:calendar-month-outline', category: 'Info',
+    type: 'calendar', get name() { return tr("Calendar"); }, icon: 'mdi:calendar-month-outline', category: 'Info',
     size: { w: 360, h: 320 }, tap: 'none',
     defaults: { entities: [], view: 'list', days: 7, max: 20, hour12: false },
     // Every calendar in Home Assistant, up to six.
     autofill: () => ({ entities: [...states.keys()].filter((id) => id.startsWith('calendar.')).sort().slice(0, 6) }),
-    sections: [{ key: 'head', label: 'Title & date' }, { key: 'location', label: 'Locations' }, { key: 'legend', label: 'Calendar names' }],
+    sections: [{ key: 'head', get label() { return tr("Title & date"); } }, { key: 'location', get label() { return tr("Locations"); } }, { key: 'legend', get label() { return tr("Calendar names"); } }],
     fields: [
-      { key: 'title', label: 'Title (blank = today’s date)', type: 'text' },
-      { key: 'entities', label: 'Calendars', type: 'entities', domain: 'calendar' },
-      { key: 'view', label: 'View', type: 'select', options: [{ value: 'list', label: 'List of upcoming events' }, { value: 'week', label: 'Week' }, { value: 'timeline', label: 'Week with hours' }, { value: 'month', label: 'Month' }] },
-      { key: 'days', label: 'Days ahead (list)', type: 'number' },
-      { key: 'max', label: 'Most events shown (list)', type: 'number' },
-      { key: 'week_start', label: 'Week starts on (week and month)', type: 'select', options: [{ value: '', label: 'Automatic (from the language)' }, { value: '1', label: 'Monday' }, { value: '0', label: 'Sunday' }, { value: '6', label: 'Saturday' }] },
-      { key: 'day_start', label: 'First hour shown (week with hours, 0–23)', type: 'number' },
-      { key: 'day_end', label: 'Last hour shown (week with hours, 1–24)', type: 'number' },
-      { key: 'hour12', label: '12-hour times', type: 'bool' },
+      { key: 'title', get label() { return tr("Title (blank = today’s date)"); }, type: 'text' },
+      { key: 'entities', get label() { return tr("Calendars"); }, type: 'entities', domain: 'calendar' },
+      { key: 'view', get label() { return tr("View"); }, type: 'select', options: [{ value: 'list', get label() { return tr("List of upcoming events"); } }, { value: 'week', get label() { return tr("Week"); } }, { value: 'timeline', get label() { return tr("Week with hours"); } }, { value: 'month', get label() { return tr("Month"); } }] },
+      { key: 'days', get label() { return tr("Days ahead (list)"); }, type: 'number' },
+      { key: 'max', get label() { return tr("Most events shown (list)"); }, type: 'number' },
+      { key: 'week_start', get label() { return tr("Week starts on (week and month)"); }, type: 'select', options: [{ value: '', get label() { return tr("Automatic (from the language)"); } }, { value: '1', get label() { return tr("Monday"); } }, { value: '0', get label() { return tr("Sunday"); } }, { value: '6', get label() { return tr("Saturday"); } }] },
+      { key: 'day_start', get label() { return tr("First hour shown (week with hours, 0–23)"); }, type: 'number' },
+      { key: 'day_end', get label() { return tr("Last hour shown (week with hours, 1–24)"); }, type: 'number' },
+      { key: 'hour12', get label() { return tr("12-hour times"); }, type: 'bool' },
     ],
   };
 </script>
@@ -62,7 +63,7 @@
     let alive = true;
     Promise.all(list.map((id, i) => fetch(`ha/api/calendars/${id}${q}`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${id}: ${r.status}`)))).then((evs) => evs.map((ev) => norm(ev, id, i)))))
       .then((all) => { if (alive) { events = all.flat().filter(Boolean).sort((a, b) => a.start - b.start || b.allDay - a.allDay); error = ''; } })
-      .catch((e) => { if (alive) error = e.message || 'Could not load the calendars'; });
+      .catch((e) => { if (alive) error = e.message || tr("Could not load the calendars"); });
     return () => (alive = false);
   });
 
@@ -74,7 +75,7 @@
     const start = allDay ? fromDate(ev.start.date) : new Date(ev.start?.dateTime);
     const end = allDay ? fromDate(ev.end?.date || ev.start.date) : new Date(ev.end?.dateTime || ev.start?.dateTime);
     if (isNaN(start)) return null;
-    return { key: `${cal}|${ev.uid || ''}|${start.getTime()}|${ev.summary}`, cal, color: COLORS[i % COLORS.length], title: ev.summary || '(No title)', location: ev.location || '', description: ev.description || '', allDay, start, end };
+    return { key: `${cal}|${ev.uid || ''}|${start.getTime()}|${ev.summary}`, cal, color: COLORS[i % COLORS.length], title: ev.summary || tr("(No title)"), location: ev.location || '', description: ev.description || '', allDay, start, end };
   }
 
   // Grouped by day; an event spanning several days shows on each of them.
@@ -104,7 +105,7 @@
   const firstDay = $derived.by(() => {
     if (props.week_start !== '' && props.week_start != null && !isNaN(Number(props.week_start))) return Number(props.week_start) % 7;
     try {
-      const loc = new Intl.Locale(navigator.language);
+      const loc = new Intl.Locale(locale());
       const fd = (loc.getWeekInfo?.() || loc.weekInfo)?.firstDay;
       if (fd) return fd % 7;
     } catch {}
@@ -198,21 +199,21 @@
   const nowH = $derived(new Date(now).getHours() + new Date(now).getMinutes() / 60);
   const pct = (x) => `${((x - hourSpan[0]) / (hourSpan[1] - hourSpan[0])) * 100}%`;
 
-  const lang = undefined;
+  const lang = $derived(locale());
   const dayName = (d) => {
     const diff = Math.round((day0(d) - day0(now)) / 864e5);
-    return diff === 0 ? 'Today' : diff === 1 ? 'Tomorrow' : d.toLocaleDateString(lang, { weekday: diff < 7 ? 'long' : 'short', ...(diff < 7 ? {} : { day: 'numeric', month: 'short' }) });
+    return diff === 0 ? tr("Today") : diff === 1 ? tr("Tomorrow") : d.toLocaleDateString(lang, { weekday: diff < 7 ? 'long' : 'short', ...(diff < 7 ? {} : { day: 'numeric', month: 'short' }) });
   };
   const h12 = $derived(!!props.hour12);
   const hm = (d) => d.toLocaleTimeString(lang, h12 ? { hour: 'numeric', minute: '2-digit', hour12: true } : { hour: '2-digit', minute: '2-digit', hour12: false });
   const when = (e, date) => {
-    if (e.allDay) return 'All day';
+    if (e.allDay) return tr("All day");
     const next = new Date(date); next.setDate(next.getDate() + 1);
     const startsToday = e.start >= date, endsToday = e.end <= next;
     if (startsToday && (endsToday || small)) return +e.start === +e.end || small ? hm(e.start) : `${hm(e.start)}–${hm(e.end)}`;
-    if (startsToday) return `From ${hm(e.start)}`;
-    if (endsToday) return `Until ${hm(e.end)}`;
-    return 'All day';
+    if (startsToday) return tr("From {value1}", { value1: hm(e.start) });
+    if (endsToday) return tr("Until {value1}", { value1: hm(e.end) });
+    return tr("All day");
   };
   const isNow = (e) => !e.allDay && e.start <= now && e.end > now;
   const calName = (id) => (states.get(id) ? name(states.get(id)) : id.slice(9)).replace(/\s*calendar$/i, '');
@@ -229,9 +230,9 @@
       <span class="t">{title}</span>
       {#if view !== 'list'}
         <span class="nav" data-stop>
-          {#if offset}<button class="today-btn" onclick={() => { offset = 0; sheet = null; }}>Today</button>{/if}
-          <button onclick={() => { offset--; sheet = null; }} aria-label="Previous"><Icon icon="mdi:chevron-left" size="1.2em" /></button>
-          <button onclick={() => { offset++; sheet = null; }} aria-label="Next"><Icon icon="mdi:chevron-right" size="1.2em" /></button>
+          {#if offset}<button class="today-btn" onclick={() => { offset = 0; sheet = null; }}>{tr("Today")}</button>{/if}
+          <button onclick={() => { offset--; sheet = null; }} aria-label={tr("Previous")}><Icon icon="mdi:chevron-left" size="1.2em" /></button>
+          <button onclick={() => { offset++; sheet = null; }} aria-label={tr("Next")}><Icon icon="mdi:chevron-right" size="1.2em" /></button>
         </span>
       {/if}
       {#if show('legend') && cals.length > 1 && w >= (view === 'list' ? 300 : 460)}
@@ -241,7 +242,7 @@
   {/if}
 
   {#if !cals.length}
-    <div class="msg">Pick one or more calendars in the card's settings.</div>
+    <div class="msg">{tr("Pick one or more calendars in the card's settings.")}</div>
   {:else if error}
     <div class="msg">{error}</div>
   {:else if view === 'week' && !sheet}
@@ -302,7 +303,7 @@
       {#each weekdays as wd}<span class="wd">{wd}</span>{/each}
       {#each gridDays as d (d.getTime())}
         {@const evs = byDay.get(d.getTime()) || []}
-        <button class="cell" class:other={d.getMonth() !== span.first.getMonth()} class:today={d.getTime() === today} onclick={() => openDay(d)} aria-label={d.toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long' }) + (evs.length ? `, ${evs.length} events` : '')}>
+        <button class="cell" class:other={d.getMonth() !== span.first.getMonth()} class:today={d.getTime() === today} onclick={() => openDay(d)} aria-label={d.toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long' }) + (evs.length ? tr(", {value1} events", { value1: evs.length }) : '')}>
           <span class="dn">{d.getDate()}</span>
           {#if lines}
             {#each evs.slice(0, evs.length > lines ? lines - 1 : lines) as e (e.key)}<span class="mchip" class:all={e.allDay} style="--c:{e.color}">{e.title}</span>{/each}
@@ -320,14 +321,14 @@
       <button class="back" onclick={() => { sheet = null; open = null; }}><Icon icon="mdi:arrow-left" size="1.1em" />{d.toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long' })}</button>
       {#if evs.length}
         <div class="list" data-stop>{#each evs as e (e.key)}{@render row(e, d)}{/each}</div>
-      {:else}<div class="msg">Nothing on</div>{/if}
+      {:else}<div class="msg">{tr("Nothing on")}</div>{/if}
     </div>
   {:else if empty}
-    <div class="msg">Nothing on in the next {days === 1 ? 'day' : `${days} days`}</div>
+    <div class="msg">{tr("Nothing on in the next {count} days", { count: days })}</div>
   {:else}
     <div class="list" data-stop>
       {#each groups as g (g.date.getTime())}
-        <div class="day" class:today={dayName(g.date) === 'Today'}>{dayName(g.date)}</div>
+        <div class="day" class:today={day0(g.date) === day0(now)}>{dayName(g.date)}</div>
         {#each g.evs as e (e.key)}{@render row(e, g.date)}{/each}
       {/each}
     </div>

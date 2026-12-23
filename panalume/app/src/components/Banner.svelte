@@ -1,4 +1,5 @@
 <script>
+  import { tr } from '../lib/messages.js';
   // The banner Home Assistant sends (lib/notify.svelte.js): over everything, at the top,
   // tap to close; "+2" when more are waiting.
   import Icon from './Icon.svelte';
@@ -9,7 +10,7 @@
 
 {#if b}
   {#key b.id}
-    <button class="banner {b.severity}" style={b.color ? `--tone:${b.color}` : ''} onclick={dismissBanner} aria-live="assertive" title="Tap to close">
+    <button class="banner {b.severity}" style={b.color ? `--tone:${b.color}` : ''} onclick={dismissBanner} aria-live="assertive" title={tr("Tap to close")}>
       <span class="ic"><Icon icon={b.icon || ICON[b.severity]} size="1.4em" /></span>
       <span class="txt">{#if b.title}<b>{b.title}</b>{/if}<span>{b.message}</span></span>
       {#if banner.queue.length}<span class="more">+{banner.queue.length}</span>{/if}

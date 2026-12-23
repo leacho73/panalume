@@ -1,4 +1,5 @@
 <script>
+  import { tr } from '../lib/messages.js';
   import Icon from './Icon.svelte';
   import { iconNames } from '../lib/icons.svelte.js';
   let { value = $bindable(''), onchange } = $props();
@@ -12,7 +13,7 @@
 <div class="ip">
   <div class="row">
     <span class="pv"><Icon icon={value && !value.includes('{') ? value : 'mdi:help-circle-outline'} size="1.3em" /></span>
-    <input type="text" bind:value placeholder="mdi:lightbulb (or template)" onfocus={focus} oninput={() => onchange?.()} onblur={() => setTimeout(() => (open = false), 150)} />
+    <input type="text" bind:value placeholder={tr("mdi:lightbulb (or template)")} onfocus={focus} oninput={() => onchange?.()} onblur={() => setTimeout(() => (open = false), 150)} />
   </div>
   {#if results.length}
     <div class="grid">

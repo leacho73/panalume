@@ -1,3 +1,4 @@
+import { tr } from './messages.js';
 // What the Music card shows and how it plays things (cards/Music.svelte draws
 // it). Works with Music Assistant through Home Assistant's music_assistant
 // integration.
@@ -7,8 +8,8 @@
 // when nothing chosen is playing does the item start straight away.
 
 export const TYPES = ['playlist', 'artist', 'album', 'track', 'radio'];
-export const TYPE_LABEL = { playlist: 'Playlist', artist: 'Artist', album: 'Album', track: 'Track', radio: 'Radio' };
-export const GROUP_LABEL = { playlist: 'Playlists', artist: 'Artists', album: 'Albums', track: 'Tracks', radio: 'Radio' };
+export const TYPE_LABEL = { get playlist() { return tr("Playlist"); }, get artist() { return tr("Artist"); }, get album() { return tr("Album"); }, get track() { return tr("Track"); }, get radio() { return tr("Radio"); } };
+export const GROUP_LABEL = { get playlist() { return tr("Playlists"); }, get artist() { return tr("Artists"); }, get album() { return tr("Albums"); }, get track() { return tr("Tracks"); }, get radio() { return tr("Radio"); } };
 // Music Assistant search answers per type under these keys (it also returns
 // audiobooks and podcasts, which the card leaves out).
 const SEARCH_KEY = { playlist: 'playlists', artist: 'artists', album: 'albums', track: 'tracks', radio: 'radio' };

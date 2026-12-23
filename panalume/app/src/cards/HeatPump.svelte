@@ -1,7 +1,8 @@
 <script module>
+  import { tr, fixed } from '../lib/messages.js';
   import { find } from '../lib/octopus.js';
   export const meta = {
-    type: 'heatpump', name: 'Heat pump', icon: 'mdi:heat-pump', category: 'Energy',
+    type: 'heatpump', get name() { return tr("Heat pump"); }, icon: 'mdi:heat-pump', category: 'Energy',
     size: { w: 420, h: 330 }, tap: 'none',
     defaults: { boost_minutes: 60 },
     autofill: () => ({
@@ -14,18 +15,18 @@
       water: find(/^water_heater\.octopus_energy_heat_pump_/),
       zone: find(/^climate\.octopus_energy_heat_pump_/),
     }),
-    sections: [{ key: 'cop', label: 'Live COP', section: 'cop' }, { key: 'power', label: 'kW in' }, { key: 'heat', label: 'kW heat' }, { key: 'flow', label: 'Flow temp', section: 'flow' }, { key: 'scop', label: 'SCOP', section: 'scop' }, { key: 'chart', label: 'Graph' }, { key: 'water', label: 'Hot water', section: 'water' }, { key: 'boost', label: 'Boost button' }, { key: 'zone', label: 'Heating zone', section: 'zone' }],
+    sections: [{ key: 'cop', get label() { return tr("Live COP"); }, section: 'cop' }, { key: 'power', get label() { return tr("kW in"); } }, { key: 'heat', get label() { return tr("kW heat"); } }, { key: 'flow', get label() { return tr("Flow temp"); }, section: 'flow' }, { key: 'scop', label: 'SCOP', section: 'scop' }, { key: 'chart', get label() { return tr("Graph"); } }, { key: 'water', get label() { return tr("Hot water"); }, section: 'water' }, { key: 'boost', get label() { return tr("Boost button"); } }, { key: 'zone', get label() { return tr("Heating zone"); }, section: 'zone' }],
     fields: [
-      { key: 'title', label: 'Title', type: 'text' },
-      { key: 'power_in', label: 'Power input', type: 'entity', domain: 'sensor', section: 'power' },
-      { key: 'heat_out', label: 'Heat output', type: 'entity', domain: 'sensor', section: 'heat' },
-      { key: 'cop', label: 'Live COP', type: 'entity', domain: 'sensor' },
-      { key: 'scop', label: 'Lifetime SCOP', type: 'entity', domain: 'sensor' },
-      { key: 'outdoor', label: 'Outdoor temperature', type: 'entity', domain: 'sensor' },
-      { key: 'flow', label: 'Flow temperature', type: 'entity', domain: 'sensor' },
-      { key: 'water', label: 'Hot water (water_heater)', type: 'entity', domain: 'water_heater' },
-      { key: 'zone', label: 'Heating zone (climate)', type: 'entity', domain: 'climate' },
-      { key: 'boost_minutes', label: 'Hot water boost minutes', type: 'number', section: 'boost' },
+      { key: 'title', get label() { return tr("Title"); }, type: 'text' },
+      { key: 'power_in', get label() { return tr("Power input"); }, type: 'entity', domain: 'sensor', section: 'power' },
+      { key: 'heat_out', get label() { return tr("Heat output"); }, type: 'entity', domain: 'sensor', section: 'heat' },
+      { key: 'cop', get label() { return tr("Live COP"); }, type: 'entity', domain: 'sensor' },
+      { key: 'scop', get label() { return tr("Lifetime SCOP"); }, type: 'entity', domain: 'sensor' },
+      { key: 'outdoor', get label() { return tr("Outdoor temperature"); }, type: 'entity', domain: 'sensor' },
+      { key: 'flow', get label() { return tr("Flow temperature"); }, type: 'entity', domain: 'sensor' },
+      { key: 'water', get label() { return tr("Hot water (water_heater)"); }, type: 'entity', domain: 'water_heater' },
+      { key: 'zone', get label() { return tr("Heating zone (climate)"); }, type: 'entity', domain: 'climate' },
+      { key: 'boost_minutes', get label() { return tr("Hot water boost minutes"); }, type: 'number', section: 'boost' },
     ],
   };
 </script>
@@ -69,14 +70,14 @@
 <div class="hp" class:running>
   <div class="head">
     <span class="ic"><Icon icon="mdi:heat-pump" size="1.6em" /></span>
-    <div class="t"><div class="title">{t(props.title) || 'Heat pump'}</div><div class="dim">{running ? 'Running' : 'Idle'}{#if n(props.outdoor) != null}{' · '}{formatNumber(n(props.outdoor), 1)}° outside{/if}</div></div>
-    {#if n(props.cop) != null && show('cop')}<div class="cop"><b>{n(props.cop).toFixed(2)}</b><span>COP</span></div>{/if}
+    <div class="t"><div class="title">{t(props.title) || tr("Heat pump")}</div><div class="dim">{running ? tr("Running") : tr("Idle")}{#if n(props.outdoor) != null}{' · '}{formatNumber(n(props.outdoor), 1)}{tr("° outside")}{/if}</div></div>
+    {#if n(props.cop) != null && show('cop')}<div class="cop"><b>{fixed(n(props.cop), 2)}</b><span>COP</span></div>{/if}
   </div>
   <div class="kpis">
-    {#if show('power')}<div><b>{pin != null ? pin.toFixed(2) : '—'}</b><span>kW in</span></div>{/if}
-    {#if show('heat')}<div class="heat"><b>{hout != null ? hout.toFixed(2) : '—'}</b><span>kW heat</span></div>{/if}
-    {#if props.flow && show('flow')}<div><b>{formatNumber(n(props.flow), 0)}°</b><span>{props.flow.includes('target') ? 'target flow' : 'flow'}</span></div>{/if}
-    {#if props.scop && show('scop')}<div><b>{n(props.scop)?.toFixed(2) ?? '—'}</b><span>SCOP</span></div>{/if}
+    {#if show('power')}<div><b>{pin != null ? fixed(pin, 2) : '—'}</b><span>{tr("kW in")}</span></div>{/if}
+    {#if show('heat')}<div class="heat"><b>{hout != null ? fixed(hout, 2) : '—'}</b><span>{tr("kW heat")}</span></div>{/if}
+    {#if props.flow && show('flow')}<div><b>{formatNumber(n(props.flow), 0)}°</b><span>{props.flow.includes('target') ? tr("target flow") : 'flow'}</span></div>{/if}
+    {#if props.scop && show('scop')}<div><b>{fixed(n(props.scop), 2) ?? '—'}</b><span>SCOP</span></div>{/if}
   </div>
   {#if show('chart')}<div class="chart">
     <Chart series={[{ points: hist.series[props.heat_out] || [], color: '#ff8a4c' }, { points: hist.series[props.power_in] || [], color: '#7aa2ff' }]} hours={24} strokeWidth={1.8} />
@@ -87,14 +88,14 @@
         <Icon icon="mdi:water-boiler" size="1.3em" />
         <span><b>{formatNumber(wh.attributes.current_temperature, 1)}°</b>{#if (wh.attributes.temperature ?? wh.attributes.target_temp_high) != null}{' / '}{formatNumber(wh.attributes.temperature ?? wh.attributes.target_temp_high, 0)}°{/if}{#if !tight}{' '}<span class="dim">{(wh.attributes.operation_mode || wh.state).replace(/_/g, ' ')}</span>{/if}</span>
       </button>
-      {#if show('boost')}<button class="boost" title="Boost hot water" onclick={boost}><Icon icon="mdi:rocket-launch" size="1.1em" />{#if !tight}{' '}Boost{/if}</button>{/if}
+      {#if show('boost')}<button class="boost" title={tr("Boost hot water")} onclick={boost}><Icon icon="mdi:rocket-launch" size="1.1em" />{#if !tight}{' '}{tr("Boost")}{/if}</button>{/if}
     {/if}
     {#if zone && show('zone')}
       <div class="zone">
         <button class="wh" onclick={() => (app.popup = { entity: zone.entity_id })}><Icon icon="mdi:radiator" size="1.3em" /><span><b>{formatNumber(za.current_temperature, 1)}°</b>{#if ztarget != null}{tight ? '→' : ' → '}{formatNumber(ztarget, 1)}°{/if}{#if !tight}{' '}<span class="dim">{za.hvac_action === 'heating' ? 'heating' : zone.state}</span>{/if}</span></button>
         {#if ztarget != null && zone.state !== 'off'}
-          <button class="nb" aria-label="Cooler" onclick={() => nudge(-1)}><Icon icon="mdi:minus" size="1.1em" /></button>
-          <button class="nb" aria-label="Warmer" onclick={() => nudge(1)}><Icon icon="mdi:plus" size="1.1em" /></button>
+          <button class="nb" aria-label={tr("Cooler")} onclick={() => nudge(-1)}><Icon icon="mdi:minus" size="1.1em" /></button>
+          <button class="nb" aria-label={tr("Warmer")} onclick={() => nudge(1)}><Icon icon="mdi:plus" size="1.1em" /></button>
         {/if}
       </div>
     {/if}

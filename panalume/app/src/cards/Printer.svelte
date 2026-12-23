@@ -1,4 +1,5 @@
 <script module>
+  import { tr, locale } from '../lib/messages.js';
   import { states } from '../lib/ha.svelte.js';
   // Bambu Lab (ha-bambulab) printers fill in automatically: the printer that's
   // online is preferred. OctoPrint gets the basics.
@@ -26,36 +27,36 @@
     return {};
   }
   export const meta = {
-    type: 'printer', name: '3D printer', icon: 'mdi:printer-3d', category: 'Controls',
+    type: 'printer', get name() { return tr("3D printer"); }, icon: 'mdi:printer-3d', category: 'Controls',
     size: { w: 460, h: 260 }, tap: 'none',
     defaults: {},
     autofill,
     sections: [
-      { key: 'picture', label: 'Model picture', section: 'picture' }, { key: 'layers', label: 'Layers', section: 'layers' }, { key: 'temps', label: 'Temperatures', section: 'temps' },
-      { key: 'filament', label: 'Filament', section: 'filament' }, { key: 'controls', label: 'Pause / stop', section: 'controls' }, { key: 'light', label: 'Light', section: 'light' }, { key: 'speed', label: 'Speed', section: 'speed' },
+      { key: 'picture', get label() { return tr("Model picture"); }, section: 'picture' }, { key: 'layers', get label() { return tr("Layers"); }, section: 'layers' }, { key: 'temps', get label() { return tr("Temperatures"); }, section: 'temps' },
+      { key: 'filament', get label() { return tr("Filament"); }, section: 'filament' }, { key: 'controls', get label() { return tr("Pause / stop"); }, section: 'controls' }, { key: 'light', get label() { return tr("Light"); }, section: 'light' }, { key: 'speed', get label() { return tr("Speed"); }, section: 'speed' },
     ],
     fields: [
-      { key: 'name', label: 'Name', type: 'text' },
-      { key: 'status', label: 'Print status', type: 'entity', domain: 'sensor' },
-      { key: 'stage', label: 'Current stage (optional, e.g. "heating bed")', type: 'entity', domain: 'sensor' },
-      { key: 'progress', label: 'Progress %', type: 'entity', domain: 'sensor' },
-      { key: 'remaining', label: 'Time left', type: 'entity', domain: 'sensor' },
-      { key: 'end_time', label: 'Finish time (optional)', type: 'entity', domain: 'sensor' },
-      { key: 'task', label: 'Print name', type: 'entity', domain: 'sensor' },
-      { key: 'image', label: 'Model picture', type: 'entity', domain: ['image', 'camera'], section: 'picture' },
-      { key: 'layer', label: 'Current layer', type: 'entity', domain: 'sensor', section: 'layers' },
-      { key: 'layers', label: 'Total layers', type: 'entity', domain: 'sensor', section: 'layers' },
-      { key: 'nozzle', label: 'Nozzle temperature', type: 'entity', domain: 'sensor', section: 'temps' },
-      { key: 'nozzle_target', label: 'Nozzle target', type: 'entity', domain: ['sensor', 'number'], section: 'temps' },
-      { key: 'bed', label: 'Bed temperature', type: 'entity', domain: 'sensor', section: 'temps' },
-      { key: 'bed_target', label: 'Bed target', type: 'entity', domain: ['sensor', 'number'], section: 'temps' },
-      { key: 'chamber', label: 'Chamber temperature', type: 'entity', domain: 'sensor', section: 'temps' },
-      { key: 'filament', label: 'Filament in use (with a colour)', type: 'entity', domain: 'sensor', section: 'filament' },
-      { key: 'pause', label: 'Pause button', type: 'entity', domain: 'button', section: 'controls' },
-      { key: 'resume', label: 'Resume button', type: 'entity', domain: 'button', section: 'controls' },
-      { key: 'stop', label: 'Stop button', type: 'entity', domain: 'button', section: 'controls' },
-      { key: 'light', label: 'Light', type: 'entity', domain: ['light', 'switch'], section: 'light' },
-      { key: 'speed', label: 'Speed', type: 'entity', domain: 'select', section: 'speed' },
+      { key: 'name', get label() { return tr("Name"); }, type: 'text' },
+      { key: 'status', get label() { return tr("Print status"); }, type: 'entity', domain: 'sensor' },
+      { key: 'stage', get label() { return tr("Current stage (optional, e.g. \"heating bed\")"); }, type: 'entity', domain: 'sensor' },
+      { key: 'progress', get label() { return tr("Progress %"); }, type: 'entity', domain: 'sensor' },
+      { key: 'remaining', get label() { return tr("Time left"); }, type: 'entity', domain: 'sensor' },
+      { key: 'end_time', get label() { return tr("Finish time (optional)"); }, type: 'entity', domain: 'sensor' },
+      { key: 'task', get label() { return tr("Print name"); }, type: 'entity', domain: 'sensor' },
+      { key: 'image', get label() { return tr("Model picture"); }, type: 'entity', domain: ['image', 'camera'], section: 'picture' },
+      { key: 'layer', get label() { return tr("Current layer"); }, type: 'entity', domain: 'sensor', section: 'layers' },
+      { key: 'layers', get label() { return tr("Total layers"); }, type: 'entity', domain: 'sensor', section: 'layers' },
+      { key: 'nozzle', get label() { return tr("Nozzle temperature"); }, type: 'entity', domain: 'sensor', section: 'temps' },
+      { key: 'nozzle_target', get label() { return tr("Nozzle target"); }, type: 'entity', domain: ['sensor', 'number'], section: 'temps' },
+      { key: 'bed', get label() { return tr("Bed temperature"); }, type: 'entity', domain: 'sensor', section: 'temps' },
+      { key: 'bed_target', get label() { return tr("Bed target"); }, type: 'entity', domain: ['sensor', 'number'], section: 'temps' },
+      { key: 'chamber', get label() { return tr("Chamber temperature"); }, type: 'entity', domain: 'sensor', section: 'temps' },
+      { key: 'filament', get label() { return tr("Filament in use (with a colour)"); }, type: 'entity', domain: 'sensor', section: 'filament' },
+      { key: 'pause', get label() { return tr("Pause button"); }, type: 'entity', domain: 'button', section: 'controls' },
+      { key: 'resume', get label() { return tr("Resume button"); }, type: 'entity', domain: 'button', section: 'controls' },
+      { key: 'stop', get label() { return tr("Stop button"); }, type: 'entity', domain: 'button', section: 'controls' },
+      { key: 'light', get label() { return tr("Light"); }, type: 'entity', domain: ['light', 'switch'], section: 'light' },
+      { key: 'speed', get label() { return tr("Speed"); }, type: 'entity', domain: 'select', section: 'speed' },
     ],
   };
 </script>
@@ -77,7 +78,7 @@
   const status = $derived(
     /^(running|printing)/.test(raw) ? 'printing' : /^paus/.test(raw) ? 'paused' : /^(prepare|init|slicing|heating|starting)/.test(raw) ? 'preparing'
     : /^(finish|complete|done)/.test(raw) ? 'finished' : /^(fail|error|cancel)/.test(raw) ? 'failed' : /^(offline|unavailable|unknown|closed)/.test(raw) ? 'offline' : 'idle');
-  const LOOK = { printing: ['Printing', '#4fb4ff'], paused: ['Paused', '#ffb547'], preparing: ['Getting ready', '#b48cff'], finished: ['Finished', '#5bd88f'], failed: ['Failed', '#ff6b6b'], offline: ['Offline', '#8a94a8'], idle: ['Idle', '#8a94a8'] };
+  const LOOK = $derived({ printing: [tr("Printing"), '#4fb4ff'], paused: [tr("Paused"), '#ffb547'], preparing: [tr("Getting ready"), '#b48cff'], finished: [tr("Finished"), '#5bd88f'], failed: [tr("Failed"), '#ff6b6b'], offline: [tr("Offline"), '#8a94a8'], idle: [tr("Idle"), '#8a94a8'] });
   const [label, color] = $derived(LOOK[status]);
   const active = $derived(status === 'printing' || status === 'paused' || status === 'preparing');
   // Bambu's stage says what it's doing while getting ready ("heatbed preheating").
@@ -101,13 +102,13 @@
   });
   const finish = $derived(left != null ? clock.now + left * 60e3 : endAt);
   const dur = (m) => { m = Math.round(m); return m >= 60 ? `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m` : `${m} min`; };
-  const tm = (x) => new Date(x).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+  const tm = (x) => new Date(x).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit', hour12: false });
 
   const task = $derived(ent(props.task)?.state);
   const img = $derived.by(() => { const e = show('picture') && ent(props.image); return e && e.state !== 'unavailable' ? haImage(e.attributes.entity_picture) : ''; });
   const layer = $derived(show('layers') ? num(props.layer) : null);
   const layers = $derived(show('layers') ? num(props.layers) : null);
-  const temps = $derived(show('temps') ? [['Nozzle', 'mdi:printer-3d-nozzle-heat-outline', num(props.nozzle), num(props.nozzle_target)], ['Bed', 'mdi:radiator', num(props.bed), num(props.bed_target)], ['Chamber', 'mdi:thermometer', num(props.chamber), null]].filter((x) => x[2] != null) : []);
+  const temps = $derived(show('temps') ? [[tr("Nozzle"), 'mdi:printer-3d-nozzle-heat-outline', num(props.nozzle), num(props.nozzle_target)], [tr("Bed"), 'mdi:radiator', num(props.bed), num(props.bed_target)], [tr("Chamber"), 'mdi:thermometer', num(props.chamber), null]].filter((x) => x[2] != null) : []);
   const fil = $derived.by(() => {
     const e = show('filament') && ent(props.filament);
     if (!e) return null;
@@ -140,7 +141,7 @@
   {#if !small}
     <div class="head">
       <span class="ic"><Icon icon="mdi:printer-3d" size="1.15em" /></span>
-      <span class="name">{t(props.name) || 'Printer'}</span>
+      <span class="name">{t(props.name) || tr("Printer")}</span>
       <span class="chip">{label}</span>
     </div>
   {/if}
@@ -157,40 +158,40 @@
       </div>
     </div>
     <div class="info">
-      {#if small}<div class="sname"><span class="name">{t(props.name) || 'Printer'}</span><span class="st">· {stage || label}</span></div>{/if}
+      {#if small}<div class="sname"><span class="name">{t(props.name) || tr("Printer")}</span><span class="st">· {stage || label}</span></div>{/if}
       {#if task && (active || status === 'finished' || status === 'failed') && !small}<div class="task" title={task}>{task}</div>{/if}
       {#if active && left != null}
-        <div class="left"><b>{dur(left)}</b> <span>left{finish ? ` · done ${tm(finish)}` : ''}</span></div>
+        <div class="left"><b>{dur(left)}</b> <span>{tr("remaining")}{finish ? " " + tr("· done {value1}", { value1: tm(finish) }) : ''}</span></div>
       {:else if !small}
         <div class="left"><b>{stage || label}</b></div>
       {/if}
       {#if small}
-        {@const sub = active ? [img ? `${Math.round(pct)}%` : '', layer != null && layers ? `layer ${layer} / ${layers}` : ''] : [status === 'finished' || status === 'failed' ? task : '']}
+        {@const sub = active ? [img ? `${Math.round(pct)}%` : '', layer != null && layers ? tr('layer {layer} / {layers}', { layer, layers }) : ''] : [status === 'finished' || status === 'failed' ? task : '']}
         {#if sub.some(Boolean)}<div class="sub one">{sub.filter(Boolean).join(' · ')}</div>{/if}
         {#if h >= 92 && (temps.length || fil)}
           <div class="chips one">
-            {#each temps.filter((x) => x[0] !== 'Chamber') as [n, ic, v]}<span class="tc" title={n}><Icon icon={ic} size="1em" />{formatNumber(v, 0)}°</span>{/each}
-            {#if fil && w >= 400}<span class="tc" title="Filament">{#if fil.color}<i style="background:{fil.color}"></i>{/if}{fil.name}</span>{/if}
+            {#each temps.filter((x) => x[1] !== 'mdi:thermometer') as [n, ic, v]}<span class="tc" title={n}><Icon icon={ic} size="1em" />{formatNumber(v, 0)}°</span>{/each}
+            {#if fil && w >= 400}<span class="tc" title={tr("Filament")}>{#if fil.color}<i style="background:{fil.color}"></i>{/if}{fil.name}</span>{/if}
           </div>
         {/if}
       {:else}
         {#if active && stage}<div class="stage">{stage}</div>{/if}
-        {#if img}<div class="sub">{[`${Math.round(pct)}%`, layer != null && layers ? `layer ${layer} / ${layers}` : ''].filter(Boolean).join(' · ')}</div>
-        {:else if layer != null && layers}<div class="sub">Layer {layer} / {layers}</div>{/if}
+        {#if img}<div class="sub">{[`${Math.round(pct)}%`, layer != null && layers ? tr('layer {layer} / {layers}', { layer, layers }) : ''].filter(Boolean).join(' · ')}</div>
+        {:else if layer != null && layers}<div class="sub">{tr("Layer")} {layer} / {layers}</div>{/if}
         {#if temps.length || fil}
           <div class="chips">
             {#each temps as [n, ic, v, tg]}<span class="tc" title={n}><Icon icon={ic} size="1em" />{formatNumber(v, 0)}°{#if tg}<em>/{formatNumber(tg, 0)}°</em>{/if}</span>{/each}
-            {#if fil}<span class="tc" title="Filament">{#if fil.color}<i style="background:{fil.color}"></i>{/if}{fil.name}</span>{/if}
+            {#if fil}<span class="tc" title={tr("Filament")}>{#if fil.color}<i style="background:{fil.color}"></i>{/if}{fil.name}</span>{/if}
           </div>
         {/if}
         {#if controls || (show('light') && props.light) || speed}
           <div class="btns" data-stop>
-            {#if controls && status === 'paused' && props.resume}<button onclick={() => press(props.resume)}><Icon icon="mdi:play" size="1.1em" /> Resume</button>
-            {:else if controls && props.pause}<button onclick={() => press(props.pause)}><Icon icon="mdi:pause" size="1.1em" /> Pause</button>{/if}
-            {#if controls && props.stop}<button class="stop" class:armed onclick={stop}><Icon icon="mdi:stop" size="1.1em" /> {armed ? 'Tap again' : 'Stop'}</button>{/if}
-            {#if show('light') && props.light}<button class="sq" class:on={lightOn} onclick={() => toggle(ent(props.light))} title="Light"><Icon icon={lightOn ? 'mdi:lightbulb-on' : 'mdi:lightbulb-outline'} size="1.1em" /></button>{/if}
+            {#if controls && status === 'paused' && props.resume}<button onclick={() => press(props.resume)}><Icon icon="mdi:play" size="1.1em" /> {tr("Resume")}</button>
+            {:else if controls && props.pause}<button onclick={() => press(props.pause)}><Icon icon="mdi:pause" size="1.1em" /> {tr("Pause")}</button>{/if}
+            {#if controls && props.stop}<button class="stop" class:armed onclick={stop}><Icon icon="mdi:stop" size="1.1em" /> {armed ? tr("Tap again") : tr("Stop")}</button>{/if}
+            {#if show('light') && props.light}<button class="sq" class:on={lightOn} onclick={() => toggle(ent(props.light))} title={tr("Light")}><Icon icon={lightOn ? 'mdi:lightbulb-on' : 'mdi:lightbulb-outline'} size="1.1em" /></button>{/if}
             {#if speed}
-              <select value={speed.state} onchange={(ev) => callService('select', 'select_option', { option: ev.currentTarget.value }, { entity_id: speed.entity_id })} title="Speed">
+              <select value={speed.state} onchange={(ev) => callService('select', 'select_option', { option: ev.currentTarget.value }, { entity_id: speed.entity_id })} title={tr("Speed")}>
                 {#each speed.attributes.options || [] as o}<option value={o}>{o.replace(/^./, (c) => c.toUpperCase())}</option>{/each}
               </select>
             {/if}
@@ -201,10 +202,10 @@
     {#if small && ((controls && w >= 340) || (show('light') && props.light && w >= 280))}
       <div class="btns side" data-stop>
         {#if controls && w >= 340}
-          {#if status === 'paused' && props.resume}<button class="sq" onclick={() => press(props.resume)} title="Resume"><Icon icon="mdi:play" size="1.1em" /></button>
-          {:else if props.pause}<button class="sq" onclick={() => press(props.pause)} title="Pause"><Icon icon="mdi:pause" size="1.1em" /></button>{/if}
+          {#if status === 'paused' && props.resume}<button class="sq" onclick={() => press(props.resume)} title={tr("Resume")}><Icon icon="mdi:play" size="1.1em" /></button>
+          {:else if props.pause}<button class="sq" onclick={() => press(props.pause)} title={tr("Pause")}><Icon icon="mdi:pause" size="1.1em" /></button>{/if}
         {/if}
-        {#if show('light') && props.light && w >= 280}<button class="sq" class:on={lightOn} onclick={() => toggle(ent(props.light))} title="Light"><Icon icon={lightOn ? 'mdi:lightbulb-on' : 'mdi:lightbulb-outline'} size="1.1em" /></button>{/if}
+        {#if show('light') && props.light && w >= 280}<button class="sq" class:on={lightOn} onclick={() => toggle(ent(props.light))} title={tr("Light")}><Icon icon={lightOn ? 'mdi:lightbulb-on' : 'mdi:lightbulb-outline'} size="1.1em" /></button>{/if}
       </div>
     {/if}
   </div>

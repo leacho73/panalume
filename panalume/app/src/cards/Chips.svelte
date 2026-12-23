@@ -1,22 +1,23 @@
 <script module>
+  import { tr } from '../lib/messages.js';
   // A row of small chips: one per light, sensor, scene or cover, each with its own
   // icon, what it says, colour and tap. The chips line up and centre themselves, wrap
   // onto another row when the card is tall enough, and count whatever will not fit.
   export const meta = {
-    type: 'chips', name: 'Chips', icon: 'mdi:tag-multiple-outline', category: 'Controls',
+    type: 'chips', get name() { return tr("Chips"); }, icon: 'mdi:tag-multiple-outline', category: 'Controls',
     size: { w: 480, h: 80 }, tap: 'none',
     defaults: { chips: [], align: 'center', overflow: 'count' },
     fields: [
-      { key: 'chips', label: 'Chips', type: 'chips', hint: 'One chip per thing, as a button or as a slider you drag. A chip can say the name, the state or both; its colour and its Visible when are templates, with `entity_id` set to the chip’s own entity. Chips are laid out in the space the card has — a slim bar keeps one row, a taller card wraps onto more — and anything that does not fit is counted in the last chip.' },
-      { key: 'overflow', label: 'When they do not all fit', type: 'select', options: [
-        { value: 'count', label: 'Count the rest in a +N chip' },
-        { value: 'slide', label: 'Slide the row sideways' },
-      ], hint: 'Counting keeps every chip at its full size and says how many are not on the card. Sliding keeps them all reachable with a finger: the row scrolls inside the card, the edge fades while there is more to see, and the chips snap to the left as they come in.' },
-      { key: 'align', label: 'Line up', type: 'select', options: [
-        { value: 'center', label: 'Centred' },
-        { value: 'flex-start', label: 'From the left' },
-        { value: 'flex-end', label: 'To the right' },
-        { value: 'space-between', label: 'Spread across the card' },
+      { key: 'chips', get label() { return tr("Chips"); }, type: 'chips', get hint() { return tr("One chip per thing, as a button or as a slider you drag. A chip can say the name, the state or both; its colour and its Visible when are templates, with `entity_id` set to the chip’s own entity. Chips are laid out in the space the card has — a slim bar keeps one row, a taller card wraps onto more — and anything that does not fit is counted in the last chip."); } },
+      { key: 'overflow', get label() { return tr("When they do not all fit"); }, type: 'select', options: [
+        { value: 'count', get label() { return tr("Count the rest in a +N chip"); } },
+        { value: 'slide', get label() { return tr("Slide the row sideways"); } },
+      ], get hint() { return tr("Counting keeps every chip at its full size and says how many are not on the card. Sliding keeps them all reachable with a finger: the row scrolls inside the card, the edge fades while there is more to see, and the chips snap to the left as they come in."); } },
+      { key: 'align', get label() { return tr("Line up"); }, type: 'select', options: [
+        { value: 'center', get label() { return tr("Centred"); } },
+        { value: 'flex-start', get label() { return tr("From the left"); } },
+        { value: 'flex-end', get label() { return tr("To the right"); } },
+        { value: 'space-between', get label() { return tr("Spread across the card"); } },
       ] },
     ],
   };
@@ -51,7 +52,7 @@
     if (own) return own;
     return active(c, e) ? lightColor(e) || 'var(--on)' : 'var(--muted)';
   };
-  const labelOf = (c, e) => String(t(c.label) ?? '').trim() || eName(e) || idOf(c) || 'Chip';
+  const labelOf = (c, e) => String(t(c.label) ?? '').trim() || eName(e) || idOf(c) || tr("Chip");
   const said = (c, e) => (unavailable(e) ? '—' : stateText(e));
   const shape = (c) => c.show || 'name';
   const switchable = (id) => canToggle(id) || ['scene', 'script', 'button', 'input_button'].includes(domain(id));
@@ -285,7 +286,7 @@
 
 <div class="wrap" bind:clientWidth={boxW} bind:clientHeight={boxH}>
   {#if !list.length}
-    <div class="empty">Pick a few chips</div>
+    <div class="empty">{tr("Pick a few chips")}</div>
   {:else}
     <div class="row" class:measuring class:scroll={slide} class:single class:fade-l={edges.l} class:fade-r={edges.r}
       bind:this={rowEl} style:justify-content={slide ? 'flex-start' : props.align || 'center'}
@@ -336,7 +337,7 @@
         {/if}
       {/each}
       {#if !slide && shown < list.length}
-        <span class="ch tail" bind:this={tail} title="{list.length - shown} more chip{list.length - shown === 1 ? '' : 's'} than the card has room for">+{list.length - shown}</span>
+        <span class="ch tail" bind:this={tail} title={tr("{count} more chips than the card has room for", { count: list.length - shown })}>+{list.length - shown}</span>
       {/if}
     </div>
   {/if}

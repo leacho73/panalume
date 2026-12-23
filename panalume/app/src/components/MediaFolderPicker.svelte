@@ -1,4 +1,5 @@
 <script>
+  import { tr } from '../lib/messages.js';
   // Picks a folder or album from Home Assistant's media browser (local media,
   // Immich, and any other media source), for the photo frame card.
   import Icon from './Icon.svelte';
@@ -20,7 +21,7 @@
       items = r.children || [];
       path = crumbs;
     } catch (e) {
-      error = e?.message || 'Could not open this folder';
+      error = e?.message || tr("Could not open this folder");
     }
     loading = false;
   }
@@ -41,26 +42,26 @@
   {#if !open}
     <div class="cur">
       <Icon icon="mdi:folder-image" size="1.1em" />
-      <span class="t">{title || value || 'No folder chosen'}</span>
-      <button type="button" onclick={start}>{value ? 'Change' : 'Choose'}</button>
+      <span class="t">{title || value || tr("No folder chosen")}</span>
+      <button type="button" onclick={start}>{value ? tr("Change") : tr("Choose")}</button>
     </div>
   {:else}
     <div class="crumb">
-      <button type="button" class="ic" onclick={up} disabled={!path.length} aria-label="Up"><Icon icon="mdi:arrow-up" size="1em" /></button>
-      <span class="t">{path.map((p) => p.title).join(' › ') || 'Media'}</span>
-      <button type="button" class="ic" onclick={() => (open = false)} aria-label="Cancel"><Icon icon="mdi:close" size="1em" /></button>
+      <button type="button" class="ic" onclick={up} disabled={!path.length} aria-label={tr("Up")}><Icon icon="mdi:arrow-up" size="1em" /></button>
+      <span class="t">{path.map((p) => p.title).join(' › ') || tr("Media")}</span>
+      <button type="button" class="ic" onclick={() => (open = false)} aria-label={tr("Cancel")}><Icon icon="mdi:close" size="1em" /></button>
     </div>
     {#if error}<div class="msg">{error}</div>
-    {:else if loading}<div class="msg">Loading…</div>
+    {:else if loading}<div class="msg">{tr("Loading…")}</div>
     {:else}
       <div class="list">
         {#each folders as c (c.media_content_id)}
           <button type="button" class="row" onclick={() => into(c)}><Icon icon="mdi:folder-outline" size="1.1em" /><span class="t">{c.title}</span><Icon icon="mdi:chevron-right" size="1em" /></button>
         {/each}
-        {#if !folders.length && !photos}<div class="msg">Nothing here</div>{/if}
+        {#if !folders.length && !photos}<div class="msg">{tr("Nothing here")}</div>{/if}
       </div>
       {#if path.length}
-        <button type="button" class="use" onclick={use} disabled={!photos && !folders.length}>Use “{path.at(-1).title}”{photos ? ` (${photos} photo${photos === 1 ? '' : 's'})` : ''}</button>
+        <button type="button" class="use" onclick={use} disabled={!photos && !folders.length}>{tr("Use “")}{path.at(-1).title}”{photos ? " " + tr("({count} photos)", { count: photos }) : ''}</button>
       {/if}
     {/if}
   {/if}

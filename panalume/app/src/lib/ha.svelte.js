@@ -1,3 +1,4 @@
+import { tr } from './messages.js';
 // Home Assistant websocket client. Talks to our own server's /api/websocket,
 // which authenticates on our behalf. Entity state lives in a SvelteMap so each
 // card only re-renders when the entities it reads change.
@@ -91,7 +92,12 @@ addEventListener('online', wake);
 
 function handle(msg) {
   // Why it can't connect (wrong token, Home Assistant unreachable), for the banner.
-  if (msg.type === 'auth_invalid' || msg.type === 'unreachable') return void (conn.problem = msg.message || 'Home Assistant refused the connection');
+  if (msg.type === 'auth_invalid' || msg.type === 'unreachable') {
+    conn.problem = msg.reason === 'missing_token' ? tr('Panalume has no Home Assistant token: set HA_TOKEN (see the README)')
+      : msg.reason === 'unreachable' ? tr("Can't reach Home Assistant at {url}", { url: msg.url })
+      : msg.message || tr("Home Assistant refused the connection");
+    return;
+  }
   if (msg.type === 'pong') {
     const p = pending.get(msg.id);
     if (p) { pending.delete(msg.id); p.resolve(true); }
@@ -121,7 +127,7 @@ function handle(msg) {
 
 export function send(msg) {
   return new Promise((resolve, reject) => {
-    if (!conn.connected) return reject(new Error('not connected'));
+    if (!conn.connected) return reject(new Error(tr("not connected")));
     const id = nextId++;
     pending.set(id, { resolve, reject });
     ws.send(JSON.stringify({ ...msg, id }));
@@ -216,7 +222,7 @@ export function callService(domain, service, data = {}, target) {
   if (target) msg.target = target;
   return send(msg).catch((e) => {
     console.error(e);
-    toast(e?.message || 'Service call failed');
+    toast(e?.message || tr("Service call failed"));
   });
 }
 

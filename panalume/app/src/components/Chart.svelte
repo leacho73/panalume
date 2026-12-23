@@ -1,4 +1,5 @@
 <script>
+  import { fixed } from '../lib/messages.js';
   // Lightweight SVG line/area chart. series: [{ points: [[t, v]], color, curve? }]
   // curve: 'smooth' | 'straight' | 'step' (each series can differ; default from `smooth`).
   let { series = [], hours = 24, fill = true, smooth = true, showAxis = false, strokeWidth = 2.5, min: fixedMin, max: fixedMax } = $props();
@@ -66,8 +67,8 @@
     {/each}
   </svg>
   {#if showAxis}
-    <span class="ax top">{range[1].toFixed(range[1] - range[0] < 10 ? 1 : 0)}</span>
-    <span class="ax bot">{range[0].toFixed(range[1] - range[0] < 10 ? 1 : 0)}</span>
+    <span class="ax top">{fixed(range[1], range[1] - range[0] < 10 ? 1 : 0)}</span>
+    <span class="ax bot">{fixed(range[0], range[1] - range[0] < 10 ? 1 : 0)}</span>
   {/if}
 </div>
 

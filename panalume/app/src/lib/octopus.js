@@ -1,3 +1,4 @@
+import { tr, locale, fixed } from './messages.js';
 // Helpers for the Octopus Energy (BottlecapDave) integration's entities.
 import { states } from './ha.svelte.js';
 
@@ -9,11 +10,11 @@ export function find(re) {
 
 export const ts = (v) => (v ? Date.parse(v) : NaN);
 
-export const pence = (gbp, d = 1) => (gbp == null || isNaN(gbp) ? '—' : (gbp * 100).toFixed(d) + 'p');
+export const pence = (gbp, d = 1) => (gbp == null || isNaN(gbp) ? '—' : fixed(gbp * 100, d) + 'p');
 
 export function money(v) {
   const n = Number(v);
-  return isNaN(n) ? '—' : '£' + n.toFixed(2);
+  return isNaN(n) ? '—' : '£' + fixed(n, 2);
 }
 
 /** Half-hourly rates [{start,end,value}] from one or more *_day_rates event entities. */
@@ -72,11 +73,11 @@ export function sessions({ saving, powerdown, powerup, free }) {
 }
 
 export const KIND = {
-  saving: { label: 'Saving Session', plural: 'saving sessions', icon: 'mdi:piggy-bank', color: '#ff7a90', service: 'join_octoplus_saving_session_event' },
-  powerdown: { label: 'Power Down', plural: 'power-downs', icon: 'mdi:arrow-down-bold-circle', color: '#ff9f43', service: 'join_octoplus_power_down_session_event' },
-  powerup: { label: 'Power Up', plural: 'power-ups', icon: 'mdi:arrow-up-bold-circle', color: '#5bd88f' },
-  free: { label: 'Free Electricity', plural: 'free sessions', icon: 'mdi:gift', color: '#4fd1d9' },
-  dispatch: { label: 'Intelligent dispatch', icon: 'mdi:ev-station', color: '#b48cff' },
+  saving: { get label() { return tr("Saving Session"); }, get plural() { return tr("saving sessions"); }, icon: 'mdi:piggy-bank', color: '#ff7a90', service: 'join_octoplus_saving_session_event' },
+  powerdown: { get label() { return tr("Power Down"); }, plural: 'power-downs', icon: 'mdi:arrow-down-bold-circle', color: '#ff9f43', service: 'join_octoplus_power_down_session_event' },
+  powerup: { get label() { return tr("Power Up"); }, plural: 'power-ups', icon: 'mdi:arrow-up-bold-circle', color: '#5bd88f' },
+  free: { get label() { return tr("Free Electricity"); }, get plural() { return tr("free sessions"); }, icon: 'mdi:gift', color: '#4fd1d9' },
+  dispatch: { get label() { return tr("Intelligent dispatch"); }, icon: 'mdi:ev-station', color: '#b48cff' },
 };
 
 export function until(t, now) {
@@ -87,11 +88,12 @@ export function until(t, now) {
   return `${Math.round(h / 24)}d`;
 }
 
-export const hm = (t) => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+export const hm = (t) => new Date(t).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit', hour12: false });
+export const isToday = (t, now) => new Date(t).toDateString() === new Date(now).toDateString();
 export const day = (t, now = Date.now()) => {
   const d = new Date(t), n = new Date(now);
   const diff = Math.round((new Date(d.toDateString()) - new Date(n.toDateString())) / 864e5);
-  return diff === 0 ? 'Today' : diff === 1 ? 'Tomorrow' : diff === -1 ? 'Yesterday' : d.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' });
+  return diff === 0 ? tr("Today") : diff === 1 ? tr("Tomorrow") : diff === -1 ? tr("Yesterday") : d.toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short' });
 };
 
 /** Colour for a unit rate (GBP/kWh). */

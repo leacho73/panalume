@@ -1,4 +1,5 @@
 <script module>
+  import { tr } from '../lib/messages.js';
   import { states } from '../lib/ha.svelte.js';
 
   // Chore lists first (named "chores"), otherwise every to-do list there is.
@@ -12,7 +13,7 @@
 
   export const meta = {
     type: 'chores',
-    name: 'Chores',
+    get name() { return tr("Chores"); },
     icon: 'mdi:broom',
     category: 'Info',
     size: { w: 560, h: 400 },
@@ -20,13 +21,13 @@
     defaults: { people: [], title: '', hide_empty: false },
     autofill,
     sections: [
-      { key: 'head', label: 'Title' },
-      { key: 'rank', label: 'Leaderboard' },
+      { key: 'head', get label() { return tr("Title"); } },
+      { key: 'rank', get label() { return tr("Leaderboard"); } },
     ],
     fields: [
-      { key: 'people', label: 'People', type: 'people' },
-      { key: 'title', label: 'Title (blank = "Chores")', type: 'text' },
-      { key: 'hide_empty', label: 'Hide people with nothing left', type: 'bool' },
+      { key: 'people', get label() { return tr("People"); }, type: 'people' },
+      { key: 'title', get label() { return tr("Title (blank = \"Chores\")"); }, type: 'text' },
+      { key: 'hide_empty', get label() { return tr("Hide people with nothing left"); }, type: 'bool' },
     ],
   };
 </script>
@@ -48,7 +49,7 @@
       const todo = p?.todo ? String(t(p.todo)).trim() : '';
       const points = p?.points ? String(t(p.points)).trim() : '';
       const e = todo ? states.get(todo) : undefined;
-      const label = (p?.name ? String(t(p.name)).trim() : '') || entName(e) || todo || `Person ${i + 1}`;
+      const label = (p?.name ? String(t(p.name)).trim() : '') || entName(e) || todo || tr("Person {value1}", { value1: i + 1 });
       return { key: `${i}:${todo}`, todo, points, name: label, entity: e };
     }),
   );
@@ -101,7 +102,7 @@
   );
   const totalLeft = $derived(people.reduce((n, p) => n + (lists[p.todo] ? open(p.todo).length : 0), 0));
   const anyLoaded = $derived(people.some((p) => lists[p.todo]));
-  const title = $derived(String(t(props.title) || '').trim() || 'Chores');
+  const title = $derived(String(t(props.title) || '').trim() || tr("Chores"));
   const small = $derived(h < 190);
   const board = $derived(show('rank') && ranked.rows.length > 1 && h >= 250);
 
@@ -117,14 +118,14 @@
     <div class="head">
       <Icon icon="mdi:broom" size="1.15em" />
       <span class="t">{title}</span>
-      {#if anyLoaded}<span class="n">{totalLeft} left</span>{/if}
+      {#if anyLoaded}<span class="n">{totalLeft} {tr("remaining")}</span>{/if}
     </div>
   {/if}
 
   {#if !people.length}
-    <div class="msg">Add the people and their to-do lists in the card's settings.</div>
+    <div class="msg">{tr("Add the people and their to-do lists in the card's settings.")}</div>
   {:else if !shown.length}
-    <div class="msg"><Icon icon="mdi:check-all" size="1.3em" /> Everything's done</div>
+    <div class="msg"><Icon icon="mdi:check-all" size="1.3em" /> {tr("Everything's done")}</div>
   {:else}
     <div class="cols" data-stop>
       {#each shown as p (p.key)}
@@ -144,11 +145,11 @@
               </button>
             {:else}
               {#if lists[p.todo]}
-                <div class="all"><Icon icon="mdi:check-all" size="1.05em" /><span>All done</span></div>
+                <div class="all"><Icon icon="mdi:check-all" size="1.05em" /><span>{tr("All done")}</span></div>
               {:else if p.entity}
-                <div class="all load">Loading…</div>
+                <div class="all load">{tr("Loading…")}</div>
               {:else}
-                <div class="all load">No list picked</div>
+                <div class="all load">{tr("No list picked")}</div>
               {/if}
             {/each}
           </div>
@@ -158,13 +159,13 @@
 
     {#if board}
       <div class="board">
-        <span class="bl">{ranked.allPts ? 'Points' : 'Fewest left'}</span>
+        <span class="bl">{ranked.allPts ? tr("Points") : tr("Fewest left")}</span>
         <ol>
           {#each ranked.rows as r, i (r.key)}
             <li class:lead={i === 0 && r.loaded}>
               <span class="rk">{i + 1}</span>
               <span class="bn">{r.name}</span>
-              <span class="bv">{ranked.allPts ? `${r.pts} pts` : `${r.left} left`}</span>
+              <span class="bv">{ranked.allPts ? `${r.pts} pts` : tr("{value1} left", { value1: r.left })}</span>
             </li>
           {/each}
         </ol>

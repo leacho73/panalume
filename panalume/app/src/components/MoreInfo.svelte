@@ -1,4 +1,6 @@
 <script>
+  import { attrName, attrWord } from '../lib/i18n.svelte.js';
+  import { tr, locale } from '../lib/messages.js';
   // Default pop-up content for an entity: domain controls + history + attributes.
   import Icon from './Icon.svelte';
   import Slider from './Slider.svelte';
@@ -47,13 +49,13 @@
       {/if}
       <div class="lopts">
         {#if a.supported_color_modes?.includes('color_temp')}
-          <div class="lbl">Colour temperature</div>
+          <div class="lbl">{tr("Colour temperature")}</div>
           <div class="ct"><Slider value={a.color_temp_kelvin ?? a.min_color_temp_kelvin} min={a.min_color_temp_kelvin || 2000} max={a.max_color_temp_kelvin || 6500} step={50} color="linear-gradient(90deg,#ffa756,#fff,#9cc8ff)" onchange={(v) => lightSvc({ color_temp_kelvin: v })} /></div>
         {/if}
         {#if a.supported_color_modes?.some((m) => ['hs', 'rgb', 'rgbw', 'rgbww', 'xy'].includes(m))}
-          <div class="lbl">Colour</div>
+          <div class="lbl">{tr("Colour")}</div>
           <div class="sw">
-            {#each SWATCH as [hh, ss]}<button style="background:hsl({hh} {ss}% {ss ? 60 : 100}%)" aria-label="colour" onclick={() => lightSvc({ hs_color: [hh, ss] })}></button>{/each}
+            {#each SWATCH as [hh, ss]}<button style="background:hsl({hh} {ss}% {ss ? 60 : 100}%)" aria-label={tr("colour")} onclick={() => lightSvc({ hs_color: [hh, ss] })}></button>{/each}
           </div>
         {/if}
       </div>
@@ -78,14 +80,14 @@
   {/if}
 
   {#if numeric && (hist.series[entity]?.length || 0) > 1}
-    <div class="lbl">Last 24 hours</div>
+    <div class="lbl">{tr("Last 24 hours")}</div>
     <div class="hist"><Chart series={[{ points: hist.series[entity], color: 'var(--accent)' }]} hours={24} showAxis /></div>
   {/if}
 
   {#if attrs.length}
     <details>
-      <summary>Attributes</summary>
-      <dl>{#each attrs as [k, v]}<dt>{k.replace(/_/g, ' ')}</dt><dd>{String(v)}</dd>{/each}</dl>
+      <summary>{tr("Attributes")}</summary>
+      <dl>{#each attrs as [k, v]}<dt>{attrName(d, k, a.device_class) || k.replace(/_/g, ' ')}</dt><dd>{attrWord(d, k, v, a.device_class) || (typeof v === 'number' ? v.toLocaleString(locale()) : String(v))}</dd>{/each}</dl>
     </details>
   {/if}
 </div>

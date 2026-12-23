@@ -1,13 +1,14 @@
 <script module>
+  import { tr } from '../lib/messages.js';
   export const meta = {
-    type: 'alarm', name: 'Alarm panel', icon: 'mdi:shield-home', category: 'Controls',
+    type: 'alarm', get name() { return tr("Alarm panel"); }, icon: 'mdi:shield-home', category: 'Controls',
     size: { w: 300, h: 380 }, tap: 'none',
     defaults: { entity: '', keypad: true },
     fields: [
-      { key: 'entity', label: 'Alarm', type: 'entity', domain: 'alarm_control_panel' },
-      { key: 'name', label: 'Name', type: 'text' },
-      { key: 'keypad', label: 'Keypad', type: 'bool', hint: 'Shown anyway when the alarm needs a code.' },
-      { key: 'code_disarm', label: 'Always ask for a code to disarm', type: 'bool', hint: 'For alarms that don\'t say whether they need one. Home Assistant checks the code with the alarm.' },
+      { key: 'entity', get label() { return tr("Alarm"); }, type: 'entity', domain: 'alarm_control_panel' },
+      { key: 'name', get label() { return tr("Name"); }, type: 'text' },
+      { key: 'keypad', get label() { return tr("Keypad"); }, type: 'bool', get hint() { return tr("Shown anyway when the alarm needs a code."); } },
+      { key: 'code_disarm', get label() { return tr("Always ask for a code to disarm"); }, type: 'bool', get hint() { return tr("For alarms that don't say whether they need one. Home Assistant checks the code with the alarm."); } },
     ],
   };
 </script>
@@ -31,7 +32,7 @@
   const showPad = $derived(!!props.keypad || needDisarm || needArm);
   // Arm modes the alarm supports (home 1, away 2, night 4, vacation 32); all three when it doesn't say.
   const f = $derived(Number(a.supported_features) || 0);
-  const modes = $derived([['alarm_arm_home', 'Home', 1], ['alarm_arm_away', 'Away', 2], ['alarm_arm_night', 'Night', 4], ['alarm_arm_vacation', 'Vacation', 32]].filter(([, , bit]) => (f ? f & bit : bit !== 32)));
+  const modes = $derived([['alarm_arm_home', tr("Home"), 1], ['alarm_arm_away', tr("Away"), 2], ['alarm_arm_night', tr("Night"), 4], ['alarm_arm_vacation', tr("Vacation"), 32]].filter(([, , bit]) => (f ? f & bit : bit !== 32)));
   const go = (s) => {
     const need = s === 'alarm_disarm' ? needDisarm : needArm;
     if (need && !code) return;
@@ -48,14 +49,14 @@
   <div class="head"><Icon icon={armed ? 'mdi:shield-lock' : 'mdi:shield-off-outline'} size="1.8em" style="color:var(--ac)" />
     <div><div class="name">{t(props.name) || name(e)}</div><div class="state">{stateText(e)}</div></div></div>
   <div class="acts" data-stop>
-    {#if armed}<button disabled={needDisarm && !code} onclick={() => go('alarm_disarm')}>Disarm</button>
+    {#if armed}<button disabled={needDisarm && !code} onclick={() => go('alarm_disarm')}>{tr("Disarm")}</button>
     {:else}{#each modes as [svc, label] (svc)}<button disabled={needArm && !code} onclick={() => go(svc)}>{label}</button>{/each}{/if}
   </div>
   {#if showPad}
     {#if textCode}
-      <input class="codein" type="password" autocomplete="off" placeholder="Code" bind:value={code} data-stop />
+      <input class="codein" type="password" autocomplete="off" placeholder={tr("Code")} bind:value={code} data-stop />
     {:else}
-      <div class="code" class:hint={!code}>{'•'.repeat(code.length) || ((armed ? needDisarm : needArm) ? 'Enter the code' : ' ')}</div>
+      <div class="code" class:hint={!code}>{'•'.repeat(code.length) || ((armed ? needDisarm : needArm) ? tr("Enter the code") : ' ')}</div>
       <div class="pad" data-stop>
         {#each ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', '⌫'] as k}
           <button onclick={() => (k === 'C' ? (code = '') : k === '⌫' ? (code = code.slice(0, -1)) : (code += k))}>{k}</button>
