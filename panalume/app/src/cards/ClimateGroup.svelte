@@ -36,9 +36,9 @@
 
   const COLORS = { heating: '#ff8a4c', preheating: '#ff8a4c', cooling: '#4fb4ff', drying: '#ffc861', fan: '#5bd88f' };
   const MODE_COLOR = { heat: '#ff8a4c', cool: '#4fb4ff', heat_cool: '#b48cff', auto: '#5bd88f', dry: '#ffc861', fan_only: '#5bd88f', off: '#8a94a8' };
-  const MODE = $derived({ off: ['mdi:power', tr("Off")], heat: ['mdi:fire', tr("Heat")], cool: ['mdi:snowflake', tr("Cool")], auto: ['mdi:thermostat-auto', tr("Auto")], heat_cool: ['mdi:sun-snowflake-variant', tr("Heat/Cool")], dry: ['mdi:water-percent', tr("Dry")], fan_only: ['mdi:fan', tr("Fan")] });
+  const MODE = $derived({ off: ['mdi:power', tr("Off")], heat: ['mdi:fire', tr("Heat")], cool: ['mdi:snowflake', tr("Cool")], auto: ['mdi:thermostat-auto', tr("Auto")], heat_cool: ['mdi:sun-snowflake-variant', tr("Heat/Cool")], dry: ['mdi:water-percent', tr("Dry (climate)")], fan_only: ['mdi:fan', tr("Fan")] });
   const ORDER = ['off', 'heat', 'cool', 'heat_cool', 'auto', 'dry', 'fan_only'];
-  const ACTION = $derived({ heating: tr("Heating"), preheating: tr("Pre-heating"), cooling: tr("Cooling"), drying: tr("Drying"), fan: tr("Fan"), idle: tr("Idle"), off: tr("Off") });
+  const ACTION = $derived({ heating: tr("Heating"), preheating: tr("Pre-heating"), cooling: tr("Cooling"), drying: tr("Drying (climate)"), fan: tr("Fan"), idle: tr("Idle"), off: tr("Off") });
   const label = (m) => attrWord('climate', 'hvac_mode', m) || stateWord('climate', null, m) || MODE[m]?.[1] || m.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
 
   const units = $derived((props.entities || []).map((id) => states.get(id)).filter(Boolean));

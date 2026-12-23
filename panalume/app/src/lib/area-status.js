@@ -79,7 +79,7 @@ export function indicatorSummary(kind, ids, states, hideMissing = false) {
   if (allMissing === ids.length) return { text: tr("Unavailable"), active: false, missing: allMissing };
   if (!['lights', 'covers', 'windows', 'doors', 'motion', 'smoke'].includes(kind)) return { entity: entries[0], active: false, missing };
   const moving = kind === 'covers' ? entries.filter((e) => ['opening', 'closing'].includes(e?.state)).length : 0;
-  let text = kind === 'lights' ? tr("{active} on", { active }) : ['motion', 'smoke'].includes(kind) ? (active ? tr("Detected") : missing ? tr("0 detected") : tr("Clear")) : (active || missing || moving ? tr("{active} open", { active }) : tr("Closed"));
+  let text = kind === 'lights' ? tr("{active} on", { active, count: active }) : ['motion', 'smoke'].includes(kind) ? (active ? tr("Detected") : missing ? tr("0 detected") : tr("Clear")) : (active || missing || moving ? tr("{active} open", { active, count: active }) : tr("Closed"));
   if (moving) text += " " + tr("· {moving} moving", { moving });
   if (missing) text += " " + tr("· {missing} unavailable", { missing });
   return { text, active: active > 0 || moving > 0, missing };

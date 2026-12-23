@@ -76,7 +76,7 @@
   <div class="kpis">
     {#if show('power')}<div><b>{pin != null ? fixed(pin, 2) : '—'}</b><span>{tr("kW in")}</span></div>{/if}
     {#if show('heat')}<div class="heat"><b>{hout != null ? fixed(hout, 2) : '—'}</b><span>{tr("kW heat")}</span></div>{/if}
-    {#if props.flow && show('flow')}<div><b>{formatNumber(n(props.flow), 0)}°</b><span>{props.flow.includes('target') ? tr("target flow") : 'flow'}</span></div>{/if}
+    {#if props.flow && show('flow')}<div><b>{formatNumber(n(props.flow), 0)}°</b><span>{props.flow.includes('target') ? tr("target flow") : tr("flow")}</span></div>{/if}
     {#if props.scop && show('scop')}<div><b>{fixed(n(props.scop), 2) ?? '—'}</b><span>SCOP</span></div>{/if}
   </div>
   {#if show('chart')}<div class="chart">

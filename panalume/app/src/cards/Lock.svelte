@@ -38,7 +38,7 @@
   const canOpen = $derived(show('open') && !!e && ((e.attributes.supported_features || 0) & 1) === 1);
 
   const LOOK = $derived({
-    locked: [tr("Locked"), '#5bd88f'], unlocked: [tr("Unlocked"), '#ffb547'], open: [tr("Open"), '#ff8a4c'], opening: [tr("Opening…"), '#7aa2ff'],
+    locked: [tr("Locked"), '#5bd88f'], unlocked: [tr("Unlocked"), '#ffb547'], open: [tr("Open (state)"), '#ff8a4c'], opening: [tr("Opening…"), '#7aa2ff'],
     locking: [tr("Locking…"), '#7aa2ff'], unlocking: [tr("Unlocking…"), '#7aa2ff'], jammed: [tr("Jammed"), '#ff6b6b'], unavailable: [tr("Unavailable"), '#8a94a8'], unknown: [tr("Unknown"), '#8a94a8'],
   });
   const [label, color] = $derived(LOOK[st] || [st, '#8a94a8']);

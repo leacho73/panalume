@@ -219,7 +219,7 @@
       {/each}
     </div>
     {#if props.marker !== false}
-      <div class="home"><span class="dot"></span>{#if t(props.label) || !props.center}<span class="lbl">{t(props.label) || tr("Home")}</span>{/if}</div>
+      <div class="home"><span class="dot"></span>{#if t(props.label) || !props.center}<span class="lbl">{t(props.label) || tr("Home (location)")}</span>{/if}</div>
     {/if}
     </div>
     {#if show('time') && stamp}

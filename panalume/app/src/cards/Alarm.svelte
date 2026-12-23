@@ -32,7 +32,7 @@
   const showPad = $derived(!!props.keypad || needDisarm || needArm);
   // Arm modes the alarm supports (home 1, away 2, night 4, vacation 32); all three when it doesn't say.
   const f = $derived(Number(a.supported_features) || 0);
-  const modes = $derived([['alarm_arm_home', tr("Home"), 1], ['alarm_arm_away', tr("Away"), 2], ['alarm_arm_night', tr("Night"), 4], ['alarm_arm_vacation', tr("Vacation"), 32]].filter(([, , bit]) => (f ? f & bit : bit !== 32)));
+  const modes = $derived([['alarm_arm_home', tr("Home (presence)"), 1], ['alarm_arm_away', tr("Away"), 2], ['alarm_arm_night', tr("Night"), 4], ['alarm_arm_vacation', tr("Vacation"), 32]].filter(([, , bit]) => (f ? f & bit : bit !== 32)));
   const go = (s) => {
     const need = s === 'alarm_disarm' ? needDisarm : needArm;
     if (need && !code) return;

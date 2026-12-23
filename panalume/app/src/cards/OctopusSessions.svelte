@@ -120,7 +120,7 @@
   {#if props.show_history !== false && show('history')}
     <div class="hist"><span class="dim">{tr("Last 12 months:")}</span>
       {#each Object.entries(stats) as [kind, o]}
-        <div style="--c:{KIND[kind].color}"><Icon icon={KIND[kind].icon} size="1em" /> {o.n} {KIND[kind].plural}{#if o.points}{' · '}{formatNumber(o.points, 0)} {tr("pts")}{/if}</div>
+        <div style="--c:{KIND[kind].color}"><Icon icon={KIND[kind].icon} size="1em" /> {o.n} {KIND[kind].sessions(o.n)}{#if o.points}{' · '}{formatNumber(o.points, 0)} {tr("pts")}{/if}</div>
       {/each}
       {#if lastSaving}<div class="dim">{tr("Last saving:")} {day(lastSaving.start, now)}{lastSaving.points ? ` · ${lastSaving.points} pts` : ''}</div>{/if}
     </div>

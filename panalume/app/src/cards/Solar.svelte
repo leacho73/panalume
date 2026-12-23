@@ -92,7 +92,7 @@
 
   // Where the solar is going right now.
   const split = $derived.by(() => {
-    const parts = [[tr("House"), kw(props.to_house), '#7aa2ff'], [tr("Battery"), kw(props.to_battery), '#5bd88f'], [tr("Export"), kw(props.to_grid), '#c792ff']].filter((p) => p[1] != null && p[1] > 0.005);
+    const parts = [[tr("House"), kw(props.to_house), '#7aa2ff'], [tr("Battery"), kw(props.to_battery), '#5bd88f'], [tr("Export (energy)"), kw(props.to_grid), '#c792ff']].filter((p) => p[1] != null && p[1] > 0.005);
     const sum = parts.reduce((s, p) => s + p[1], 0);
     return sum > 0.01 ? parts.map(([n, v, c]) => ({ n, v, c, f: v / sum })) : [];
   });

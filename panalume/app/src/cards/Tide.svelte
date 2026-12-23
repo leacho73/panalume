@@ -191,7 +191,7 @@
   {#if !props.entity}
     <div class="none">{tr("Pick the tide sensor in the card's settings")}</div>
   {:else if !tides.length}
-    <div class="none">{tr("No tide times from")} {props.entity} {tr("yet")}</div>
+    <div class="none">{tr("No tide times from {entity} yet", { entity: props.entity })}</div>
   {:else}
     <div class="row">
       {#if show('now') && hNow != null}<div class="now"><b>{fmtH(hNow)}<small>{unit}</small></b><span>{tr("now")}</span></div>{/if}
@@ -217,7 +217,7 @@
     {#if show('graph')}
       <div class="graph" bind:clientWidth={gw} bind:clientHeight={gh}>
         {#if graph}
-          <svg width={gw} height={gh} role="img" aria-label="{tr("Tide graph for the next")} {days} {tr("days", { count: days })}">
+          <svg width={gw} height={gh} role="img" aria-label="{tr("Tide graph for the next {count} days", { count: days })}">
             <defs><linearGradient id="tg{uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fb4ff" stop-opacity=".45" /><stop offset="1" stop-color="#4fb4ff" stop-opacity=".04" /></linearGradient></defs>
             {#each graph.midnights as m}<line x1={m.x} x2={m.x} y1="0" y2={gh} class="mid" /><text x={m.x + 4} y="10" class="day">{m.label}</text>{/each}
             <path d={graph.area} fill="url(#tg{uid})" />

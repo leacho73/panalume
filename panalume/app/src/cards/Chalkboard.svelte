@@ -240,7 +240,7 @@
     <div class="tools" data-stop>
       {#if props.undo !== false}<button onclick={undo} disabled={!strokes.length} title={tr("Undo")} aria-label={tr("Undo")}><Icon icon="mdi:undo" size="1.1em" /></button>{/if}
       {#if props.export !== false}<button onclick={savePng} disabled={!strokes.length} title={tr("Save as PNG")} aria-label={tr("Save as PNG")}><Icon icon="mdi:download" size="1.1em" /></button>{/if}
-      <button class="clr" class:armed={clearArmed} onclick={clear} title={clearArmed ? tr("Tap again to clear") : tr("Erase")} aria-label={tr("Clear")}>
+      <button class="clr" class:armed={clearArmed} onclick={clear} title={clearArmed ? tr("Tap again to clear") : tr("Erase")} aria-label={tr("Clear (board)")}>
         <Icon icon={clearArmed ? 'mdi:check' : 'mdi:eraser'} size="1.1em" />{#if clearArmed}<span>{tr("Clear?")}</span>{/if}
       </button>
     </div>

@@ -52,13 +52,13 @@ export function formatNumber(v, digits) {
   return n.toLocaleString(locale(), { minimumFractionDigits: d, maximumFractionDigits: d });
 }
 
-const LABEL = { get on() { return tr("On"); }, get off() { return tr("Off"); }, get unavailable() { return tr("Unavailable"); }, get unknown() { return tr("Unknown"); }, get home() { return tr("Home"); }, get not_home() { return tr("Away"); }, get open() { return tr("Open"); }, get closed() { return tr("Closed"); }, get playing() { return tr("Playing"); }, get paused() { return tr("Paused"); }, get idle() { return tr("Idle"); }, get locked() { return tr("Locked"); }, get unlocked() { return tr("Unlocked"); }, get heat() { return tr("Heat"); }, get cool() { return tr("Cool"); }, get auto() { return tr("Auto"); }, get heat_cool() { return tr("Heat/Cool"); }, get dry() { return tr("Dry"); }, get fan_only() { return tr("Fan"); } };
+const LABEL = { get on() { return tr("On"); }, get off() { return tr("Off"); }, get unavailable() { return tr("Unavailable"); }, get unknown() { return tr("Unknown"); }, get home() { return tr("Home (presence)"); }, get not_home() { return tr("Away"); }, get open() { return tr("Open (state)"); }, get closed() { return tr("Closed"); }, get playing() { return tr("Playing"); }, get paused() { return tr("Paused"); }, get idle() { return tr("Idle"); }, get locked() { return tr("Locked"); }, get unlocked() { return tr("Unlocked"); }, get heat() { return tr("Heat"); }, get cool() { return tr("Cool"); }, get auto() { return tr("Auto"); }, get heat_cool() { return tr("Heat/Cool"); }, get dry() { return tr("Dry (climate)"); }, get fan_only() { return tr("Fan"); } };
 
 // Binary sensor states in Home Assistant's own words, by device class.
-const OPEN = ['Open', 'Closed'], DETECT = ['Detected', 'Clear'];
+const OPEN = ['Open (state)', 'Closed'], DETECT = ['Detected', 'Clear'];
 const BINARY = {
   door: OPEN, window: OPEN, opening: OPEN, garage_door: OPEN,
-  motion: DETECT, occupancy: DETECT, presence: ['Home', 'Away'], smoke: DETECT, gas: DETECT, carbon_monoxide: DETECT, sound: DETECT, vibration: DETECT, tamper: DETECT,
+  motion: DETECT, occupancy: DETECT, presence: ['Home (presence)', 'Away'], smoke: DETECT, gas: DETECT, carbon_monoxide: DETECT, sound: DETECT, vibration: DETECT, tamper: DETECT,
   moisture: ['Wet', 'Dry'], lock: ['Unlocked', 'Locked'], plug: ['Plugged in', 'Unplugged'], connectivity: ['Connected', 'Disconnected'],
   battery: ['Low', 'Normal'], battery_charging: ['Charging', 'Not charging'], problem: ['Problem', 'OK'], safety: ['Unsafe', 'Safe'],
   cold: ['Cold', 'Normal'], heat: ['Hot', 'Normal'], light: ['Light', 'No light'], moving: ['Moving', 'Not moving'], power: ['Power', 'No power'],

@@ -63,18 +63,18 @@
     .toLocaleTimeString(locale(), { hour: props.hour12 ? 'numeric' : '2-digit', minute: '2-digit', hour12: !!props.hour12 });
   const hoursText = (min, short) => {
     const hh = Math.floor(min / 60), mm = min % 60;
-    if (mm === 0 || mm === 30) return `${hh}${mm ? '½' : ''}${short ? ' h' : ' ' + tr('hours')}`;
+    if (mm === 0 || mm === 30) return `${hh}${mm ? '½' : ''}${short ? ' h' : ' ' + tr('hours', { count: min / 60 })}`;
     return `${hh}h ${mm}m`;
   };
   const words = (p) => ({
-    evenings: { title: tr("Evenings get lighter"), label: [tr("Lighter"), 'evenings'], icon: 'mdi:weather-sunset-down', detail: tr("Sunsets stop getting earlier, before the shortest day.") },
-    grow: { title: tr("Days start growing"), label: [tr("Days"), 'grow'], icon: 'mdi:trending-up', detail: tr("The shortest day. Every day after it is longer.") },
-    'sun-returns': { title: tr("The sun returns"), label: [tr("Sun"), 'returns'], icon: 'mdi:weather-sunset-up', detail: tr("First sunrise after the polar night.") },
-    mornings: { title: tr("Mornings get lighter"), label: [tr("Lighter"), 'mornings'], icon: 'mdi:weather-sunset-up', detail: tr("Sunrises stop getting later.") },
+    evenings: { title: tr("Evenings get lighter"), label: tr("Lighter\nevenings").split('\n'), icon: 'mdi:weather-sunset-down', detail: tr("Sunsets stop getting earlier, before the shortest day.") },
+    grow: { title: tr("Days start growing"), label: tr("Days\ngrow").split('\n'), icon: 'mdi:trending-up', detail: tr("The shortest day. Every day after it is longer.") },
+    'sun-returns': { title: tr("The sun returns"), label: tr("Sun\nreturns").split('\n'), icon: 'mdi:weather-sunset-up', detail: tr("First sunrise after the polar night.") },
+    mornings: { title: tr("Mornings get lighter"), label: tr("Lighter\nmornings").split('\n'), icon: 'mdi:weather-sunset-up', detail: tr("Sunrises stop getting later.") },
     sunset: { title: tr("Sunset after {value1}", { value1: clockText(p.minutes) }), label: [tr("Sunset"), clockText(p.minutes)], icon: 'mdi:weather-sunset-down', detail: tr("Daylight after a normal working day.") },
-    bearable: { title: tr("{value1} of light", { value1: hoursText(p.minutes) }), label: [tr("{value1} of", { value1: hoursText(p.minutes, true) }), 'light'], icon: 'mdi:white-balance-sunny', detail: tr("Back above your bearable day length.") },
-    equal: { title: tr("Day longer than night"), label: [tr("Day beats"), 'night'], icon: 'mdi:circle-half-full', detail: tr("More light than dark until autumn.") },
-    longest: { title: tr("Longest day"), label: [tr("Longest"), 'day'], icon: 'mdi:weather-sunny', detail: tr("The top of the year.") },
+    bearable: { title: tr("{value1} of light", { value1: hoursText(p.minutes) }), label: tr("{value1} of\nlight", { value1: hoursText(p.minutes, true) }).split('\n'), icon: 'mdi:white-balance-sunny', detail: tr("Back above your bearable day length.") },
+    equal: { title: tr("Day longer than night"), label: tr("Day beats\nnight").split('\n'), icon: 'mdi:circle-half-full', detail: tr("More light than dark until autumn.") },
+    longest: { title: tr("Longest day"), label: tr("Longest\nday").split('\n'), icon: 'mdi:weather-sunny', detail: tr("The top of the year.") },
   })[p.kind];
 
   const date = (d) => new Date(d).toLocaleDateString(locale(), { day: 'numeric', month: 'short' });

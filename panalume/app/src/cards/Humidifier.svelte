@@ -38,7 +38,7 @@
   const action = $derived(a.action || (off ? 'off' : 'idle'));
   const modes = $derived(Array.isArray(a.available_modes) ? a.available_modes : []);
   const color = $derived(off ? '#8a94a8' : dry ? '#ffc861' : '#4fb4ff');
-  const ACTION = $derived({ humidifying: ['mdi:water-plus', tr("Humidifying")], drying: ['mdi:water-minus', tr("Drying")], idle: ['mdi:pause-circle-outline', tr("Idle")], off: ['mdi:power', tr("Off")] });
+  const ACTION = $derived({ humidifying: ['mdi:water-plus', tr("Humidifying")], drying: ['mdi:water-minus', tr("Drying (climate)")], idle: ['mdi:pause-circle-outline', tr("Idle")], off: ['mdi:power', tr("Off")] });
   const MODE = { auto: 'mdi:refresh-auto', sleep: 'mdi:power-sleep', eco: 'mdi:leaf', boost: 'mdi:rocket-launch', comfort: 'mdi:sofa', home: 'mdi:home', away: 'mdi:account-arrow-right', baby: 'mdi:baby-carriage', normal: 'mdi:water-percent', low: 'mdi:fan-speed-1', medium: 'mdi:fan-speed-2', mid: 'mdi:fan-speed-2', high: 'mdi:fan-speed-3' };
   const modeLabel = (m) => attrWord('humidifier', 'mode', m) || String(m).replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
   const actLabel = $derived(attrWord('humidifier', 'action', action) || ACTION[action]?.[1] || stateWord('humidifier', null, e?.state) || action);

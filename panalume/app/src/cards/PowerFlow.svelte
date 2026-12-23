@@ -4,7 +4,7 @@
     type: 'powerflow', get name() { return tr("Power flow"); }, icon: 'mdi:home-lightning-bolt', category: 'Energy',
     size: { w: 340, h: 340 }, tap: 'none',
     defaults: { unit: 'W' },
-    sections: [{ key: 'solar', get label() { return tr("Solar"); }, section: 'solar' }, { key: 'grid', get label() { return tr("Grid"); }, section: 'grid' }, { key: 'battery', get label() { return tr("Battery"); }, section: 'battery' }, { key: 'aux', get label() { return tr("Generator"); }, section: 'aux' }, { key: 'ev', get label() { return tr("EV"); }, section: 'ev' }, { key: 'home', get label() { return tr("Home"); }, section: 'home' }, { key: 'appliances', get label() { return tr("Appliances"); }, section: 'appliances' }, { key: 'flows', get label() { return tr("Flow lines"); } }],
+    sections: [{ key: 'solar', get label() { return tr("Solar"); }, section: 'solar' }, { key: 'grid', get label() { return tr("Grid"); }, section: 'grid' }, { key: 'battery', get label() { return tr("Battery"); }, section: 'battery' }, { key: 'aux', get label() { return tr("Generator"); }, section: 'aux' }, { key: 'ev', get label() { return tr("EV"); }, section: 'ev' }, { key: 'home', get label() { return tr("Home (location)"); }, section: 'home' }, { key: 'appliances', get label() { return tr("Appliances"); }, section: 'appliances' }, { key: 'flows', get label() { return tr("Flow lines"); } }],
     fields: [
       { key: 'solar', get label() { return tr("Solar power"); }, type: 'entity', domain: 'sensor' },
       { key: 'grid', get label() { return tr("Grid power (+import / −export)"); }, type: 'entity', domain: 'sensor' },
@@ -119,9 +119,9 @@
     </div>
   {/snippet}
   {#if show('solar')}{#each solars as x (x.key)}{@render node(x.key, 'mdi:solar-power', x.label, x.w, C.solar)}{/each}{/if}
-  {#if props.grid && show('grid')}{@render node('grid', 'mdi:transmission-tower', grid < 0 ? tr("Export") : tr("Grid"), grid, grid < 0 ? C.exp : C.grid)}{/if}
+  {#if props.grid && show('grid')}{@render node('grid', 'mdi:transmission-tower', grid < 0 ? tr("Export (energy)") : tr("Grid"), grid, grid < 0 ? C.exp : C.grid)}{/if}
   {#if auxOn}{@render node('aux', t(props.aux_icon) || 'mdi:generator-stationary', t(props.aux_label) || tr("Generator"), aux, C.aux, auxEnergy)}{/if}
-  {#if show('home')}{@render node('home', 'mdi:home', tr("Home"), home, C.home)}{/if}
+  {#if show('home')}{@render node('home', 'mdi:home', tr("Home (location)"), home, C.home)}{/if}
   {#if show('battery')}{#each batts as x (x.key)}{@render node(x.key, 'mdi:home-battery', x.label ? x.label : x.w < 0 ? tr("Charging") : tr("Battery"), x.w, C.batt, x.soc)}{/each}{/if}
   {#if props.ev && show('ev')}{@render node('ev', 'mdi:car-electric', t(props.ev_label) || 'EV', ev, C.ev)}{/if}
   {#each appliances as x (x.key)}{@render node(x.key, x.icon, x.label, x.w, x.color, '', true)}{/each}

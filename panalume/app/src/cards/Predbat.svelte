@@ -50,8 +50,8 @@
 
   const KINDS = $derived({
     charge: { label: tr("Charge"), icon: 'mdi:battery-charging', color: '#3aee85' },
-    export: { label: tr("Export"), icon: 'mdi:transmission-tower-export', color: '#ffd24a' },
-    hold: { label: tr("Hold"), icon: 'mdi:battery-lock', color: '#7aa2ff' },
+    export: { label: tr("Export (energy)"), icon: 'mdi:transmission-tower-export', color: '#ffd24a' },
+    hold: { label: tr("Hold (battery)"), icon: 'mdi:battery-lock', color: '#7aa2ff' },
     demand: { label: tr("Demand"), icon: 'mdi:home-lightning-bolt', color: '#8a94a8' },
   });
   const kindOf = (s = '') => (/exp/i.test(s) ? 'export' : /frz|freeze|hold/i.test(s) ? 'hold' : /chrg|charg/i.test(s) ? 'charge' : 'demand');

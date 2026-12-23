@@ -16,7 +16,7 @@
       export_prev: find(/^sensor\.octopus_energy_electricity_.+_export_previous_accumulative_cost$/),
       solar_kwh: find(/^sensor\.myenergi_hub_.+_generated_today/),
     }),
-    sections: [{ key: 'cost', get label() { return tr("Cost"); }, section: 'cost' }, { key: 'kwh', label: 'kWh' }, { key: 'avg', get label() { return tr("Avg rate"); } }, { key: 'export', get label() { return tr("Export"); } }, { key: 'solar', get label() { return tr("Solar"); } }, { key: 'yesterday', get label() { return tr("Yesterday"); } }, { key: 'split', get label() { return tr("Peak / off-peak bar"); } }, { key: 'chart', get label() { return tr("Half-hourly chart"); } }],
+    sections: [{ key: 'cost', get label() { return tr("Cost"); }, section: 'cost' }, { key: 'kwh', label: 'kWh' }, { key: 'avg', get label() { return tr("Avg rate"); } }, { key: 'export', get label() { return tr("Export (energy)"); } }, { key: 'solar', get label() { return tr("Solar"); } }, { key: 'yesterday', get label() { return tr("Yesterday"); } }, { key: 'split', get label() { return tr("Peak / off-peak bar"); } }, { key: 'chart', get label() { return tr("Half-hourly chart"); } }],
     fields: [
       { key: 'title', get label() { return tr("Title"); }, type: 'text' },
       { key: 'cost', get label() { return tr("Accumulative cost (today)"); }, type: 'entity', domain: 'sensor' },

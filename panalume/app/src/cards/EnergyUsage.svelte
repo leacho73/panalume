@@ -238,7 +238,7 @@
     {/if}
     {#if show('legend')}
       <div class="hr lg">
-        {#each [['grid', tr("Grid")], ['solar', tr("Solar")], ['battery', tr("From battery")], ['export', tr("Export")], ['charge', tr("To battery")]] as [k, l]}<span><i style="background:{C[k]}"></i>{l}</span>{/each}
+        {#each [['grid', tr("Grid")], ['solar', tr("Solar")], ['battery', tr("From battery")], ['export', tr("Export (energy)")], ['charge', tr("To battery")]] as [k, l]}<span><i style="background:{C[k]}"></i>{l}</span>{/each}
         {#if show('prices') && ratePts.length > 1}<span><i style="background:#ffd24a;height:2px"></i>{tr("price paid")}</span>{/if}
       </div>
     {/if}

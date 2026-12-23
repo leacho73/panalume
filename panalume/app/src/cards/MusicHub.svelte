@@ -8,7 +8,7 @@
     size: { w: 420, h: 320 }, tap: 'none', hold: 'none',
     defaults: { players: [], max: 6, show_volume: true, artwork: false },
     sections: [
-      { key: 'now', get label() { return tr("Now playing"); } }, { key: 'art', get label() { return tr("Cover"); } },
+      { key: 'now', get label() { return tr("Now playing"); } }, { key: 'art', get label() { return tr("Cover (album)"); } },
       { key: 'players', get label() { return tr("Players"); } }, { key: 'volume', get label() { return tr("Volume"); } },
     ],
     watch: (p) => p.players || [],

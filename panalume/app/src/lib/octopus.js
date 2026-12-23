@@ -73,10 +73,10 @@ export function sessions({ saving, powerdown, powerup, free }) {
 }
 
 export const KIND = {
-  saving: { get label() { return tr("Saving Session"); }, get plural() { return tr("saving sessions"); }, icon: 'mdi:piggy-bank', color: '#ff7a90', service: 'join_octoplus_saving_session_event' },
-  powerdown: { get label() { return tr("Power Down"); }, plural: 'power-downs', icon: 'mdi:arrow-down-bold-circle', color: '#ff9f43', service: 'join_octoplus_power_down_session_event' },
-  powerup: { get label() { return tr("Power Up"); }, plural: 'power-ups', icon: 'mdi:arrow-up-bold-circle', color: '#5bd88f' },
-  free: { get label() { return tr("Free Electricity"); }, get plural() { return tr("free sessions"); }, icon: 'mdi:gift', color: '#4fd1d9' },
+  saving: { get label() { return tr("Saving Session"); }, sessions(count) { return tr("saving sessions", { count }); }, icon: 'mdi:piggy-bank', color: '#ff7a90', service: 'join_octoplus_saving_session_event' },
+  powerdown: { get label() { return tr("Power Down"); }, sessions(count) { return tr("power-downs", { count }); }, icon: 'mdi:arrow-down-bold-circle', color: '#ff9f43', service: 'join_octoplus_power_down_session_event' },
+  powerup: { get label() { return tr("Power Up"); }, sessions(count) { return tr("power-ups", { count }); }, icon: 'mdi:arrow-up-bold-circle', color: '#5bd88f' },
+  free: { get label() { return tr("Free Electricity"); }, sessions(count) { return tr("free sessions", { count }); }, icon: 'mdi:gift', color: '#4fd1d9' },
   dispatch: { get label() { return tr("Intelligent dispatch"); }, icon: 'mdi:ev-station', color: '#b48cff' },
 };
 

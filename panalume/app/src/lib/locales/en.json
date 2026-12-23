@@ -28,9 +28,9 @@
     "one": "({count} photo)",
     "other": "({count} photos)"
   },
-  "Switched \u2014 {count} settings had no match on that device": {
-    "one": "Switched \u2014 {count} setting had no match on that device",
-    "other": "Switched \u2014 {count} settings had no match on that device"
+  "Switched — {count} settings had no match on that device": {
+    "one": "Switched — {count} setting had no match on that device",
+    "other": "Switched — {count} settings had no match on that device"
   },
   "Added {area} with {count} cards": {
     "one": "Added {area} with {count} card",
@@ -71,5 +71,50 @@
   "{count} more chips than the card has room for": {
     "one": "{count} more chip than the card has room for",
     "other": "{count} more chips than the card has room for"
+  },
+  "Cover (album)": "Cover",
+  "Clear (board)": "Clear",
+  "Hold (battery)": "Hold",
+  "Home (location)": "Home",
+  "Home (presence)": "Home",
+  "Open (state)": "Open",
+  "Export (energy)": "Export",
+  "Dry (climate)": "Dry",
+  "Drying (climate)": "Drying",
+  "{active} on": {
+    "one": "{active} on",
+    "other": "{active} on"
+  },
+  "{active} open": {
+    "one": "{active} open",
+    "other": "{active} open"
+  },
+  "{value1} delivered": {
+    "one": "{value1} delivered",
+    "other": "{value1} delivered"
+  },
+  "Tide graph for the next {count} days": {
+    "one": "Tide graph for the next day",
+    "other": "Tide graph for the next {count} days"
+  },
+  "saving sessions": {
+    "one": "saving session",
+    "other": "saving sessions"
+  },
+  "free sessions": {
+    "one": "free session",
+    "other": "free sessions"
+  },
+  "power-ups": {
+    "one": "power-up",
+    "other": "power-ups"
+  },
+  "power-downs": {
+    "one": "power-down",
+    "other": "power-downs"
+  },
+  "hours": {
+    "one": "hour",
+    "other": "hours"
   }
 }

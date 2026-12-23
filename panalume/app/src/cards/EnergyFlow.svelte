@@ -140,7 +140,7 @@
 
   // Flow chart: sources on the left, where it goes on the right.
   const SRC = $derived([['s', tr("Solar"), C.solar], ['b', tr("Battery"), C.batt], ['g', tr("Grid"), C.grid]]);
-  const DST = $derived([['h', tr("House"), C.house], ['b', tr("Battery"), C.batt], ['g', tr("Export"), C.exp]]);
+  const DST = $derived([['h', tr("House"), C.house], ['b', tr("Battery"), C.batt], ['g', tr("Export (energy)"), C.exp]]);
   let cw = $state(400), ch = $state(160);
   const BAR = 8, GAP = 8;
   const chart = $derived.by(() => {

@@ -122,7 +122,7 @@
               <div class="row">
                 <Icon icon={r.k === 'amazon' ? 'mdi:package-variant-closed' : 'mdi:truck-delivery-outline'} size="1em" />
                 <span class="cn">{r.label}</span>
-                <span class="cv">{[r.coming && tr("{value1} coming", { value1: r.coming }), r.done && tr("{value1} delivered", { value1: r.done }), r.hub && tr("{value1} at a locker", { value1: r.hub })].filter(Boolean).join(' · ')}</span>
+                <span class="cv">{[r.coming && tr("{value1} coming", { value1: r.coming }), r.done && tr("{value1} delivered", { value1: r.done, count: r.done }), r.hub && tr("{value1} at a locker", { value1: r.hub })].filter(Boolean).join(' · ')}</span>
               </div>
             {/each}
           </div>

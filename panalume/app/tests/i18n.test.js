@@ -106,3 +106,25 @@ test('Spanish covers literal tr calls in Svelte components and helpers', () => {
   }
   assert.deepEqual([...missing], []);
 });
+
+test('Spanish separates actions, states, and domain-specific labels', () => {
+  const cases = [
+    ['Open', 'Abrir'], ['Open (state)', 'Abierto'], ['Cover', 'Persiana'], ['Cover (album)', 'Carátula'],
+    ['Clear', 'Sin detecciones'], ['Clear (board)', 'Borrar'], ['Export', 'Exportar'], ['Export (energy)', 'Vertido'],
+    ['Home', 'Inicio'], ['Home (presence)', 'En casa'], ['Home (location)', 'Casa'],
+    ['Dry', 'Seco'], ['Dry (climate)', 'Deshumidificar'], ['Hold', 'Mantener pulsado'], ['Hold (battery)', 'Mantener carga'],
+  ];
+  for (const [key] of cases) assert.equal(tr(key), key.split(' (')[0]);
+  detectLanguage('es');
+  for (const [key, expected] of cases) assert.equal(tr(key), expected);
+  assert.equal(tr('Day beats\nnight'), 'Más día\nque noche');
+  assert.equal(tr('No tide times from {entity} yet', { entity: 'sensor.Home' }), 'Aún no hay horarios de mareas de sensor.Home');
+});
+
+test('Spanish agrees with counts on area indicators and deliveries', () => {
+  detectLanguage('es');
+  assert.equal(tr('{active} open', { active: 1, count: 1 }), '1 abierta');
+  assert.equal(tr('{active} on', { active: 1, count: 1 }), '1 encendida');
+  assert.equal(tr('{active} on', { active: 2, count: 2 }), '2 encendidas');
+  assert.equal(tr('{value1} delivered', { value1: 1, count: 1 }), '1 entregado');
+});
