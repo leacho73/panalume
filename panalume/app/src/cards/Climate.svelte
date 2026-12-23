@@ -144,7 +144,7 @@
             <div class="tgt">{formatNumber(cur, 1)}<small>{unit}</small></div>
             <div class="now">{tr("Current")}</div>
           {:else}
-            <div class="tgt" class:pending={pending != null}>{off ? tr("Off") : shown != null ? formatNumber(shown, step < 1 ? 1 : 0) : '—'}{#if !off && shown != null}<small>{unit}</small>{/if}</div>
+            <div class="tgt" class:pending={pending != null}>{off ? tr("Off (compact)") : shown != null ? formatNumber(shown, step < 1 ? 1 : 0) : '—'}{#if !off && shown != null}<small>{unit}</small>{/if}</div>
             {#if show('current') && cur != null}<div class="now">{tr("Now")} {formatNumber(cur, 1)}{unit}</div>{/if}
           {/if}
         </div>

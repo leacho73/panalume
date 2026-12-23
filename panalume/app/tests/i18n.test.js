@@ -33,6 +33,13 @@ test('English fallback, regional detection and manual override', () => {
   assert.equal(locale(), 'en');
 });
 
+test('the thermostat dial has a short label independent of the full state', () => {
+  assert.equal(tr('Off (compact)'), 'Off');
+  detectLanguage('es');
+  assert.equal(tr('Off (compact)'), 'OFF');
+  assert.equal(tr('Off'), 'Apagado');
+});
+
 test('plural selection, English fallback and literal user values', () => {
   const name = 'Home $& {count}';
   assert.equal(tr('{count} cards', { count: 1 }), '1 card');
@@ -71,7 +78,10 @@ test('Spanish keeps English interpolation fields and plural forms', () => {
       assert.deepEqual(fields(text), fields(en[key][form] || en[key].other), key);
     }
   }
-  for (const key of Object.keys(en)) assert.ok(es[key]?.one && es[key]?.other, key);
+  for (const [key, message] of Object.entries(en)) {
+    if (typeof message === 'string') assert.equal(typeof es[key], 'string', key);
+    else assert.ok(es[key]?.one && es[key]?.other, key);
+  }
 });
 
 test('Spanish covers literal tr calls in Svelte components and helpers', () => {
