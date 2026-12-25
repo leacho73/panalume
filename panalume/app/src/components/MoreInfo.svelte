@@ -92,7 +92,7 @@
 
 <style>
   .mi { display: flex; flex-direction: column; gap: 16px; --pad: 0px; }
-  .hd { display: flex; align-items: center; gap: 14px; }
+  .hd { display: flex; align-items: center; gap: 14px; padding-right: 38px; } /* room for the pop-up's close button */
   .ic { color: var(--muted); }
   .t { flex: 1; min-width: 0; }
   .n { font-size: 1.25em; font-weight: 600; }
