@@ -1,4 +1,5 @@
 <script module>
+  import { tr } from '../lib/messages.js';
   import { renderTemplate } from '../lib/ha.svelte.js';
 
   // Hue scenes are scene.* entities with a group_name. One live template (shared
@@ -8,22 +9,22 @@
   const sceneIds = () => String(renderTemplate(SCENES) || '').split(',').filter((id) => id.startsWith('scene.'));
 
   export const meta = {
-    type: 'hue-light', name: 'Hue light (scenes)', icon: 'mdi:lightbulb-group', category: 'Controls',
+    type: 'hue-light', get name() { return tr("Hue light (scenes)"); }, icon: 'mdi:lightbulb-group', category: 'Controls',
     size: { w: 300, h: 170 }, tap: 'toggle', hold: 'more-info',
     defaults: { entity: '', dynamic: true },
     watch: () => sceneIds(),
     sections: [
-      { key: 'brightness', label: 'Brightness slider' }, { key: 'temp', label: 'Warm / cool' }, { key: 'scenes', label: 'Hue scenes' },
-      { key: 'state', label: 'State text' }, { key: 'members', label: 'Group count' }, { key: 'glow', label: 'Glow' },
+      { key: 'brightness', get label() { return tr("Brightness slider"); } }, { key: 'temp', get label() { return tr("Warm / cool"); } }, { key: 'scenes', get label() { return tr("Hue scenes"); } },
+      { key: 'state', get label() { return tr("State text"); } }, { key: 'members', get label() { return tr("Group count"); } }, { key: 'glow', get label() { return tr("Glow"); } },
     ],
     fields: [
-      { key: 'entity', label: 'Hue room / zone light', type: 'entity', domain: 'light' },
-      { key: 'name', label: 'Name', type: 'text' },
-      { key: 'icon', label: 'Icon', type: 'icon' },
-      { key: 'simple_off', label: 'Simple when off', type: 'bool', hint: "When the light's off the card shows just its name, icon and scenes (tap to turn it on); the rest appears once it's on." },
-      { key: 'dynamic', label: 'Play dynamic scenes animated', type: 'bool' },
-      { key: 'sceneList', label: 'Scenes to show, in this order (leave empty to show all of the room\'s scenes)', type: 'entities', domain: 'scene', section: 'scenes' },
-      { key: 'group', label: 'Hue room / zone name for the scenes (blank = the light\'s own name)', type: 'text', section: 'scenes' },
+      { key: 'entity', get label() { return tr("Hue room / zone light"); }, type: 'entity', domain: 'light' },
+      { key: 'name', get label() { return tr("Name"); }, type: 'text' },
+      { key: 'icon', get label() { return tr("Icon"); }, type: 'icon' },
+      { key: 'simple_off', get label() { return tr("Simple when off"); }, type: 'bool', get hint() { return tr("When the light's off the card shows just its name, icon and scenes (tap to turn it on); the rest appears once it's on."); } },
+      { key: 'dynamic', get label() { return tr("Play dynamic scenes animated"); }, type: 'bool' },
+      { key: 'sceneList', get label() { return tr("Scenes to show, in this order (leave empty to show all of the room's scenes)"); }, type: 'entities', domain: 'scene', section: 'scenes' },
+      { key: 'group', get label() { return tr("Hue room / zone name for the scenes (blank = the light's own name)"); }, type: 'text', section: 'scenes' },
     ],
   };
 
@@ -133,15 +134,15 @@
 <div class="light" class:simple={props.simple_off && !on} class:on class:compact style="--lc:{color}">
   {#if show('glow')}<div class="glow" style="opacity:{on ? 0.25 + (pct / 100) * 0.75 : 0}"></div>{/if}
   <div class="top">
-    <button class="ic" data-stop onclick={() => e && toggle(e)} aria-label="Toggle">
+    <button class="ic" data-stop onclick={() => e && toggle(e)} aria-label={tr("Toggle")}>
       <Icon icon={t(props.icon) || entityIcon(e)} size="1.5em" />
     </button>
     <div class="txt">
       <div class="name">{t(props.name) || name(e)}</div>
       {#if show('state')}
         <div class="state">
-          {on ? (dimmable ? `${pct}%` : stateWord('light', null, 'on') || 'On') : e?.state === 'off' ? stateWord('light', null, 'off') || 'Off' : e?.state || '—'}
-          {#if show('members') && members}<span class="mem">{' · '}{membersOn}/{members.length} on</span>{/if}
+          {on ? (dimmable ? `${pct}%` : stateWord('light', null, 'on') || tr("On")) : e?.state === 'off' ? stateWord('light', null, 'off') || tr("Off") : e?.state || '—'}
+          {#if show('members') && members}<span class="mem">{' · '}{membersOn}/{members.length} {tr("on")}</span>{/if}
         </div>
       {/if}
     </div>
@@ -150,16 +151,16 @@
   {#if dimmable && show('brightness')}
     <div class="bri">
       <Slider value={pct} min={1} max={100} color={canMix ? 'linear-gradient(90deg, color-mix(in srgb, var(--lc) 45%, transparent), var(--lc))' : 'var(--lc)'} height={compact ? 34 : 42}
-        label={on ? '' : 'Off'} unit="%" onchange={(v) => svc({ brightness_pct: v })} />
+        label={on ? '' : tr("Off")} unit="%" onchange={(v) => svc({ brightness_pct: v })} />
     </div>
   {/if}
 
   {#if !compact && ((hasTemp && show('temp')) || showScenes)}
     <div class="quick" data-stop>
       {#if hasTemp && show('temp')}
-        <button class="ct warm" title="Warm" onclick={() => svc({ color_temp_kelvin: a.min_color_temp_kelvin || 2700 })}></button>
-        <button class="ct neutral" title="Neutral" onclick={() => svc({ color_temp_kelvin: 4000 })}></button>
-        <button class="ct cool" title="Cool" onclick={() => svc({ color_temp_kelvin: a.max_color_temp_kelvin || 6500 })}></button>
+        <button class="ct warm" title={tr("Warm")} onclick={() => svc({ color_temp_kelvin: a.min_color_temp_kelvin || 2700 })}></button>
+        <button class="ct neutral" title={tr("Neutral")} onclick={() => svc({ color_temp_kelvin: 4000 })}></button>
+        <button class="ct cool" title={tr("Cool")} onclick={() => svc({ color_temp_kelvin: a.max_color_temp_kelvin || 6500 })}></button>
       {/if}
       {#if showScenes}
         {#if hasTemp && show('temp')}<span class="sep"></span>{/if}
@@ -172,7 +173,7 @@
             {/each}
           </div>
         {:else if loaded && !picked.length}
-          <span class="none">No Hue scenes for “{group}”</span>
+          <span class="none">{tr("No Hue scenes for “")}{group}”</span>
         {/if}
       {/if}
     </div>

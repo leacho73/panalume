@@ -1,8 +1,9 @@
 <script module>
+  import { tr, locale } from '../lib/messages.js';
   import { states } from '../lib/ha.svelte.js';
 
   export const meta = {
-    type: 'upcoming', name: 'Upcoming media', icon: 'mdi:movie-open-star', category: 'Media',
+    type: 'upcoming', get name() { return tr("Upcoming media"); }, icon: 'mdi:movie-open-star', category: 'Media',
     size: { w: 520, h: 360 }, tap: 'none',
     defaults: { title: '', entities: [], layout: 'list', days: 30, max: 6, show_source: true, show_rating: true, release: true },
     // Sensors from the Upcoming Media integration: their items live in the data attribute.
@@ -13,14 +14,14 @@
         .slice(0, 2),
     }),
     fields: [
-      { key: 'title', label: 'Title', type: 'text' },
-      { key: 'entities', label: 'Upcoming media sensors', type: 'entities', domain: 'sensor', hint: 'From the Upcoming Media integration: Sonarr, Radarr, Lidarr or Readarr. Add several to mix film and TV in one card.' },
-      { key: 'layout', label: 'Layout', type: 'select', options: [{ value: 'list', label: 'List' }, { value: 'posters', label: 'Posters (pictures load from the internet, e.g. TMDB)' }] },
-      { key: 'days', label: 'Days ahead', type: 'number' },
-      { key: 'max', label: 'Most items shown', type: 'number' },
-      { key: 'show_source', label: 'Where it comes from (Sonarr / Radarr)', type: 'bool' },
-      { key: 'show_rating', label: 'Rating', type: 'bool' },
-      { key: 'release', label: 'How it is released (in cinemas, online, on disc)', type: 'bool', hint: 'Uses the release text the integration publishes: “Available Online”, “In Cinemas”, or the air day and time.' },
+      { key: 'title', get label() { return tr("Title"); }, type: 'text' },
+      { key: 'entities', get label() { return tr("Upcoming media sensors"); }, type: 'entities', domain: 'sensor', get hint() { return tr("From the Upcoming Media integration: Sonarr, Radarr, Lidarr or Readarr. Add several to mix film and TV in one card."); } },
+      { key: 'layout', get label() { return tr("Layout"); }, type: 'select', options: [{ value: 'list', get label() { return tr("List"); } }, { value: 'posters', get label() { return tr("Posters (pictures load from the internet, e.g. TMDB)"); } }] },
+      { key: 'days', get label() { return tr("Days ahead"); }, type: 'number' },
+      { key: 'max', get label() { return tr("Most items shown"); }, type: 'number' },
+      { key: 'show_source', get label() { return tr("Where it comes from (Sonarr / Radarr)"); }, type: 'bool' },
+      { key: 'show_rating', get label() { return tr("Rating"); }, type: 'bool' },
+      { key: 'release', get label() { return tr("How it is released (in cinemas, online, on disc)"); }, type: 'bool', get hint() { return tr("Uses the release text the integration publishes: “Available Online”, “In Cinemas”, or the air day and time."); } },
     ],
   };
 </script>
@@ -49,7 +50,7 @@
     const key = Object.keys(SOURCES).find((k) => id.toLowerCase().includes(k));
     if (key) return SOURCES[key];
     const friend = String(e?.attributes?.friendly_name || '').replace(/\bupcoming\b.*$/i, '').trim();
-    return { name: friend || 'Upcoming', color: 'var(--accent)' };
+    return { name: friend || tr("Upcoming"), color: 'var(--accent)' };
   }
 
   // Films are listed at midnight UTC, so their day is the UTC day; episodes
@@ -107,12 +108,12 @@
     if (!d) return '';
     const today = midnight(new Date());
     const diff = Math.round((midnight(d) - today) / 864e5);
-    if (diff === 0) return 'Today';
-    if (diff === 1) return 'Tomorrow';
-    if (diff < 7) return d.toLocaleDateString(undefined, { weekday: 'short' });
-    return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+    if (diff === 0) return tr("Today");
+    if (diff === 1) return tr("Tomorrow");
+    if (diff < 7) return d.toLocaleDateString(locale(), { weekday: 'short' });
+    return d.toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
   }
-  const timeLabel = (d) => (d && (d.getHours() || d.getMinutes()) ? d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) : '');
+  const timeLabel = (d) => (d && (d.getHours() || d.getMinutes()) ? d.toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' }) : '');
   const whenLabel = (it) => [dayLabel(it.date), timeLabel(it.date)].filter(Boolean).join(' · ');
   // The integration publishes the release line as a template: "$day, $date" for
   // a film's release, "$day, $time" for an episode. Fill it in from the air date,
@@ -123,8 +124,8 @@
     // Online $day, $date" says something the date does not, an episode's plain
     // "$day, $time" says nothing, and that keeps the day-and-time label.
     if (!String(it.release).replace(/\$(day|date|time)\b/g, '').replace(/[^A-Za-z]/g, '')) return '';
-    const day = it.date.toLocaleDateString(undefined, { weekday: 'short' });
-    const date = it.date.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+    const day = it.date.toLocaleDateString(locale(), { weekday: 'short' });
+    const date = it.date.toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
     const time = timeLabel(it.date);
     return String(it.release)
       .replace(/\$day\b/g, day)
@@ -148,12 +149,12 @@
   {#if !configured}
     <div class="none">
       <Icon icon="mdi:movie-open-off-outline" size="2em" />
-      <div>Pick your Sonarr or Radarr upcoming media sensors.</div>
+      <div>{tr("Pick your Sonarr or Radarr upcoming media sensors.")}</div>
     </div>
   {:else if !items.length}
     <div class="none">
       <Icon icon="mdi:movie-open-check-outline" size="2em" />
-      <div>Nothing coming up.</div>
+      <div>{tr("Nothing coming up.")}</div>
     </div>
   {:else}
     <div class="grid {layout}">

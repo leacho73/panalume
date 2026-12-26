@@ -1,13 +1,14 @@
 <script module>
+  import { tr } from '../lib/messages.js';
   export const meta = {
-    type: 'cover', name: 'Cover / blind', icon: 'mdi:blinds', category: 'Controls',
+    type: 'cover', get name() { return tr("Cover / blind"); }, icon: 'mdi:blinds', category: 'Controls',
     size: { w: 280, h: 140 }, tap: 'none', hold: 'more-info',
     defaults: { entity: '' },
-    sections: [{ key: 'icon', label: 'Icon' }, { key: 'state', label: 'State' }, { key: 'buttons', label: 'Open / stop / close' }, { key: 'slider', label: 'Position slider' }, { key: 'tilt', label: 'Slat tilt' }],
+    sections: [{ key: 'icon', get label() { return tr("Icon"); } }, { key: 'state', get label() { return tr("State"); } }, { key: 'buttons', get label() { return tr("Open / stop / close"); } }, { key: 'slider', get label() { return tr("Position slider"); } }, { key: 'tilt', get label() { return tr("Slat tilt"); } }],
     fields: [
-      { key: 'entity', label: 'Cover', type: 'entity', domain: 'cover' },
-      { key: 'name', label: 'Name', type: 'text' },
-      { key: 'icon', label: 'Icon', type: 'icon' },
+      { key: 'entity', get label() { return tr("Cover"); }, type: 'entity', domain: 'cover' },
+      { key: 'name', get label() { return tr("Name"); }, type: 'text' },
+      { key: 'icon', get label() { return tr("Icon"); }, type: 'icon' },
     ],
   };
 </script>
@@ -56,12 +57,12 @@
   {#if slider}<Slider value={e.attributes.current_position} unit="%" onchange={(v) => svc('set_cover_position', { position: v })} />{/if}
   {#if tilt}
     <div class="tilt" data-stop>
-      <span class="tl">Tilt</span>
+      <span class="tl">{tr("Tilt")}</span>
       {#if tiltBtns}
         <div class="btns">
-          <button onclick={() => svc('open_cover_tilt')} aria-label="Tilt open"><Icon icon="mdi:arrow-top-right" size="1.2em" /></button>
-          {#if feats & 64}<button onclick={() => svc('stop_cover_tilt')} aria-label="Stop tilting"><Icon icon="mdi:stop" size="1.2em" /></button>{/if}
-          <button onclick={() => svc('close_cover_tilt')} aria-label="Tilt closed"><Icon icon="mdi:arrow-bottom-left" size="1.2em" /></button>
+          <button onclick={() => svc('open_cover_tilt')} aria-label={tr("Tilt open")}><Icon icon="mdi:arrow-top-right" size="1.2em" /></button>
+          {#if feats & 64}<button onclick={() => svc('stop_cover_tilt')} aria-label={tr("Stop tilting")}><Icon icon="mdi:stop" size="1.2em" /></button>{/if}
+          <button onclick={() => svc('close_cover_tilt')} aria-label={tr("Tilt closed")}><Icon icon="mdi:arrow-bottom-left" size="1.2em" /></button>
         </div>
       {/if}
       {#if tiltSlider}<div class="ts"><Slider value={tiltPos} unit="%" height={36} onchange={(v) => svc('set_cover_tilt_position', { tilt_position: v })} /></div>{/if}
@@ -71,9 +72,9 @@
 
 {#snippet btns()}
   <div class="btns" class:below data-stop>
-    <button onclick={() => svc('open_cover')} aria-label="Open"><Icon icon={arrows[0]} size="1.3em" /></button>
-    <button onclick={() => svc('stop_cover')} aria-label="Stop"><Icon icon="mdi:stop" size="1.3em" /></button>
-    <button onclick={() => svc('close_cover')} aria-label="Close"><Icon icon={arrows[1]} size="1.3em" /></button>
+    <button onclick={() => svc('open_cover')} aria-label={tr("Open")}><Icon icon={arrows[0]} size="1.3em" /></button>
+    <button onclick={() => svc('stop_cover')} aria-label={tr("Stop")}><Icon icon="mdi:stop" size="1.3em" /></button>
+    <button onclick={() => svc('close_cover')} aria-label={tr("Close")}><Icon icon={arrows[1]} size="1.3em" /></button>
   </div>
 {/snippet}
 

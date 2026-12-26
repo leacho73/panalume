@@ -1,3 +1,4 @@
+import { tr } from './messages.js';
 // Convert an ha-fusion dashboard into our config: views → views, rooms → title +
 // button grid, cameras → camera cards, sidebar → sidebar cards. Button templates
 // (state / name / icon / color / service) carry over as live HA templates.
@@ -150,7 +151,7 @@ export function fromFusion(db, { energy = true } = {}) {
   const zones = {};
   (db.views || []).forEach((v, i) => {
     const id = 'v' + i;
-    cfg.views.push({ id, name: v.name || `View ${i + 1}`, icon: ICONS[(v.name || '').toLowerCase()] || 'mdi:view-dashboard' });
+    cfg.views.push({ id, name: v.name || tr("View {value1}", { value1: i + 1 }), icon: ICONS[(v.name || '').toLowerCase()] || 'mdi:view-dashboard' });
     zones[id] = view(v, mainW);
   });
   const nav = add('nav', { direction: 'horizontal', show_icons: true, show_names: true }, { style: { padding: '6', radius: '18' } });
@@ -207,7 +208,7 @@ function addEnergy(cfg, add) {
   else items.splice(items.indexOf(pf), 1);
   if (!items.length) return;
 
-  cfg.views.push({ id: 'energy', name: 'Energy', icon: 'mdi:lightning-bolt' });
+  cfg.views.push({ id: 'energy', name: tr("Energy"), icon: 'mdi:lightning-bolt' });
   for (const l of [cfg.layouts.tablet]) {
     const mainW = l.width - (l.sidebar.enabled ? l.sidebar.width : 0);
     const cols = mainW >= 1100 ? 3 : mainW >= 700 ? 2 : 1;

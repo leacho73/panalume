@@ -1,4 +1,5 @@
 <script>
+  import { tr } from '../lib/messages.js';
   // The way back in on a kiosk screen: a long press in the top-right corner brings back
   // Home Assistant's header bar and the edit pencil for a while (#158). With a PIN set
   // (Layout tab), a keypad asks for it first. Nothing shows until it's used.
@@ -29,11 +30,11 @@
 <div class="corner" role="presentation" onpointerdown={down} onpointerup={up} onpointerleave={up} onpointercancel={up} oncontextmenu={(e) => e.preventDefault()}></div>
 {#if asking}
   <div class="pad-bg" role="presentation" onclick={() => (asking = false)}>
-    <div class="pad" role="dialog" aria-label="Enter PIN" tabindex="-1" onclick={(e) => e.stopPropagation()} onkeydown={() => {}}>
+    <div class="pad" role="dialog" aria-label={tr("Enter PIN")} tabindex="-1" onclick={(e) => e.stopPropagation()} onkeydown={() => {}}>
       <div class="dots" class:wrong>{#each String(pin).trim().split('') as _, i}<i class:on={i < typed.length}></i>{/each}</div>
       <div class="keys">
         {#each ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'] as k}
-          {#if k === ''}<span></span>{:else}<button onclick={() => key(k)} aria-label={k === 'del' ? 'Delete' : k}>{#if k === 'del'}<Icon icon="mdi:backspace-outline" size="1.2em" />{:else}{k}{/if}</button>{/if}
+          {#if k === ''}<span></span>{:else}<button onclick={() => key(k)} aria-label={k === 'del' ? tr("Delete") : k}>{#if k === 'del'}<Icon icon="mdi:backspace-outline" size="1.2em" />{:else}{k}{/if}</button>{/if}
         {/each}
       </div>
     </div>

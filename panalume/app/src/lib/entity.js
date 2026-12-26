@@ -1,3 +1,4 @@
+import { tr, locale } from './messages.js';
 // Entity helpers: names, formatted states, default icons, toggling.
 import { callService } from './ha.svelte.js';
 import { haName } from './names.svelte.js';
@@ -41,23 +42,23 @@ export function formatMoney(v, currency, digits) {
   const n = Number(v);
   if (v === '' || v == null || Number.isNaN(n)) return null;
   const d = digits ?? 2;
-  try { return n.toLocaleString(undefined, { style: 'currency', currency, minimumFractionDigits: d, maximumFractionDigits: d }); } catch { return null; }
+  try { return n.toLocaleString(locale(), { style: 'currency', currency, minimumFractionDigits: d, maximumFractionDigits: d }); } catch { return null; }
 }
 
 export function formatNumber(v, digits) {
   const n = Number(v);
   if (v === '' || v == null || Number.isNaN(n)) return v;
   const d = digits ?? (Math.abs(n) >= 100 ? 0 : Math.abs(n) >= 10 ? 1 : Math.abs(n) % 1 === 0 ? 0 : 2);
-  return n.toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d });
+  return n.toLocaleString(locale(), { minimumFractionDigits: d, maximumFractionDigits: d });
 }
 
-const LABEL = { on: 'On', off: 'Off', unavailable: 'Unavailable', unknown: 'Unknown', home: 'Home', not_home: 'Away', open: 'Open', closed: 'Closed', playing: 'Playing', paused: 'Paused', idle: 'Idle', locked: 'Locked', unlocked: 'Unlocked', heat: 'Heat', cool: 'Cool', auto: 'Auto', heat_cool: 'Heat/Cool', dry: 'Dry', fan_only: 'Fan' };
+const LABEL = { get on() { return tr("On"); }, get off() { return tr("Off"); }, get unavailable() { return tr("Unavailable"); }, get unknown() { return tr("Unknown"); }, get home() { return tr("Home (presence)"); }, get not_home() { return tr("Away"); }, get open() { return tr("Open (state)"); }, get closed() { return tr("Closed"); }, get playing() { return tr("Playing"); }, get paused() { return tr("Paused"); }, get idle() { return tr("Idle"); }, get locked() { return tr("Locked"); }, get unlocked() { return tr("Unlocked"); }, get heat() { return tr("Heat"); }, get cool() { return tr("Cool"); }, get auto() { return tr("Auto"); }, get heat_cool() { return tr("Heat/Cool"); }, get dry() { return tr("Dry (climate)"); }, get fan_only() { return tr("Fan"); } };
 
 // Binary sensor states in Home Assistant's own words, by device class.
-const OPEN = ['Open', 'Closed'], DETECT = ['Detected', 'Clear'];
+const OPEN = ['Open (state)', 'Closed'], DETECT = ['Detected', 'Clear'];
 const BINARY = {
   door: OPEN, window: OPEN, opening: OPEN, garage_door: OPEN,
-  motion: DETECT, occupancy: DETECT, presence: ['Home', 'Away'], smoke: DETECT, gas: DETECT, carbon_monoxide: DETECT, sound: DETECT, vibration: DETECT, tamper: DETECT,
+  motion: DETECT, occupancy: DETECT, presence: ['Home (presence)', 'Away'], smoke: DETECT, gas: DETECT, carbon_monoxide: DETECT, sound: DETECT, vibration: DETECT, tamper: DETECT,
   moisture: ['Wet', 'Dry'], lock: ['Unlocked', 'Locked'], plug: ['Plugged in', 'Unplugged'], connectivity: ['Connected', 'Disconnected'],
   battery: ['Low', 'Normal'], battery_charging: ['Charging', 'Not charging'], problem: ['Problem', 'OK'], safety: ['Unsafe', 'Safe'],
   cold: ['Cold', 'Normal'], heat: ['Hot', 'Normal'], light: ['Light', 'No light'], moving: ['Moving', 'Not moving'], power: ['Power', 'No power'],
@@ -79,7 +80,7 @@ export function stateText(e, { digits, unit = true } = {}) {
   if (word) return word;
   if (d === 'binary_sensor' && (e.state === 'on' || e.state === 'off')) {
     const w = BINARY[e.attributes.device_class];
-    if (w) return w[e.state === 'on' ? 0 : 1];
+    if (w) return tr(w[e.state === 'on' ? 0 : 1]);
   }
   const n = Number(e.state);
   if (e.state !== '' && !Number.isNaN(n)) {
@@ -94,7 +95,7 @@ export function relTime(v) {
   if (Number.isNaN(t)) return v;
   const s = Math.round((t - Date.now()) / 1000);
   const a = Math.abs(s);
-  const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
+  const rtf = new Intl.RelativeTimeFormat(locale(), { numeric: 'auto' });
   if (a < 60) return rtf.format(s, 'second');
   if (a < 3600) return rtf.format(Math.round(s / 60), 'minute');
   if (a < 86400) return rtf.format(Math.round(s / 3600), 'hour');

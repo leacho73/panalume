@@ -1,13 +1,14 @@
 <script module>
+  import { tr } from '../lib/messages.js';
   export const meta = {
-    type: 'person', name: 'People', icon: 'mdi:account-group', category: 'Info',
+    type: 'person', get name() { return tr("People"); }, icon: 'mdi:account-group', category: 'Info',
     size: { w: 320, h: 110 }, tap: 'none',
     defaults: { entities: [], open: 'details' },
     fields: [
-      { key: 'entities', label: 'People', type: 'entities', domain: ['person', 'device_tracker'], names: true },
-      { key: 'status', label: 'Status line (template; entity_id is each person, blank shows home / away / zone)', type: 'text', placeholder: "{{ states('sensor.' ~ entity_id.split('.')[1] ~ '_travel_time') }} min away" },
-      { key: 'label', label: 'Name (template; entity_id is each person, blank shows their name)', type: 'text' },
-      { key: 'open', label: 'Tapping a person opens', type: 'select', options: [{ value: 'details', label: 'Their details' }, { value: 'map', label: 'A map of where they are' }] },
+      { key: 'entities', get label() { return tr("People"); }, type: 'entities', domain: ['person', 'device_tracker'], names: true },
+      { key: 'status', get label() { return tr("Status line (template; entity_id is each person, blank shows home / away / zone)"); }, type: 'text', placeholder: "{{ states('sensor.' ~ entity_id.split('.')[1] ~ '_travel_time') }} min away" },
+      { key: 'label', get label() { return tr("Name (template; entity_id is each person, blank shows their name)"); }, type: 'text' },
+      { key: 'open', get label() { return tr("Tapping a person opens"); }, type: 'select', options: [{ value: 'details', get label() { return tr("Their details"); } }, { value: 'map', get label() { return tr("A map of where they are"); } }] },
     ],
     // The map shows your home zone, so make sure it is being watched.
     watch: (p) => (p.open === 'map' ? ['zone.home'] : []),
@@ -31,7 +32,7 @@
 
 <div class="ppl">
   {#if !(props.entities || []).length}
-    <div class="hint">Pick the people in the card's settings.</div>
+    <div class="hint">{tr("Pick the people in the card's settings.")}</div>
   {/if}
   {#each props.entities || [] as id}
     {@const e = states.get(id)}

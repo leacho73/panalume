@@ -1,16 +1,17 @@
 <script module>
+  import { tr } from '../lib/messages.js';
   import { states } from '../lib/ha.svelte.js';
   const autofill = () => ({ entity: [...states.keys()].filter((id) => id.startsWith('humidifier.')).sort()[0] || '' });
   export const meta = {
-    type: 'humidifier', name: 'Humidifier', icon: 'mdi:air-humidifier', category: 'Controls',
+    type: 'humidifier', get name() { return tr("Humidifier"); }, icon: 'mdi:air-humidifier', category: 'Controls',
     size: { w: 300, h: 340 }, tap: 'none', hold: 'more-info',
     defaults: { entity: '' },
     autofill,
-    sections: [{ key: 'dial', label: 'Dial' }, { key: 'current', label: 'Current humidity' }, { key: 'action', label: 'Status' }, { key: 'modes', label: 'Modes' }],
+    sections: [{ key: 'dial', get label() { return tr("Dial"); } }, { key: 'current', get label() { return tr("Current humidity"); } }, { key: 'action', get label() { return tr("Status"); } }, { key: 'modes', get label() { return tr("Modes"); } }],
     fields: [
-      { key: 'entity', label: 'Humidifier / dehumidifier', type: 'entity', domain: 'humidifier' },
-      { key: 'name', label: 'Name', type: 'text' },
-      { key: 'icon', label: 'Icon', type: 'icon' },
+      { key: 'entity', get label() { return tr("Humidifier / dehumidifier"); }, type: 'entity', domain: 'humidifier' },
+      { key: 'name', get label() { return tr("Name"); }, type: 'text' },
+      { key: 'icon', get label() { return tr("Icon"); }, type: 'icon' },
     ],
   };
 </script>
@@ -37,7 +38,7 @@
   const action = $derived(a.action || (off ? 'off' : 'idle'));
   const modes = $derived(Array.isArray(a.available_modes) ? a.available_modes : []);
   const color = $derived(off ? '#8a94a8' : dry ? '#ffc861' : '#4fb4ff');
-  const ACTION = { humidifying: ['mdi:water-plus', 'Humidifying'], drying: ['mdi:water-minus', 'Drying'], idle: ['mdi:pause-circle-outline', 'Idle'], off: ['mdi:power', 'Off'] };
+  const ACTION = $derived({ humidifying: ['mdi:water-plus', tr("Humidifying")], drying: ['mdi:water-minus', tr("Drying (climate)")], idle: ['mdi:pause-circle-outline', tr("Idle")], off: ['mdi:power', tr("Off")] });
   const MODE = { auto: 'mdi:refresh-auto', sleep: 'mdi:power-sleep', eco: 'mdi:leaf', boost: 'mdi:rocket-launch', comfort: 'mdi:sofa', home: 'mdi:home', away: 'mdi:account-arrow-right', baby: 'mdi:baby-carriage', normal: 'mdi:water-percent', low: 'mdi:fan-speed-1', medium: 'mdi:fan-speed-2', mid: 'mdi:fan-speed-2', high: 'mdi:fan-speed-3' };
   const modeLabel = (m) => attrWord('humidifier', 'mode', m) || String(m).replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
   const actLabel = $derived(attrWord('humidifier', 'action', action) || ACTION[action]?.[1] || stateWord('humidifier', null, e?.state) || action);
@@ -96,12 +97,12 @@
   <div class="head">
     <span class="ic"><Icon icon={t(props.icon) || (dry ? 'mdi:water-minus-outline' : 'mdi:air-humidifier')} size="1.2em" /></span>
     <span class="name">{t(props.name) || name(e)}</span>
-    {#if e}<button class="pw" class:on={!off} onclick={power} aria-label={off ? 'Turn on' : 'Turn off'} data-stop><Icon icon="mdi:power" size="1.1em" /></button>{/if}
+    {#if e}<button class="pw" class:on={!off} onclick={power} aria-label={off ? tr("Turn on") : tr("Turn off")} data-stop><Icon icon="mdi:power" size="1.1em" /></button>{/if}
   </div>
 
   <div class="body">
     {#if !e}
-      <div class="msg">{props.entity ? 'Humidifier not found' : 'Pick a humidifier in the card\'s settings.'}</div>
+      <div class="msg">{props.entity ? tr("Humidifier not found") : tr("Pick a humidifier in the card's settings.")}</div>
     {:else if useDial}
       <div class="dial" data-stop>
         <svg bind:this={svg} viewBox="0 0 200 200" onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={up} role="slider" aria-valuenow={shown} aria-valuemin={min} aria-valuemax={max} tabindex="-1">
@@ -118,19 +119,19 @@
         </svg>
         <div class="centre">
           {#if show('action')}<div class="act" class:pulse={action === 'humidifying' || action === 'drying'}><Icon icon={ACTION[action]?.[0] || 'mdi:water-percent'} size="1em" /> {actLabel}</div>{/if}
-          <div class="tgt" class:pending={pending != null}>{off ? 'Off' : shown != null ? Math.round(shown) : '—'}{#if !off && shown != null}<small>%</small>{/if}</div>
-          {#if show('current') && cur != null}<div class="now">Now {Math.round(cur)}%</div>{/if}
+          <div class="tgt" class:pending={pending != null}>{off ? tr("Off") : shown != null ? Math.round(shown) : '—'}{#if !off && shown != null}<small>%</small>{/if}</div>
+          {#if show('current') && cur != null}<div class="now">{tr("Now")} {Math.round(cur)}%</div>{/if}
         </div>
       </div>
     {:else}
       <div class="row" data-stop>
-        {#if !off && shown != null}<button class="rb" onclick={() => setTarget((pending ?? target) - 1)} aria-label="Lower"><Icon icon="mdi:minus" size="1.3em" /></button>{/if}
+        {#if !off && shown != null}<button class="rb" onclick={() => setTarget((pending ?? target) - 1)} aria-label={tr("Lower")}><Icon icon="mdi:minus" size="1.3em" /></button>{/if}
         <div class="rc">
           {#if show('action')}<div class="act" class:pulse={action === 'humidifying' || action === 'drying'}><Icon icon={ACTION[action]?.[0] || 'mdi:water-percent'} size="1em" /> {actLabel}</div>{/if}
-          <div class="tgt" class:pending={pending != null}>{off ? 'Off' : shown != null ? Math.round(shown) : cur != null ? Math.round(cur) : '—'}{#if !off && (shown ?? cur) != null}<small>%</small>{/if}</div>
-          {#if show('current') && cur != null && shown != null}<div class="now">Now {Math.round(cur)}%</div>{/if}
+          <div class="tgt" class:pending={pending != null}>{off ? tr("Off") : shown != null ? Math.round(shown) : cur != null ? Math.round(cur) : '—'}{#if !off && (shown ?? cur) != null}<small>%</small>{/if}</div>
+          {#if show('current') && cur != null && shown != null}<div class="now">{tr("Now")} {Math.round(cur)}%</div>{/if}
         </div>
-        {#if !off && shown != null}<button class="rb" onclick={() => setTarget((pending ?? target) + 1)} aria-label="Raise"><Icon icon="mdi:plus" size="1.3em" /></button>{/if}
+        {#if !off && shown != null}<button class="rb" onclick={() => setTarget((pending ?? target) + 1)} aria-label={tr("Raise")}><Icon icon="mdi:plus" size="1.3em" /></button>{/if}
       </div>
     {/if}
 
@@ -138,8 +139,8 @@
       <div class="side">
         {#if useDial && !off && shown != null}
           <div class="pm" data-stop>
-            <button onclick={() => setTarget((pending ?? target) - 1)} aria-label="Lower"><Icon icon="mdi:minus" size="1.3em" /></button>
-            <button onclick={() => setTarget((pending ?? target) + 1)} aria-label="Raise"><Icon icon="mdi:plus" size="1.3em" /></button>
+            <button onclick={() => setTarget((pending ?? target) - 1)} aria-label={tr("Lower")}><Icon icon="mdi:minus" size="1.3em" /></button>
+            <button onclick={() => setTarget((pending ?? target) + 1)} aria-label={tr("Raise")}><Icon icon="mdi:plus" size="1.3em" /></button>
           </div>
         {/if}
         {#if show('modes') && modes.length}

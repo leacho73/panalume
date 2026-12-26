@@ -1,3 +1,4 @@
+import { tr, locale } from './messages.js';
 // Propane tank card helpers (cards/Propane.svelte): what a tank looks like and
 // holds for each size, the colour band for a fill level, and how high the
 // liquid sits in a horizontal tank.
@@ -8,7 +9,7 @@
 
 /** Sizes offered in the card's settings ('auto' follows the tank preset sensor). */
 export const SIZES = [
-  { value: 'auto', label: 'From the tank preset sensor' },
+  { value: 'auto', get label() { return tr("From the tank preset sensor"); } },
   { value: '20lb_v', label: '20 lb (vertical)' },
   { value: '30lb_v', label: '30 lb (vertical)' },
   { value: '40lb_v', label: '40 lb (vertical)' },
@@ -49,7 +50,7 @@ export function tankFor(key) {
   }
   if ((m = k.match(/^(\d+(?:_\d+)?)gal_asme/)) || k === 'asme_h') {
     const gal = m ? num(m[1]) : null;
-    return { shape: 'asme', aspect: 2.3, amount: gal ? { value: gal, unit: 'gal' } : null, gal, label: gal ? `${gal} gal ASME` : 'ASME tank' };
+    return { shape: 'asme', aspect: 2.3, amount: gal ? { value: gal, unit: 'gal' } : null, gal, label: gal ? tr("{gal} gal ASME", { gal }) : tr("ASME tank") };
   }
   if ((m = k.match(/^(\d+)gal_v$/))) {
     const gal = num(m[1]);
@@ -102,7 +103,7 @@ export function amountLeft(pct, tank) {
 export function fmtAmount(v, unit) {
   if (!Number.isFinite(v)) return '';
   const n = Math.abs(v) >= 100 ? Math.round(v) : Math.round(v * 10) / 10;
-  return `${n.toLocaleString(undefined, { maximumFractionDigits: 1 })} ${unit}`;
+  return `${n.toLocaleString(locale(), { maximumFractionDigits: 1 })} ${unit}`;
 }
 
 /** Reading quality (0 / 33 / 66 / 100 %, i.e. 0–3 stars) as stars; null if unknown. */

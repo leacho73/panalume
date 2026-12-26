@@ -1,18 +1,19 @@
 <script module>
+  import { tr } from '../lib/messages.js';
   export const meta = {
-    type: 'media', name: 'Media player', icon: 'mdi:music', category: 'Media',
+    type: 'media', get name() { return tr("Media player"); }, icon: 'mdi:music', category: 'Media',
     size: { w: 420, h: 220 }, tap: 'none', hold: 'more-info',
     defaults: { entity: '', artwork: 'background', show_progress: true, show_volume: true, show_source: true, show_group: true },
     fields: [
-      { key: 'entity', label: 'Media player', type: 'entity', domain: 'media_player' },
-      { key: 'name', label: 'Name', type: 'text' },
-      { key: 'artwork', label: 'Artwork', type: 'select', options: [{ value: 'background', label: 'Blurred, behind everything' }, { value: 'fill', label: 'Fill the card (sharp)' }, { value: 'cover', label: 'Square beside the text' }, { value: 'none', label: 'None' }] },
-      { key: 'show_progress', label: 'Progress bar', type: 'bool' },
-      { key: 'show_volume', label: 'Volume', type: 'bool' },
-      { key: 'show_power', label: 'Power button while it\'s on', type: 'bool', hint: 'To turn the TV or speaker off from the card. While it\'s off, the play button turns it on as before.' },
-      { key: 'show_source', label: 'Source picker', type: 'bool' },
-      { key: 'show_group', label: 'Grouping', type: 'bool' },
-      { key: 'group_players', label: 'Players for grouping', type: 'entities', domain: 'media_player' },
+      { key: 'entity', get label() { return tr("Media player"); }, type: 'entity', domain: 'media_player' },
+      { key: 'name', get label() { return tr("Name"); }, type: 'text' },
+      { key: 'artwork', get label() { return tr("Artwork"); }, type: 'select', options: [{ value: 'background', get label() { return tr("Blurred, behind everything"); } }, { value: 'fill', get label() { return tr("Fill the card (sharp)"); } }, { value: 'cover', get label() { return tr("Square beside the text"); } }, { value: 'none', get label() { return tr("None"); } }] },
+      { key: 'show_progress', get label() { return tr("Progress bar"); }, type: 'bool' },
+      { key: 'show_volume', get label() { return tr("Volume"); }, type: 'bool' },
+      { key: 'show_power', get label() { return tr("Power button while it's on"); }, type: 'bool', get hint() { return tr("To turn the TV or speaker off from the card. While it's off, the play button turns it on as before."); } },
+      { key: 'show_source', get label() { return tr("Source picker"); }, type: 'bool' },
+      { key: 'show_group', get label() { return tr("Grouping"); }, type: 'bool' },
+      { key: 'group_players', get label() { return tr("Players for grouping"); }, type: 'entities', domain: 'media_player' },
     ],
   };
 </script>
@@ -33,7 +34,7 @@
   const playing = $derived(e?.state === 'playing');
   const off = $derived(!e || ['off', 'unavailable', 'unknown'].includes(e.state));
   const art = $derived(haImage(a.entity_picture_local || a.entity_picture));
-  const title = $derived(a.media_title || (off ? 'Off' : e?.state === 'idle' ? 'Idle' : ''));
+  const title = $derived(a.media_title || (off ? tr("Off") : e?.state === 'idle' ? tr("Idle") : ''));
   const sub = $derived([a.media_artist, a.media_album_name].filter(Boolean).join(' — ') || a.app_name || a.source || '');
   const svc = (s, d = {}) => callService('media_player', s, d, { entity_id: id });
   // Skip, seek, shuffle and repeat go to the group's leader when this player is in a group.
@@ -86,7 +87,7 @@
     {#if has(32)}<button onclick={() => queue('media_next_track')}><Icon icon="mdi:skip-next" size="1.6em" /></button>{/if}
     {#if has(262144)}<button class:act={a.repeat && a.repeat !== 'off'} onclick={() => queue('repeat_set', { repeat: a.repeat === 'off' ? 'all' : a.repeat === 'all' ? 'one' : 'off' })}><Icon icon={a.repeat === 'one' ? 'mdi:repeat-once' : 'mdi:repeat'} size="1.2em" /></button>{/if}
     <!-- Turn it off (#248), where the player can be turned off. -->
-    {#if props.show_power && !off && has(256)}<button class="power" onclick={() => svc('turn_off')} aria-label="Turn off" title="Turn off"><Icon icon="mdi:power" size="1.3em" /></button>{/if}
+    {#if props.show_power && !off && has(256)}<button class="power" onclick={() => svc('turn_off')} aria-label={tr("Turn off")} title={tr("Turn off")}><Icon icon="mdi:power" size="1.3em" /></button>{/if}
   </div>
   {#if props.show_progress !== false && dur > 0 && pos != null && !compact}
     <div class="prog" data-stop>
@@ -102,7 +103,7 @@
     {/if}
     {#if props.show_source && a.source_list?.length}
       <select value={a.source} onchange={(ev) => svc('select_source', { source: ev.currentTarget.value })}>
-        {#if !a.source}<option value="">Source</option>{/if}
+        {#if !a.source}<option value="">{tr("Source")}</option>{/if}
         {#each a.source_list as s}<option value={s}>{s}</option>{/each}
       </select>
     {/if}
@@ -112,7 +113,7 @@
   </div>
   {#if groupOpen}
     <div class="group" data-stop>
-      <div class="ghead">Group with <button class="mini" onclick={() => (groupOpen = false)}><Icon icon="mdi:close" size="1.1em" /></button></div>
+      <div class="ghead">{tr("Group with")} <button class="mini" onclick={() => (groupOpen = false)}><Icon icon="mdi:close" size="1.1em" /></button></div>
       {#each candidates as m}
         {@const me = states.get(m)}
         <label class="gm"><input type="checkbox" checked={members.includes(m)} onchange={() => toggleMember(m)} /> {me ? name(me) : m}<span class="gs">{me?.state}</span></label>

@@ -1,8 +1,9 @@
 <script>
+  import { tr } from '../lib/messages.js';
   import Icon from './Icon.svelte';
   import { states } from '../lib/ha.svelte.js';
   import { entityIcon, name } from '../lib/entity.js';
-  let { value = $bindable(''), domain = null, onpick, placeholder = 'Search entities…', inline = false } = $props();
+  let { value = $bindable(''), domain = null, onpick, placeholder = tr("Search entities…"), inline = false } = $props();
   let q = $state('');
   let open = $state(false);
   const domains = $derived(domain ? (Array.isArray(domain) ? domain : [domain]) : null);
@@ -34,7 +35,7 @@
     onblur={() => setTimeout(() => (open = false), 150)}
     onkeydown={(e) => { if (e.key === 'Enter' && results[0]) pick(results[0].entity_id); if (e.key === 'Enter' && !results[0] && q.includes('.')) pick(q); }} />
   {#if !onpick && value && !open}
-    <button type="button" class="clear" title="Remove" aria-label="Remove entity" onclick={() => (value = '')}><Icon icon="mdi:close" size="14px" /></button>
+    <button type="button" class="clear" title={tr("Remove")} aria-label={tr("Remove entity")} onclick={() => (value = '')}><Icon icon="mdi:close" size="14px" /></button>
   {/if}
   {#if open && results.length}
     <div class="list" class:inline>

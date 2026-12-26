@@ -1,4 +1,5 @@
 <script module>
+  import { tr, locale, fixed } from '../lib/messages.js';
   import { states } from '../lib/ha.svelte.js';
   // The tide's turning points, from whichever attribute the sensor keeps them in: UK
   // Hydrographic Office tides (ianByrne/HASS-ukho_tides) has `predictions`, as
@@ -15,21 +16,21 @@
     return { entity: tide, water_temp: temp, wind_speed: speed, wind_direction: speed && states.has(speed.replace(/speed$/, 'direction')) ? speed.replace(/speed$/, 'direction') : '' };
   }
   export const meta = {
-    type: 'tide', name: 'Tide', icon: 'mdi:waves', category: 'Info',
+    type: 'tide', get name() { return tr("Tide"); }, icon: 'mdi:waves', category: 'Info',
     size: { w: 440, h: 300 }, tap: 'more-info', hold: 'more-info', autofill,
     defaults: { entity: '', days: 2, height_unit: '', name: '' },
     infoEntity: (p) => p.entity,
-    sections: [{ key: 'head', label: 'Title' }, { key: 'now', label: 'Height now' }, { key: 'next', label: 'Next high and low' }, { key: 'conditions', label: 'Sea temperature and wind' }, { key: 'graph', label: 'Tide graph' }],
+    sections: [{ key: 'head', get label() { return tr("Title"); } }, { key: 'now', get label() { return tr("Height now"); } }, { key: 'next', get label() { return tr("Next high and low"); } }, { key: 'conditions', get label() { return tr("Sea temperature and wind"); } }, { key: 'graph', get label() { return tr("Tide graph"); } }],
     fields: [
-      { key: 'entity', label: 'Tide sensor', type: 'entity', domain: 'sensor', hint: "UK Hydrographic Office tides (the ukho_tides integration) works as it is. Any tide sensor that lists its high and low tides as an attribute works too, as do WorldTides (worldtidesinfocustom) and Home Assistant's NOAA tides sensor, which give the next high and low only." },
-      { key: 'name', label: 'Name (blank = the sensor\'s, without "Tide")', type: 'text', section: 'head' },
-      { key: 'days', label: 'Graph days (1 to 7)', type: 'number', section: 'graph', hint: 'As far ahead as the sensor gives tides for.' },
-      { key: 'height_unit', label: 'Heights in', type: 'select', options: [{ value: '', label: 'Metres' }, { value: 'ft', label: 'Feet' }] },
-      { key: 'water_temp', label: 'Sea temperature (optional)', type: 'entity', domain: 'sensor', section: 'conditions' },
-      { key: 'temp_unit', label: 'Temperature in', type: 'select', options: [{ value: '', label: 'As the sensor gives it' }, { value: '°C', label: '°C' }, { value: '°F', label: '°F' }], section: 'conditions' },
-      { key: 'wind_speed', label: 'Wind speed (optional)', type: 'entity', domain: ['sensor', 'weather'], section: 'conditions', hint: 'A wind speed sensor, or a weather entity (its wind speed and direction).' },
-      { key: 'wind_direction', label: 'Wind direction (optional)', type: 'entity', domain: 'sensor', section: 'conditions' },
-      { key: 'wind_unit', label: 'Wind in', type: 'select', options: [{ value: '', label: 'As the sensor gives it' }, { value: 'mph', label: 'mph' }, { value: 'km/h', label: 'km/h' }, { value: 'm/s', label: 'm/s' }, { value: 'kn', label: 'knots' }], section: 'conditions' },
+      { key: 'entity', get label() { return tr("Tide sensor"); }, type: 'entity', domain: 'sensor', get hint() { return tr("UK Hydrographic Office tides (the ukho_tides integration) works as it is. Any tide sensor that lists its high and low tides as an attribute works too, as do WorldTides (worldtidesinfocustom) and Home Assistant's NOAA tides sensor, which give the next high and low only."); } },
+      { key: 'name', get label() { return tr("Name (blank = the sensor's, without \"Tide\")"); }, type: 'text', section: 'head' },
+      { key: 'days', get label() { return tr("Graph days (1 to 7)"); }, type: 'number', section: 'graph', get hint() { return tr("As far ahead as the sensor gives tides for."); } },
+      { key: 'height_unit', get label() { return tr("Heights in"); }, type: 'select', options: [{ value: '', get label() { return tr("Metres"); } }, { value: 'ft', get label() { return tr("Feet"); } }] },
+      { key: 'water_temp', get label() { return tr("Sea temperature (optional)"); }, type: 'entity', domain: 'sensor', section: 'conditions' },
+      { key: 'temp_unit', get label() { return tr("Temperature in"); }, type: 'select', options: [{ value: '', get label() { return tr("As the sensor gives it"); } }, { value: '°C', get label() { return tr("°C"); } }, { value: '°F', get label() { return tr("°F"); } }], section: 'conditions' },
+      { key: 'wind_speed', get label() { return tr("Wind speed (optional)"); }, type: 'entity', domain: ['sensor', 'weather'], section: 'conditions', get hint() { return tr("A wind speed sensor, or a weather entity (its wind speed and direction)."); } },
+      { key: 'wind_direction', get label() { return tr("Wind direction (optional)"); }, type: 'entity', domain: 'sensor', section: 'conditions' },
+      { key: 'wind_unit', get label() { return tr("Wind in"); }, type: 'select', options: [{ value: '', get label() { return tr("As the sensor gives it"); } }, { value: 'mph', label: 'mph' }, { value: 'km/h', label: 'km/h' }, { value: 'm/s', label: 'm/s' }, { value: 'kn', get label() { return tr('knots'); } }], section: 'conditions' },
     ],
   };
 </script>
@@ -69,7 +70,7 @@
     if (list) {
       rows = list.map((r) => Array.isArray(r)
         ? { at: when(r[0]), h: metres(r[1]), type: r[2] }
-        : { at: when(pick(r, ['DateTime', 'dateTime', 'eventDate', 'datetime', 'timestamp', 'time', 'time_local', 'time_utc', 'date'])), h: metres(pick(r, ['Height', 'height', 'height_m', 'value', 'level', 'water_level', 'prediction'])), type: pick(r, ['type', 'eventType', 'EventType', 'tideType', 'tide_type', 'tide']) });
+        : { at: when(pick(r, ['DateTime', 'dateTime', 'eventDate', 'datetime', 'timestamp', 'time', 'time_local', 'time_utc', 'date'])), h: metres(pick(r, [tr("Height"), 'height', 'height_m', 'value', 'level', 'water_level', 'prediction'])), type: pick(r, ['type', 'eventType', 'EventType', 'tideType', 'tide_type', 'tide']) });
     } else {
       // Only the next high and low: Home Assistant's NOAA tides, WorldTides
       // (worldtidesinfocustom), or the UKHO sensor's own.
@@ -96,7 +97,7 @@
   const srcUnit = $derived(/ft|feet|imperial/i.test(e?.attributes?.unit_of_measurement || e?.attributes?.unit || e?.attributes?.['Unit displayed'] || '') ? 'ft' : 'm');
   const unit = $derived(props.height_unit === 'ft' ? 'ft' : 'm');
   const conv = (h) => (srcUnit === unit ? h : unit === 'ft' ? h * 3.28084 : h / 3.28084);
-  const fmtH = (h) => (h == null ? '—' : conv(h).toFixed(1));
+  const fmtH = (h) => (h == null ? '—' : fixed(conv(h), 1));
 
   // Height between two turning points, on the usual smooth (cosine) curve.
   function heightAt(ms) {
@@ -114,15 +115,15 @@
   const rising = $derived(next ? next.high : /ris|up/i.test(e?.attributes?.tide_tendancy || e?.state || '') ? true : /fall|down/i.test(e?.attributes?.tide_tendancy || e?.state || '') ? false : null);
   const nextHigh = $derived(tides.find((x) => x.at > now && x.high));
   const nextLow = $derived(tides.find((x) => x.at > now && !x.high));
-  const hm = (ms) => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const hm = (ms) => new Date(ms).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
   const dayWord = (ms) => {
     const d = new Date(ms), today = new Date(now);
     const diff = Math.round((new Date(d.toDateString()) - new Date(today.toDateString())) / 864e5);
-    return diff === 0 ? '' : diff === 1 ? 'tomorrow ' : d.toLocaleDateString([], { weekday: 'short' }) + ' ';
+    return diff === 0 ? '' : diff === 1 ? tr("tomorrow") + ' ' : d.toLocaleDateString(locale(), { weekday: 'short' }) + ' ';
   };
-  const inText = (ms) => { const m = Math.max(0, Math.round((ms - now) / 60000)); return m < 60 ? `in ${m} min` : `in ${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`; };
+  const inText = (ms) => { const m = Math.max(0, Math.round((ms - now) / 60000)); return m < 60 ? tr("in {m} min", { m }) : tr('in {hours}h {minutes}m', { hours: Math.floor(m / 60), minutes: String(m % 60).padStart(2, '0') }); };
 
-  const title = $derived(t(props.name) || (e ? name(e).replace(/\s+tides?$/i, '') : '') || 'Tide');
+  const title = $derived(t(props.name) || (e ? name(e).replace(/\s+tides?$/i, '') : '') || tr("Tide"));
 
   // Sea temperature and wind, in the units the card asks for.
   const num = (x) => { const v = parseFloat(x); return Number.isFinite(v) ? v : null; };
@@ -173,7 +174,7 @@
     const labels = [];
     for (const m of marks) { const last = labels.findLast((l) => l.high === m.high); if (!last || m.x - last.x >= m.label.length * 6.5 + 10) labels.push(m); }
     const midnights = [];
-    for (let d = d0.getTime() + 864e5; d < end; d += 864e5) if (d > start) midnights.push({ x: X(d), label: new Date(d).toLocaleDateString([], { weekday: 'short' }) });
+    for (let d = d0.getTime() + 864e5; d < end; d += 864e5) if (d > start) midnights.push({ x: X(d), label: new Date(d).toLocaleDateString(locale(), { weekday: 'short' }) });
     const nowP = now >= start && now <= end && hNow != null ? { x: X(now), y: Y(hNow) } : null;
     return { line, area, marks, labels, midnights, nowP };
   });
@@ -184,22 +185,22 @@
   {#if show('head')}
     <div class="top">
       <span class="title"><Icon icon="mdi:waves" size="1.1em" /><span>{title}</span></span>
-      {#if rising != null}<span class="dir" class:in={rising}><Icon icon={rising ? 'mdi:arrow-up' : 'mdi:arrow-down'} size="1em" />{rising ? 'Rising' : 'Falling'}</span>{/if}
+      {#if rising != null}<span class="dir" class:in={rising}><Icon icon={rising ? 'mdi:arrow-up' : 'mdi:arrow-down'} size="1em" />{rising ? tr("Rising") : tr("Falling")}</span>{/if}
     </div>
   {/if}
   {#if !props.entity}
-    <div class="none">Pick the tide sensor in the card's settings</div>
+    <div class="none">{tr("Pick the tide sensor in the card's settings")}</div>
   {:else if !tides.length}
-    <div class="none">No tide times from {props.entity} yet</div>
+    <div class="none">{tr("No tide times from {entity} yet", { entity: props.entity })}</div>
   {:else}
     <div class="row">
-      {#if show('now') && hNow != null}<div class="now"><b>{fmtH(hNow)}<small>{unit}</small></b><span>now</span></div>{/if}
+      {#if show('now') && hNow != null}<div class="now"><b>{fmtH(hNow)}<small>{unit}</small></b><span>{tr("now")}</span></div>{/if}
       {#if show('next')}
         <div class="next">
           {#each [nextHigh, nextLow].filter(Boolean).sort((a, b) => a.at - b.at) as x (x.at)}
             <div class="tt" class:high={x.high}>
               <Icon icon={x.high ? 'mdi:arrow-collapse-up' : 'mdi:arrow-collapse-down'} size="1em" />
-              <span class="k">{x.high ? 'High' : 'Low'}</span>
+              <span class="k">{x.high ? tr("High") : tr("Low")}</span>
               <span class="v">{dayWord(x.at)}{hm(x.at)}</span>
               <span class="m">{fmtH(x.h)} {unit} · {inText(x.at)}</span>
             </div>
@@ -209,14 +210,14 @@
     </div>
     {#if show('conditions') && (temp || wind)}
       <div class="chips">
-        {#if temp}<span><Icon icon="mdi:coolant-temperature" size="1em" />Sea {temp.v.toFixed(1)}{temp.u}</span>{/if}
+        {#if temp}<span><Icon icon="mdi:coolant-temperature" size="1em" />{tr("Sea")} {fixed(temp.v, 1)}{temp.u}</span>{/if}
         {#if wind}<span><Icon icon="mdi:weather-windy" size="1em" />{wind.speed} {wind.unit}{#if wind.from}{' '}{wind.from}{/if}{#if wind.deg != null}<i class="arrow" style="transform:rotate({wind.deg + 180}deg)" aria-hidden="true"><Icon icon="mdi:arrow-up" size="1em" /></i>{/if}</span>{/if}
       </div>
     {/if}
     {#if show('graph')}
       <div class="graph" bind:clientWidth={gw} bind:clientHeight={gh}>
         {#if graph}
-          <svg width={gw} height={gh} role="img" aria-label="Tide graph for the next {days} days">
+          <svg width={gw} height={gh} role="img" aria-label="{tr("Tide graph for the next {count} days", { count: days })}">
             <defs><linearGradient id="tg{uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fb4ff" stop-opacity=".45" /><stop offset="1" stop-color="#4fb4ff" stop-opacity=".04" /></linearGradient></defs>
             {#each graph.midnights as m}<line x1={m.x} x2={m.x} y1="0" y2={gh} class="mid" /><text x={m.x + 4} y="10" class="day">{m.label}</text>{/each}
             <path d={graph.area} fill="url(#tg{uid})" />

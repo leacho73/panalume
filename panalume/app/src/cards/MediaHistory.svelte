@@ -1,10 +1,11 @@
 <script module>
+  import { tr, locale } from '../lib/messages.js';
   import { states } from '../lib/ha.svelte.js';
 
   export const meta = {
-    type: 'media-history', name: 'Recently watched', icon: 'mdi:history', category: 'Media',
+    type: 'media-history', get name() { return tr("Recently watched"); }, icon: 'mdi:history', category: 'Media',
     size: { w: 480, h: 300 }, tap: 'none',
-    defaults: { title: 'Recently watched', entities: [], entity: '', max: 8, poster: 'none', show_user: true, show_player: true },
+    defaults: { get title() { return tr('Recently watched'); }, entities: [], entity: '', max: 8, poster: 'none', show_user: true, show_player: true },
     // Any sensor that carries recent plays in an `items` or `data` attribute (Tautulli history).
     autofill: () => ({
       // Only lists that look like plays (a title plus who / when / how much), so other sensors
@@ -17,12 +18,12 @@
       }).sort().slice(0, 4),
     }),
     fields: [
-      { key: 'entities', label: 'Sensors', type: 'entities', domain: 'sensor', hint: "One or more sensors whose `items` (or `data`) attribute lists recent plays — Tautulli's `get_history` answer, raw or trimmed. A play seen by two sensors is listed once. The poster is whatever image URL a row carries; a bare server path needs a template sensor in Home Assistant, not a key in this card." },
-      { key: 'title', label: 'Title (blank = hidden)', type: 'text' },
-      { key: 'max', label: 'Most rows shown', type: 'number' },
-      { key: 'show_user', label: 'Who watched', type: 'bool' },
-      { key: 'show_player', label: 'Player', type: 'bool' },
-      { key: 'poster', label: 'Poster', type: 'select', options: [{ value: 'art', label: 'Poster beside each row (loads from the address the sensor gives)' }, { value: 'none', label: 'Icon only' }] },
+      { key: 'entities', get label() { return tr("Sensors"); }, type: 'entities', domain: 'sensor', get hint() { return tr("One or more sensors whose `items` (or `data`) attribute lists recent plays — Tautulli's `get_history` answer, raw or trimmed. A play seen by two sensors is listed once. The poster is whatever image URL a row carries; a bare server path needs a template sensor in Home Assistant, not a key in this card."); } },
+      { key: 'title', get label() { return tr("Title (blank = hidden)"); }, type: 'text' },
+      { key: 'max', get label() { return tr("Most rows shown"); }, type: 'number' },
+      { key: 'show_user', get label() { return tr("Who watched"); }, type: 'bool' },
+      { key: 'show_player', get label() { return tr("Player"); }, type: 'bool' },
+      { key: 'poster', get label() { return tr("Poster"); }, type: 'select', options: [{ value: 'art', get label() { return tr("Poster beside each row (loads from the address the sensor gives)"); } }, { value: 'none', get label() { return tr("Icon only"); } }] },
     ],
   };
 </script>
@@ -54,9 +55,9 @@
     const mt = x.media_type || 'movie';
     if (x.watched != null && x.percent != null) {
       return {
-        title: x.title || 'Unknown',
+        title: x.title || tr("Unknown"),
         subtitle: x.subtitle || '',
-        user: x.user || 'Someone',
+        user: x.user || tr("Someone"),
         watched: num(x.watched),
         percent: num(x.percent),
         duration: num(x.duration),
@@ -71,9 +72,9 @@
     else if (mt === 'track') sub = [x.grandparent_title, x.parent_title].filter(Boolean).join(' · ');
     else sub = x.year ? String(x.year) : '';
     return {
-      title: title || 'Unknown',
+      title: title || tr("Unknown"),
       subtitle: sub,
-      user: x.friendly_name || x.user || 'Someone',
+      user: x.friendly_name || x.user || tr("Someone"),
       watched: num(x.date),
       percent: num(x.percent_complete),
       duration: num(x.duration),
@@ -116,11 +117,11 @@
     if (!ts) return '';
     const d = new Date(ts * 1000);
     const days = Math.round((midnight(new Date()) - midnight(d)) / 864e5);
-    const time = d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
-    if (days <= 0) return `Today ${time}`;
-    if (days === 1) return `Yesterday ${time}`;
-    if (days < 7) return d.toLocaleDateString(undefined, { weekday: 'long' });
-    return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+    const time = d.toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' });
+    if (days <= 0) return tr("Today {time}", { time });
+    if (days === 1) return tr("Yesterday {time}", { time });
+    if (days < 7) return d.toLocaleDateString(locale(), { weekday: 'long' });
+    return d.toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
   }
   const icon = (r) => (r.media_type === 'track' ? 'mdi:music' : r.media_type === 'episode' ? 'mdi:television-classic' : 'mdi:movie-open');
   // The picture the row carries, or none. The sensor publishes a URL the browser can fetch:
@@ -139,9 +140,9 @@
   {#if props.title}<div class="head">{t(props.title)}</div>{/if}
 
   {#if waiting}
-    <div class="none"><Icon icon="mdi:history" size="1.8em" /><div>Pick a sensor with a history attribute.</div></div>
+    <div class="none"><Icon icon="mdi:history" size="1.8em" /><div>{tr("Pick a sensor with a history attribute.")}</div></div>
   {:else if !rows.length}
-    <div class="none"><Icon icon="mdi:movie-open-check-outline" size="1.8em" /><div>Nothing watched yet.</div></div>
+    <div class="none"><Icon icon="mdi:movie-open-check-outline" size="1.8em" /><div>{tr("Nothing watched yet.")}</div></div>
   {:else}
     <div class="rows">
       {#each rows as r, i (r.watched + r.title + i)}

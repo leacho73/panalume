@@ -1,4 +1,5 @@
 <script module>
+  import { tr, locale } from '../lib/messages.js';
   import { states } from '../lib/ha.svelte.js';
   // Finds the mower, and the battery / next start / hours / error sensors that
   // integrations (Husqvarna Automower, Gardena, Worx Landroid, Mammotion…) add
@@ -20,21 +21,21 @@
     };
   }
   export const meta = {
-    type: 'lawn-mower', name: 'Lawn mower', icon: 'mdi:robot-mower', category: 'Controls',
+    type: 'lawn-mower', get name() { return tr("Lawn mower"); }, icon: 'mdi:robot-mower', category: 'Controls',
     size: { w: 300, h: 250 }, tap: 'none', hold: 'more-info',
     defaults: { entity: '' },
     autofill,
     sections: [
-      { key: 'state', label: 'Status' }, { key: 'activity', label: 'Activity' }, { key: 'battery', label: 'Battery', section: 'battery' },
-      { key: 'next', label: 'Next start', section: 'next' }, { key: 'hours', label: 'Operating hours', section: 'hours' }, { key: 'controls', label: 'Start / pause / dock', section: 'controls' },
+      { key: 'state', get label() { return tr("Status"); } }, { key: 'activity', get label() { return tr("Activity"); } }, { key: 'battery', get label() { return tr("Battery"); }, section: 'battery' },
+      { key: 'next', get label() { return tr("Next start"); }, section: 'next' }, { key: 'hours', get label() { return tr("Operating hours"); }, section: 'hours' }, { key: 'controls', get label() { return tr("Start / pause / dock"); }, section: 'controls' },
     ],
     fields: [
-      { key: 'entity', label: 'Lawn mower', type: 'entity', domain: 'lawn_mower' },
-      { key: 'name', label: 'Name', type: 'text' },
-      { key: 'battery', label: 'Battery (optional, uses the mower\'s own if it has one)', type: 'entity', domain: 'sensor', section: 'battery' },
-      { key: 'next', label: 'Next scheduled start (optional)', type: 'entity', domain: 'sensor', section: 'next' },
-      { key: 'hours', label: 'Operating hours (optional, uses the mower\'s own if it has one)', type: 'entity', domain: 'sensor', section: 'hours' },
-      { key: 'error', label: 'Error message (optional)', type: 'entity', domain: 'sensor' },
+      { key: 'entity', get label() { return tr("Lawn mower"); }, type: 'entity', domain: 'lawn_mower' },
+      { key: 'name', get label() { return tr("Name"); }, type: 'text' },
+      { key: 'battery', get label() { return tr("Battery (optional, uses the mower's own if it has one)"); }, type: 'entity', domain: 'sensor', section: 'battery' },
+      { key: 'next', get label() { return tr("Next scheduled start (optional)"); }, type: 'entity', domain: 'sensor', section: 'next' },
+      { key: 'hours', get label() { return tr("Operating hours (optional, uses the mower's own if it has one)"); }, type: 'entity', domain: 'sensor', section: 'hours' },
+      { key: 'error', get label() { return tr("Error message (optional)"); }, type: 'entity', domain: 'sensor' },
     ],
   };
 </script>
@@ -58,19 +59,19 @@
   const st = $derived(e?.state || 'unavailable');
   const dead = $derived(!e || st === 'unavailable' || st === 'unknown');
 
-  const LOOK = {
-    mowing: ['Mowing', '#7ed957'], returning: ['Heading home', '#b48cff'], paused: ['Paused', '#ffb547'], docked: ['Docked', '#4fb4ff'],
-    error: ['Needs attention', '#ff6b6b'], unavailable: ['Unavailable', '#8a94a8'], unknown: ['Unknown', '#8a94a8'],
-  };
+  const LOOK = $derived({
+    mowing: [tr("Mowing"), '#7ed957'], returning: [tr("Heading home"), '#b48cff'], paused: [tr("Paused"), '#ffb547'], docked: [tr("Docked"), '#4fb4ff'],
+    error: [tr("Needs attention"), '#ff6b6b'], unavailable: [tr("Unavailable"), '#8a94a8'], unknown: [tr("Unknown"), '#8a94a8'],
+  });
   const cap = (s) => String(s).replace(/_/g, ' ').toLowerCase().replace(/^./, (c) => c.toUpperCase());
   const [label0, color] = $derived(LOOK[st] || [cap(st), '#8a94a8']);
   const label = $derived(stateWord('lawn_mower', null, st) || label0);
   // The integration's own, more detailed activity (e.g. Gardena's PARKED_TIMER).
-  const ACTIVITY = {
-    ok_cutting: 'Cutting', ok_cutting_timer_overridden: 'Cutting (timer overridden)', ok_searching: 'Looking for the dock', ok_leaving: 'Leaving the dock',
-    ok_charging: 'Charging', parked_timer: 'Parked until the next start', parked_park_selected: 'Parked until further notice', parked_autotimer: 'Parked (weather timer)',
-    parked_frost: 'Parked (frost)', paused: 'Paused', stopped_in_garden: 'Stopped in the garden', none: '', off: '',
-  };
+  const ACTIVITY = $derived({
+    ok_cutting: tr("Cutting"), ok_cutting_timer_overridden: tr("Cutting (timer overridden)"), ok_searching: tr("Looking for the dock"), ok_leaving: tr("Leaving the dock"),
+    ok_charging: tr("Charging"), parked_timer: tr("Parked until the next start"), parked_park_selected: tr("Parked until further notice"), parked_autotimer: tr("Parked (weather timer)"),
+    parked_frost: tr("Parked (frost)"), paused: tr("Paused"), stopped_in_garden: tr("Stopped in the garden"), none: '', off: '',
+  });
   const activity = $derived.by(() => {
     const v = e?.attributes.activity;
     if (!v || !show('activity')) return '';
@@ -93,7 +94,7 @@
   const hasBatt = $derived(Number.isFinite(batt));
 
   const call = (svc) => e && callService('lawn_mower', svc, {}, { entity_id: e.entity_id });
-  const mainLabel = $derived(mowing ? (can(PAUSE) ? 'Pause' : 'Dock') : st === 'paused' ? 'Resume' : 'Start');
+  const mainLabel = $derived(mowing ? (can(PAUSE) ? tr("Pause") : tr("Dock")) : st === 'paused' ? tr("Resume") : tr("Start"));
   const mainIcon = $derived(mowing ? (can(PAUSE) ? 'mdi:pause' : 'mdi:home-import-outline') : 'mdi:play');
   const main = () => { if (!dead) call(mowing ? (can(PAUSE) ? 'pause' : 'dock') : 'start_mowing'); };
   const canMain = $derived(mowing ? can(PAUSE) || can(DOCK) : can(START));
@@ -108,8 +109,8 @@
     const day0 = (x) => { const y = new Date(x); y.setHours(0, 0, 0, 0); return y; };
     const diff = Math.round((day0(d) - day0(clock.now)) / 864e5);
     if (diff < 0) return '';
-    const hm = d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', hour12: false });
-    return `Next ${diff === 0 ? 'today' : diff === 1 ? 'tomorrow' : d.toLocaleDateString(undefined, { weekday: 'short' })} ${hm}`;
+    const hm = d.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit', hour12: false });
+    return tr("Next {value1} {hm}", { value1: diff === 0 ? tr("today") : diff === 1 ? tr("tomorrow") : d.toLocaleDateString(locale(), { weekday: 'short' }), hm });
   });
   const hours = $derived.by(() => {
     if (!show('hours')) return '';
@@ -142,7 +143,7 @@
     {#if show('controls') && w >= 200 && !dead}
       <div class="btns side" data-stop>
         {#if canMain}<button class="sq" onclick={main} title={mainLabel}><Icon icon={mainIcon} size="1.1em" /></button>{/if}
-        {#if goHome && w >= 260}<button class="sq" onclick={() => call('dock')} title="Send home"><Icon icon="mdi:home-import-outline" size="1.1em" /></button>{/if}
+        {#if goHome && w >= 260}<button class="sq" onclick={() => call('dock')} title={tr("Send home")}><Icon icon="mdi:home-import-outline" size="1.1em" /></button>{/if}
       </div>
     {/if}
   {:else}
@@ -161,7 +162,7 @@
     {#if !dead && show('controls')}
       <div class="btns" data-stop>
         {#if canMain}<button class="main" class:go={!mowing} onclick={main}><Icon icon={mainIcon} size="1.1em" /> {mainLabel}</button>{/if}
-        {#if goHome}<button onclick={() => call('dock')}><Icon icon="mdi:home-import-outline" size="1.1em" /> Dock</button>{/if}
+        {#if goHome}<button onclick={() => call('dock')}><Icon icon="mdi:home-import-outline" size="1.1em" /> {tr("Dock")}</button>{/if}
       </div>
     {/if}
   {/if}

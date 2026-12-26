@@ -1,4 +1,5 @@
 <script module>
+  import { tr } from '../lib/messages.js';
   import { states } from '../lib/ha.svelte.js';
   // Time helpers with "heat", "on", "off", "start" or "end" in their name, for a heating schedule.
   const autofill = () => {
@@ -9,15 +10,15 @@
   };
 
   export const meta = {
-    type: 'time-picker', name: 'Time picker', icon: 'mdi:clock-edit-outline', category: 'Controls',
+    type: 'time-picker', get name() { return tr("Time picker"); }, icon: 'mdi:clock-edit-outline', category: 'Controls',
     size: { w: 340, h: 160 }, tap: 'none', hold: 'none', autofill,
     defaults: { entities: [], name: '', step: 15, hour12: false },
-    sections: [{ key: 'head', label: 'Title' }, { key: 'names', label: 'Names' }],
+    sections: [{ key: 'head', get label() { return tr("Title"); } }, { key: 'names', get label() { return tr("Names"); } }],
     fields: [
-      { key: 'name', label: 'Title (blank = none)', type: 'text', section: 'head' },
-      { key: 'entities', label: 'Times (input_datetime helpers)', type: 'entities', domain: 'input_datetime', names: true, hint: 'Date-and-time helpers keep their date; only the time is changed here.' },
-      { key: 'step', label: 'Minutes per tap', type: 'select', options: [{ value: 1, label: '1' }, { value: 5, label: '5' }, { value: 10, label: '10' }, { value: 15, label: '15' }, { value: 30, label: '30' }] },
-      { key: 'hour12', label: '12-hour clock (7:30 pm)', type: 'bool' },
+      { key: 'name', get label() { return tr("Title (blank = none)"); }, type: 'text', section: 'head' },
+      { key: 'entities', get label() { return tr("Times (input_datetime helpers)"); }, type: 'entities', domain: 'input_datetime', names: true, get hint() { return tr("Date-and-time helpers keep their date; only the time is changed here."); } },
+      { key: 'step', get label() { return tr("Minutes per tap"); }, type: 'select', options: [{ value: 1, label: '1' }, { value: 5, label: '5' }, { value: 10, label: '10' }, { value: 15, label: '15' }, { value: 30, label: '30' }] },
+      { key: 'hour12', get label() { return tr("12-hour clock (7:30 pm)"); }, type: 'bool' },
     ],
   };
 </script>
@@ -80,7 +81,7 @@
 <div class="tp">
   {#if show('head') && t(props.name)}<div class="title">{t(props.name)}</div>{/if}
   {#if !ids.length}
-    <div class="none">Pick a time helper (input_datetime)</div>
+    <div class="none">{tr("Pick a time helper (input_datetime)")}</div>
   {:else}
     <div class="row" class:narrow>
       {#each ids as id, i (i + ':' + id)}
@@ -89,20 +90,20 @@
         <div class="one" class:busy={pending[id] != null}>
           {#if show('names')}<div class="nm">{name(e, t(props.names?.[id])) || id}</div>{/if}
           {#if m == null}
-            <div class="na">{e ? 'Not a time' : 'Not found'}</div>
+            <div class="na">{e ? tr("Not a time") : tr("Not found")}</div>
           {:else}
             {@const p = parts(m)}
             <div class="clock" data-stop>
               <div class="col">
-                <button onclick={() => nudge(id, 60)} aria-label="Hour up"><Icon icon="mdi:chevron-up" size="1.2em" /></button>
+                <button onclick={() => nudge(id, 60)} aria-label={tr("Hour up")}><Icon icon="mdi:chevron-up" size="1.2em" /></button>
                 <b>{p.h}</b>
-                <button onclick={() => nudge(id, -60)} aria-label="Hour down"><Icon icon="mdi:chevron-down" size="1.2em" /></button>
+                <button onclick={() => nudge(id, -60)} aria-label={tr("Hour down")}><Icon icon="mdi:chevron-down" size="1.2em" /></button>
               </div>
               <b class="sep">:</b>
               <div class="col">
-                <button onclick={() => nudge(id, step)} aria-label="Minutes up"><Icon icon="mdi:chevron-up" size="1.2em" /></button>
+                <button onclick={() => nudge(id, step)} aria-label={tr("Minutes up")}><Icon icon="mdi:chevron-up" size="1.2em" /></button>
                 <b>{p.m}</b>
-                <button onclick={() => nudge(id, -step)} aria-label="Minutes down"><Icon icon="mdi:chevron-down" size="1.2em" /></button>
+                <button onclick={() => nudge(id, -step)} aria-label={tr("Minutes down")}><Icon icon="mdi:chevron-down" size="1.2em" /></button>
               </div>
               {#if p.ap}<span class="ap">{p.ap}</span>{/if}
             </div>

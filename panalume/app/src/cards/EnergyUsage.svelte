@@ -1,7 +1,8 @@
 <script module>
+  import { tr, locale } from '../lib/messages.js';
   import { find } from '../lib/octopus.js';
   export const meta = {
-    type: 'energy-usage', name: 'Energy usage', icon: 'mdi:chart-bar-stacked', category: 'Energy',
+    type: 'energy-usage', get name() { return tr("Energy usage"); }, icon: 'mdi:chart-bar-stacked', category: 'Energy',
     size: { w: 640, h: 340 }, tap: 'none',
     defaults: { day: 'today', grid_invert: false, battery_invert: true },
     // Sources come from Home Assistant's Energy settings; these power sensors only
@@ -13,20 +14,20 @@
       import_price: find(/^sensor\.octopus_energy_electricity_(?!.*export).+_current_rate$/),
       export_price: find(/^sensor\.octopus_energy_electricity_.+_export_current_rate$/),
     }),
-    sections: [{ key: 'live', label: 'Live now' }, { key: 'totals', label: 'Totals' }, { key: 'prices', label: 'Prices & cost' }, { key: 'chart', label: 'Chart' }, { key: 'legend', label: 'Legend' }],
+    sections: [{ key: 'live', get label() { return tr("Live now"); } }, { key: 'totals', get label() { return tr("Totals"); } }, { key: 'prices', get label() { return tr("Prices & cost"); } }, { key: 'chart', get label() { return tr("Chart"); } }, { key: 'legend', get label() { return tr("Legend"); } }],
     fields: [
-      { key: 'title', label: 'Title', type: 'text' },
-      { key: 'day', label: 'Day', type: 'select', options: [{ value: 'today', label: 'Today' }, { value: 'yesterday', label: 'Yesterday' }] },
-      { key: 'grid_power', label: 'Grid power (+import / −export), for live figures', type: 'entity', domain: 'sensor', section: 'live' },
-      { key: 'grid_invert', label: 'Invert grid sign', type: 'bool' },
-      { key: 'solar_power', label: 'Solar power', type: 'entity', domain: 'sensor', section: 'live' },
-      { key: 'battery_power', label: 'Battery power (+discharge / −charge)', type: 'entity', domain: 'sensor', section: 'live' },
-      { key: 'battery_invert', label: 'Invert battery sign', type: 'bool' },
-      { key: 'solar_power_2', label: 'Second solar power (optional)', type: 'entity', domain: 'sensor', section: 'live' },
-      { key: 'battery_power_2', label: 'Second battery power (optional)', type: 'entity', domain: 'sensor', section: 'live' },
-      { key: 'battery_2_invert', label: 'Invert second battery sign', type: 'bool' },
-      { key: 'import_price', label: 'Import price now (blank = from Energy settings)', type: 'entity', domain: 'sensor', section: 'prices' },
-      { key: 'export_price', label: 'Export price now (blank = from Energy settings)', type: 'entity', domain: 'sensor', section: 'prices' },
+      { key: 'title', get label() { return tr("Title"); }, type: 'text' },
+      { key: 'day', get label() { return tr("Day"); }, type: 'select', options: [{ value: 'today', get label() { return tr("Today"); } }, { value: 'yesterday', get label() { return tr("Yesterday"); } }] },
+      { key: 'grid_power', get label() { return tr("Grid power (+import / −export), for live figures"); }, type: 'entity', domain: 'sensor', section: 'live' },
+      { key: 'grid_invert', get label() { return tr("Invert grid sign"); }, type: 'bool' },
+      { key: 'solar_power', get label() { return tr("Solar power"); }, type: 'entity', domain: 'sensor', section: 'live' },
+      { key: 'battery_power', get label() { return tr("Battery power (+discharge / −charge)"); }, type: 'entity', domain: 'sensor', section: 'live' },
+      { key: 'battery_invert', get label() { return tr("Invert battery sign"); }, type: 'bool' },
+      { key: 'solar_power_2', get label() { return tr("Second solar power (optional)"); }, type: 'entity', domain: 'sensor', section: 'live' },
+      { key: 'battery_power_2', get label() { return tr("Second battery power (optional)"); }, type: 'entity', domain: 'sensor', section: 'live' },
+      { key: 'battery_2_invert', get label() { return tr("Invert second battery sign"); }, type: 'bool' },
+      { key: 'import_price', get label() { return tr("Import price now (blank = from Energy settings)"); }, type: 'entity', domain: 'sensor', section: 'prices' },
+      { key: 'export_price', get label() { return tr("Export price now (blank = from Energy settings)"); }, type: 'entity', domain: 'sensor', section: 'prices' },
     ],
   };
 </script>
@@ -71,14 +72,14 @@
     try {
       prefs ??= await send({ type: 'energy/get_prefs' });
       const all = Object.values(ids).flat().filter(Boolean);
-      if (!all.length) return void (error = 'No energy sources set up in Home Assistant (Settings → Dashboards → Energy).');
+      if (!all.length) return void (error = tr("No energy sources set up in Home Assistant (Settings → Dashboards → Energy)."));
       stats = await send({
         type: 'recorder/statistics_during_period', start_time: new Date(dayStart).toISOString(), end_time: new Date(dayStart + 864e5).toISOString(),
         period: props.day === 'yesterday' ? 'hour' : '5minute', statistic_ids: all, types: ['change'], units: { energy: 'kWh' },
       });
       error = '';
     } catch (e) {
-      error = e?.message || 'Could not read energy statistics';
+      error = e?.message || tr("Could not read energy statistics");
     }
   }
   $effect(() => {
@@ -167,14 +168,14 @@
 
 <div class="eu">
   <div class="head">
-    <div class="title">{t(props.title) || (props.day === 'yesterday' ? 'Energy usage yesterday' : 'Energy usage today')}</div>
+    <div class="title">{t(props.title) || (props.day === 'yesterday' ? tr("Energy usage yesterday") : tr("Energy usage today"))}</div>
     {#if show('live') && homeKw != null && props.day !== 'yesterday'}
       <div class="live">
-        <span class="dot"></span>Using <b>{fmtNum(homeKw)} kW</b>
+        <span class="dot"></span>{tr("Using")} <b>{fmtNum(homeKw)} kW</b>
         {#if solarKw > 0.05}<span style="color:{C.solar}">☀ {fmtNum(solarKw)} kW</span>{/if}
-        {#if gridKw != null && Math.abs(gridKw) > 0.05}<span style="color:{gridKw > 0 ? C.grid : C.export}">{gridKw > 0 ? '↓ grid' : '↑ export'} {fmtNum(Math.abs(gridKw))} kW</span>{/if}
+        {#if gridKw != null && Math.abs(gridKw) > 0.05}<span style="color:{gridKw > 0 ? C.grid : C.export}">{gridKw > 0 ? tr("↓ grid") : tr("↑ export")} {fmtNum(Math.abs(gridKw))} kW</span>{/if}
         {#if battKw != null && Math.abs(battKw) > 0.05}<span style="color:{battKw > 0 ? C.battery : C.charge}">{battKw > 0 ? 'battery' : 'charging'} {fmtNum(Math.abs(battKw))} kW</span>{/if}
-        {#if show('prices') && priceIn != null}<span class="price">{pence(priceIn)}/kWh{#if priceOut != null}{' · export '}{pence(priceOut)}{/if}</span>{/if}
+        {#if show('prices') && priceIn != null}<span class="price">{pence(priceIn)}{tr("/kWh")}{#if priceOut != null}{" " + tr("· export") + ' '}{pence(priceOut)}{/if}</span>{/if}
       </div>
     {/if}
   </div>
@@ -183,12 +184,12 @@
 
   {#if show('totals')}
     <div class="tots">
-      <div><b>{f(used)}<small>kWh</small></b><span>used</span></div>
-      <div><b style="color:{C.grid}">{f(tot.imported)}<small>kWh</small></b><span>from grid</span></div>
-      <div><b style="color:{C.solar}">{f(tot.produced)}<small>kWh</small></b><span>solar</span></div>
-      {#if tot.export > 0.05}<div><b style="color:{C.export}">{f(tot.export)}<small>kWh</small></b><span>exported</span></div>{/if}
-      {#if selfSuff != null}<div><b>{selfSuff}%</b><span>self-sufficient</span></div>{/if}
-      {#if show('prices') && hasMoney}<div><b>{gbp(money.cost - money.comp)}</b><span>{gbp(money.cost)} cost{#if money.comp > 0.005}{' · '}{gbp(money.comp)} earned{/if}</span></div>{/if}
+      <div><b>{f(used)}<small>kWh</small></b><span>{tr("used")}</span></div>
+      <div><b style="color:{C.grid}">{f(tot.imported)}<small>kWh</small></b><span>{tr("from grid")}</span></div>
+      <div><b style="color:{C.solar}">{f(tot.produced)}<small>kWh</small></b><span>{tr("solar")}</span></div>
+      {#if tot.export > 0.05}<div><b style="color:{C.export}">{f(tot.export)}<small>kWh</small></b><span>{tr("exported")}</span></div>{/if}
+      {#if selfSuff != null}<div><b>{selfSuff}%</b><span>{tr("self-sufficient")}</span></div>{/if}
+      {#if show('prices') && hasMoney}<div><b>{gbp(money.cost - money.comp)}</b><span>{gbp(money.cost)} {tr("cost")}{#if money.comp > 0.005}{' · '}{gbp(money.comp)} {tr("earned")}{/if}</span></div>{/if}
     </div>
   {/if}
 
@@ -197,7 +198,7 @@
       <svg width={w} height={h}>
         {#each grid as v}
           <line x1={PADL} x2={w} y1={Y(v)} y2={Y(v)} class="gl" />
-          <text x={PADL - 5} y={Y(v) + 3} class="ax" text-anchor="end">{v}</text>
+          <text x={PADL - 5} y={Y(v) + 3} class="ax" text-anchor="end">{v.toLocaleString(locale())}</text>
         {/each}
         {#each hours as x, i}
           {@const x0 = PADL + i * bw + 1.5}
@@ -217,7 +218,7 @@
         {#if show('prices') && ratePts.length > 1}
           <path d={ratePath} class="rate" />
           {#each ratePts as [px, py, v]}<circle cx={px} cy={py} r="2.6" class="rdot" />{/each}
-          <text x={w} y={RY(rateMax) - 4} class="ax rl" text-anchor="end">{pence(rateMax)}/kWh</text>
+          <text x={w} y={RY(rateMax) - 4} class="ax rl" text-anchor="end">{pence(rateMax)}{tr("/kWh")}</text>
         {/if}
         {#each [0, 3, 6, 9, 12, 15, 18, 21] as hh}<text x={PADL + hh * bw + bw / 2} y={h - 3} class="ax" text-anchor="middle">{String(hh).padStart(2, '0')}</text>{/each}
         <text x="2" y="10" class="ax">kWh</text>
@@ -226,19 +227,19 @@
     {#if shown >= 0 && hours[shown]}
       {@const x = hours[shown]}
       <div class="hr">
-        <b>{String(shown).padStart(2, '0')}:00{shown === curHour ? ' (now)' : ''}</b>
-        <span><i style="background:{C.grid}"></i>grid {fmtNum(x.grid, 2)} kWh</span>
-        <span><i style="background:{C.solar}"></i>solar {fmtNum(x.solar, 2)} kWh</span>
-        {#if x.battery > 0.005}<span><i style="background:{C.battery}"></i>battery {fmtNum(x.battery, 2)} kWh</span>{/if}
-        {#if x.export > 0.005}<span><i style="background:{C.export}"></i>export {fmtNum(x.export, 2)} kWh</span>{/if}
-        {#if x.charge > 0.005}<span><i style="background:{C.charge}"></i>charging {fmtNum(x.charge, 2)} kWh</span>{/if}
-        {#if show('prices') && hasMoney && (x.cost > 0.005 || x.comp > 0.005)}<span class="cost">{gbp(x.cost)}{#if x.rate != null}{' at '}{pence(x.rate)}{/if}{#if x.comp > 0.005}{' · earned '}{gbp(x.comp)}{/if}</span>{/if}
+        <b>{String(shown).padStart(2, '0')}:00{shown === curHour ? ' (' + tr('now') + ')' : ''}</b>
+        <span><i style="background:{C.grid}"></i>{tr("grid")} {fmtNum(x.grid, 2)} kWh</span>
+        <span><i style="background:{C.solar}"></i>{tr("solar")} {fmtNum(x.solar, 2)} kWh</span>
+        {#if x.battery > 0.005}<span><i style="background:{C.battery}"></i>{tr("battery")} {fmtNum(x.battery, 2)} kWh</span>{/if}
+        {#if x.export > 0.005}<span><i style="background:{C.export}"></i>{tr("export")} {fmtNum(x.export, 2)} kWh</span>{/if}
+        {#if x.charge > 0.005}<span><i style="background:{C.charge}"></i>{tr("charging")} {fmtNum(x.charge, 2)} kWh</span>{/if}
+        {#if show('prices') && hasMoney && (x.cost > 0.005 || x.comp > 0.005)}<span class="cost">{gbp(x.cost)}{#if x.rate != null}{' at '}{pence(x.rate)}{/if}{#if x.comp > 0.005}{" " + tr("· earned") + ' '}{gbp(x.comp)}{/if}</span>{/if}
       </div>
     {/if}
     {#if show('legend')}
       <div class="hr lg">
-        {#each [['grid', 'Grid'], ['solar', 'Solar'], ['battery', 'From battery'], ['export', 'Export'], ['charge', 'To battery']] as [k, l]}<span><i style="background:{C[k]}"></i>{l}</span>{/each}
-        {#if show('prices') && ratePts.length > 1}<span><i style="background:#ffd24a;height:2px"></i>price paid</span>{/if}
+        {#each [['grid', tr("Grid")], ['solar', tr("Solar")], ['battery', tr("From battery")], ['export', tr("Export (energy)")], ['charge', tr("To battery")]] as [k, l]}<span><i style="background:{C[k]}"></i>{l}</span>{/each}
+        {#if show('prices') && ratePts.length > 1}<span><i style="background:#ffd24a;height:2px"></i>{tr("price paid")}</span>{/if}
       </div>
     {/if}
   {/if}

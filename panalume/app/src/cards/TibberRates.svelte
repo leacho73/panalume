@@ -1,10 +1,11 @@
 <script module>
+  import { tr } from '../lib/messages.js';
   import { states } from '../lib/ha.svelte.js';
   // A sensor that carries a price list in its attributes, e.g. a REST sensor on
   // Tibber's API with `today` / `tomorrow` ([{ total, startsAt }]).
   const hasList = (id) => { const a = states.get(id)?.attributes; return !!a && (Array.isArray(a.today) || Array.isArray(a.raw_today)); };
   export const meta = {
-    type: 'tibber-rates', name: 'Tibber prices', icon: 'mdi:chart-bar', category: 'Energy',
+    type: 'tibber-rates', get name() { return tr("Tibber prices"); }, icon: 'mdi:chart-bar', category: 'Energy',
     size: { w: 620, h: 280 }, tap: 'none',
     defaults: { source: 'service', window: 'next24', hourly: false, cheapest_hours: 2, colors: 'auto', cheap: 25, peak: 35 },
     autofill: () => {
@@ -14,19 +15,19 @@
       // Only a price-list sensor and no Tibber integration: read the prices from the sensor.
       return { home, prices, ...(prices && !home ? { source: 'sensor' } : {}) };
     },
-    sections: [{ key: 'now', label: 'Current price' }, { key: 'stats', label: 'Min / avg / max' }, { key: 'cheapest', label: 'Cheapest window' }, { key: 'chart', label: 'Chart' }, { key: 'legend', label: 'Legend' }],
+    sections: [{ key: 'now', get label() { return tr("Current price"); } }, { key: 'stats', get label() { return tr("Min / avg / max"); } }, { key: 'cheapest', get label() { return tr("Cheapest window"); } }, { key: 'chart', get label() { return tr("Chart"); } }, { key: 'legend', get label() { return tr("Legend"); } }],
     fields: [
-      { key: 'title', label: 'Title', type: 'text' },
-      { key: 'source', label: 'Prices from', type: 'select', options: [{ value: 'service', label: 'Tibber integration (tibber.get_prices)' }, { value: 'sensor', label: 'Sensor with a price list (today / tomorrow)' }],
-        hint: 'The Tibber integration gives 15-minute prices for today and, from about 13:00, tomorrow. Use a sensor if you already have one with the prices in its attributes.' },
-      { key: 'home', label: 'Tibber price sensor (for the home)', type: 'entity', domain: 'sensor', hint: 'sensor.electricity_price_… from the Tibber integration; picks the home if you have several.' },
-      { key: 'prices', label: 'Sensor with price list', type: 'entity', domain: 'sensor' },
-      { key: 'window', label: 'Window', type: 'select', options: [{ value: 'next24', label: 'Now → +24h' }, { value: 'today', label: 'Today' }, { value: 'both', label: 'Today + tomorrow' }] },
-      { key: 'hourly', label: 'Hourly bars (average the 15-minute prices)', type: 'bool' },
-      { key: 'cheapest_hours', label: 'Cheapest window length (hours)', type: 'number' },
-      { key: 'colors', label: 'Colours', type: 'select', options: [{ value: 'auto', label: 'Relative to the day (cheap / mid / expensive thirds)' }, { value: 'fixed', label: 'Fixed thresholds' }] },
-      { key: 'cheap', label: 'Cheap below (ct)', type: 'number' },
-      { key: 'peak', label: 'Expensive from (ct)', type: 'number' },
+      { key: 'title', get label() { return tr("Title"); }, type: 'text' },
+      { key: 'source', get label() { return tr("Prices from"); }, type: 'select', options: [{ value: 'service', get label() { return tr("Tibber integration (tibber.get_prices)"); } }, { value: 'sensor', get label() { return tr("Sensor with a price list (today / tomorrow)"); } }],
+        get hint() { return tr("The Tibber integration gives 15-minute prices for today and, from about 13:00, tomorrow. Use a sensor if you already have one with the prices in its attributes."); } },
+      { key: 'home', get label() { return tr("Tibber price sensor (for the home)"); }, type: 'entity', domain: 'sensor', get hint() { return tr("sensor.electricity_price_… from the Tibber integration; picks the home if you have several."); } },
+      { key: 'prices', get label() { return tr("Sensor with price list"); }, type: 'entity', domain: 'sensor' },
+      { key: 'window', get label() { return tr("Window"); }, type: 'select', options: [{ value: 'next24', get label() { return tr("Now → +24h"); } }, { value: 'today', get label() { return tr("Today"); } }, { value: 'both', get label() { return tr("Today + tomorrow"); } }] },
+      { key: 'hourly', get label() { return tr("Hourly bars (average the 15-minute prices)"); }, type: 'bool' },
+      { key: 'cheapest_hours', get label() { return tr("Cheapest window length (hours)"); }, type: 'number' },
+      { key: 'colors', get label() { return tr("Colours"); }, type: 'select', options: [{ value: 'auto', get label() { return tr("Relative to the day (cheap / mid / expensive thirds)"); } }, { value: 'fixed', get label() { return tr("Fixed thresholds"); } }] },
+      { key: 'cheap', get label() { return tr("Cheap below (ct)"); }, type: 'number' },
+      { key: 'peak', get label() { return tr("Expensive from (ct)"); }, type: 'number' },
     ],
   };
 </script>
@@ -41,14 +42,14 @@
   const show = (k) => !props.hide?.[k];
 
   // The card's words follow Home Assistant's language (Settings → System → General).
-  const L = {
-    en: { now: 'Electricity now', from: 'from', min: 'Min', avg: 'Avg', max: 'Max', cheapest: (h) => `Cheapest ${h}h`, cheapestShort: (h) => `cheapest ${h}h`,
-      mid: 'mid', today: 'Today', tomorrow: 'Tomorrow', yesterday: 'Yesterday', later: 'Tomorrow\u2019s prices from about 13:00',
-      noPrices: 'Tibber returned no prices', failed: 'Could not read Tibber prices' },
-    de: { now: 'Strompreis aktuell', from: 'ab', min: 'Min', avg: 'Ø', max: 'Max', cheapest: (h) => `Günstigste ${h} h`, cheapestShort: (h) => `günstigste ${h} h`,
+  const L = $derived({
+    en: { now: tr("Electricity now"), from: tr("from"), min: tr("Min"), avg: tr("Avg"), max: tr("Max"), cheapest: (h) => tr("Cheapest {h}h", { h }), cheapestShort: (h) => tr("cheapest {h}h", { h }),
+      mid: tr("mid"), today: tr("Today"), tomorrow: tr("Tomorrow"), yesterday: tr("Yesterday"), later: tr("Tomorrow’s prices from about 13:00"),
+      noPrices: tr("Tibber returned no prices"), failed: tr("Could not read Tibber prices") },
+    de: { now: 'Strompreis aktuell', from: 'ab', min: tr("Min"), avg: 'Ø', max: tr("Max"), cheapest: (h) => `Günstigste ${h} h`, cheapestShort: (h) => `günstigste ${h} h`,
       mid: 'mittel', today: 'Heute', tomorrow: 'Morgen', yesterday: 'Gestern', later: 'Preise für morgen ab ca. 13 Uhr',
       noPrices: 'Tibber hat keine Preise geliefert', failed: 'Tibber-Preise konnten nicht gelesen werden' },
-  };
+  });
   const lang = $derived(/^de\b/i.test(money.locale || '') ? 'de' : 'en');
   const T = $derived(L[lang]);
   const loc = $derived(money.locale || (lang === 'de' ? 'de-DE' : undefined));
@@ -205,7 +206,7 @@
   <div class="head">
     {#if show('now')}<div class="now">
       <div class="lbl">{t(props.title) || T.now}</div>
-      <div class="big" style="color:{cur != null ? color(cur) : 'inherit'}">{fmtRate(cur)}<small>/kWh</small></div>
+      <div class="big" style="color:{cur != null ? color(cur) : 'inherit'}">{fmtRate(cur)}<small>{tr("/kWh")}</small></div>
       {#if nextChange}<div class="sub">{fmtRate(nextChange.value)} {T.from} {hm(nextChange.start)} <span class="dim">({until(nextChange.start, now)})</span></div>{/if}
       {#if error}<div class="err"><Icon icon="mdi:alert-circle-outline" size="1em" /> {T[error] || error}</div>{/if}
     </div>{:else}<div></div>{/if}

@@ -1,12 +1,13 @@
 <script module>
+  import { tr } from '../lib/messages.js';
   export const meta = {
-    type: 'select', name: 'Option picker', icon: 'mdi:form-dropdown', category: 'Controls',
+    type: 'select', get name() { return tr("Option picker"); }, icon: 'mdi:form-dropdown', category: 'Controls',
     size: { w: 300, h: 110 }, tap: 'none',
     defaults: { entity: '', style: 'buttons' },
     fields: [
-      { key: 'entity', label: 'Select / input_select', type: 'entity', domain: ['select', 'input_select'] },
-      { key: 'name', label: 'Name', type: 'text' },
-      { key: 'style', label: 'Style', type: 'select', options: ['buttons', 'dropdown'] },
+      { key: 'entity', get label() { return tr("Select / input_select"); }, type: 'entity', domain: ['select', 'input_select'] },
+      { key: 'name', get label() { return tr("Name"); }, type: 'text' },
+      { key: 'style', get label() { return tr("Style"); }, type: 'select', options: ['buttons', 'dropdown'] },
     ],
   };
 </script>
@@ -22,7 +23,7 @@
 
 <div class="sel">
   {#if !props.entity}
-    <div class="hint">Pick an input in the card's settings.</div>
+    <div class="hint">{tr("Pick an input in the card's settings.")}</div>
   {:else}
   <div class="n">{t(props.name) || name(e)}</div>
   {#if props.style === 'dropdown'}

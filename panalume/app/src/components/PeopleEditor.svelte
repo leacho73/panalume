@@ -1,4 +1,5 @@
 <script>
+  import { tr } from '../lib/messages.js';
   // Repeatable rows of { name, todo, points } for the Chores card: one row per person.
   // Class names are prefixed (prow/padd…) so they cannot collide with the pickers' own .row.
   import Icon from './Icon.svelte';
@@ -29,32 +30,32 @@
           class="pnm"
           type="text"
           value={r.name || ''}
-          placeholder="Name (blank = the list's own name)"
+          placeholder={tr("Name (blank = the list's own name)")}
           oninput={(e) => set(i, 'name', e.currentTarget.value)}
         />
-        <button type="button" disabled={i === 0} title="Move up" aria-label="Move up" onclick={() => move(i, -1)}>
+        <button type="button" disabled={i === 0} title={tr("Move up")} aria-label={tr("Move up")} onclick={() => move(i, -1)}>
           <Icon icon="mdi:arrow-up" size="14px" />
         </button>
-        <button type="button" disabled={i === rows.length - 1} title="Move down" aria-label="Move down" onclick={() => move(i, 1)}>
+        <button type="button" disabled={i === rows.length - 1} title={tr("Move down")} aria-label={tr("Move down")} onclick={() => move(i, 1)}>
           <Icon icon="mdi:arrow-down" size="14px" />
         </button>
-        <button type="button" title="Remove person" aria-label="Remove person" onclick={() => del(i)}>
+        <button type="button" title={tr("Remove person")} aria-label={tr("Remove person")} onclick={() => del(i)}>
           <Icon icon="mdi:close" size="14px" />
         </button>
       </div>
       <EntityPicker
         bind:value={() => r.todo || '', (v) => set(i, 'todo', v)}
         domain="todo"
-        placeholder="To-do list…"
+        placeholder={tr("To-do list…")}
       />
       <EntityPicker
         bind:value={() => r.points || '', (v) => set(i, 'points', v)}
         domain={['number', 'input_number', 'counter']}
-        placeholder="Points counter (optional)…"
+        placeholder={tr("Points counter (optional)…")}
       />
     </div>
   {/each}
-  <button type="button" class="padd" onclick={add}><Icon icon="mdi:plus" size="14px" /> Add person</button>
+  <button type="button" class="padd" onclick={add}><Icon icon="mdi:plus" size="14px" /> {tr("Add person")}</button>
 </div>
 
 <style>

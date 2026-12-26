@@ -1,4 +1,5 @@
 <script>
+  import { tr } from '../lib/messages.js';
   import Icon from './Icon.svelte';
   import MoreInfo from './MoreInfo.svelte';
   import CardFrame from './CardFrame.svelte';
@@ -34,12 +35,12 @@
 {#if app.popup?.camera}
   <div class="full" role="dialog" aria-modal="true" bind:clientWidth={vw} bind:clientHeight={vh}>
     <Camera props={{ entity: app.popup.camera, name: app.popup.name, mode: 'live', fit: 'contain', show_name: true, sound: true, zoom: true, full: true }} w={vw} h={vh} />
-    <button class="x" onclick={close} aria-label="Close"><Icon icon="mdi:close" size="1.5em" /></button>
+    <button class="x" onclick={close} aria-label={tr("Close")}><Icon icon="mdi:close" size="1.5em" /></button>
   </div>
 {:else if app.popup}
   <div class="back" role="presentation" onclick={(e) => e.target === e.currentTarget && close()}>
     <div class="pop" role="dialog" aria-modal="true">
-      <button class="x" onclick={close} aria-label="Close"><Icon icon="mdi:close" size="1.3em" /></button>
+      <button class="x" onclick={close} aria-label={tr("Close")}><Icon icon="mdi:close" size="1.3em" /></button>
       {#if app.popup.entity}
         <MoreInfo entity={app.popup.entity} />
       {:else if app.popup.map}

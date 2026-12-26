@@ -1,4 +1,5 @@
 <script module>
+  import { tr } from '../lib/messages.js';
   import { states, send } from '../lib/ha.svelte.js';
   // Home Assistant's areas (for room names), fetched once for every vacuum card.
   let areas = null;
@@ -30,25 +31,25 @@
     };
   }
   export const meta = {
-    type: 'vacuum', name: 'Robot vacuum', icon: 'mdi:robot-vacuum', category: 'Controls',
+    type: 'vacuum', get name() { return tr("Robot vacuum"); }, icon: 'mdi:robot-vacuum', category: 'Controls',
     size: { w: 300, h: 250 }, tap: 'none', hold: 'more-info',
     defaults: { entity: '' },
     autofill,
     sections: [
-      { key: 'state', label: 'Status' }, { key: 'battery', label: 'Battery', section: 'battery' }, { key: 'stats', label: 'Area / time cleaned', section: 'stats' },
-      { key: 'controls', label: 'Start / pause / dock', section: 'controls' }, { key: 'fan', label: 'Suction power', section: 'fan' }, { key: 'cleanmode', label: 'Cleaning mode', section: 'cleanmode' }, { key: 'map', label: 'Map', section: 'map' }, { key: 'rooms', label: 'Rooms' }, { key: 'locate', label: 'Locate (beep)', section: 'locate' },
+      { key: 'state', get label() { return tr("Status"); } }, { key: 'battery', get label() { return tr("Battery"); }, section: 'battery' }, { key: 'stats', get label() { return tr("Area / time cleaned"); }, section: 'stats' },
+      { key: 'controls', get label() { return tr("Start / pause / dock"); }, section: 'controls' }, { key: 'fan', get label() { return tr("Suction power"); }, section: 'fan' }, { key: 'cleanmode', get label() { return tr("Cleaning mode"); }, section: 'cleanmode' }, { key: 'map', get label() { return tr("Map"); }, section: 'map' }, { key: 'rooms', get label() { return tr("Rooms"); } }, { key: 'locate', get label() { return tr("Locate (beep)"); }, section: 'locate' },
     ],
     fields: [
-      { key: 'entity', label: 'Vacuum', type: 'entity', domain: 'vacuum', hint: 'Rooms to clean appear on the card when the vacuum\'s rooms are matched to Home Assistant areas (in the vacuum\'s settings in Home Assistant), or come from the Dreame integration.' },
-      { key: 'name', label: 'Name', type: 'text' },
-      { key: 'big_rooms', label: 'Large room buttons (easier to tap)', type: 'bool' },
-      { key: 'battery', label: 'Battery (optional, uses the vacuum\'s own if it has one)', type: 'entity', domain: 'sensor', section: 'battery' },
-      { key: 'area', label: 'Area cleaned (optional)', type: 'entity', domain: 'sensor', section: 'stats' },
-      { key: 'time', label: 'Cleaning time (optional)', type: 'entity', domain: 'sensor', section: 'stats' },
-      { key: 'error', label: 'Error message (optional)', type: 'entity', domain: 'sensor' },
-      { key: 'clean_mode', label: 'Cleaning mode picker (optional, e.g. a Dreame\'s vacuum / mop / both)', type: 'entity', domain: 'select', section: 'cleanmode' },
-      { key: 'map', label: 'Map picker (optional, e.g. a Roborock\'s selected map)', type: 'entity', domain: 'select', section: 'map' },
-      { key: 'map_image', label: 'Map image (optional, e.g. the vacuum\'s map camera)', type: 'entity', domain: ['camera', 'image'], section: 'map' },
+      { key: 'entity', get label() { return tr("Vacuum"); }, type: 'entity', domain: 'vacuum', get hint() { return tr("Rooms to clean appear on the card when the vacuum's rooms are matched to Home Assistant areas (in the vacuum's settings in Home Assistant), or come from the Dreame integration."); } },
+      { key: 'name', get label() { return tr("Name"); }, type: 'text' },
+      { key: 'big_rooms', get label() { return tr("Large room buttons (easier to tap)"); }, type: 'bool' },
+      { key: 'battery', get label() { return tr("Battery (optional, uses the vacuum's own if it has one)"); }, type: 'entity', domain: 'sensor', section: 'battery' },
+      { key: 'area', get label() { return tr("Area cleaned (optional)"); }, type: 'entity', domain: 'sensor', section: 'stats' },
+      { key: 'time', get label() { return tr("Cleaning time (optional)"); }, type: 'entity', domain: 'sensor', section: 'stats' },
+      { key: 'error', get label() { return tr("Error message (optional)"); }, type: 'entity', domain: 'sensor' },
+      { key: 'clean_mode', get label() { return tr("Cleaning mode picker (optional, e.g. a Dreame's vacuum / mop / both)"); }, type: 'entity', domain: 'select', section: 'cleanmode' },
+      { key: 'map', get label() { return tr("Map picker (optional, e.g. a Roborock's selected map)"); }, type: 'entity', domain: 'select', section: 'map' },
+      { key: 'map_image', get label() { return tr("Map image (optional, e.g. the vacuum's map camera)"); }, type: 'entity', domain: ['camera', 'image'], section: 'map' },
     ],
   };
 </script>
@@ -61,7 +62,7 @@
   // shows what the vacuum says it can do. Small cards become a single row.
   import Icon from '../components/Icon.svelte';
   import { t, ent } from '../lib/tpl.js';
-  import { stateWord } from '../lib/i18n.svelte.js';
+  import { stateWord, attrWord } from '../lib/i18n.svelte.js';
   import { name, stateText, formatNumber } from '../lib/entity.js';
   import { callService, conn, haImage } from '../lib/ha.svelte.js';
   let { props, w = 300, h = 250 } = $props();
@@ -71,10 +72,10 @@
   const st = $derived(e?.state || 'unavailable');
   const dead = $derived(!e || st === 'unavailable' || st === 'unknown');
 
-  const LOOK = {
-    cleaning: ['Cleaning', '#4fb4ff'], returning: ['Heading home', '#b48cff'], paused: ['Paused', '#ffb547'], docked: ['Docked', '#5bd88f'],
-    idle: ['Idle', '#8a94a8'], error: ['Needs attention', '#ff6b6b'], unavailable: ['Unavailable', '#8a94a8'], unknown: ['Unknown', '#8a94a8'],
-  };
+  const LOOK = $derived({
+    cleaning: [tr("Cleaning"), '#4fb4ff'], returning: [tr("Heading home"), '#b48cff'], paused: [tr("Paused"), '#ffb547'], docked: [tr("Docked"), '#5bd88f'],
+    idle: [tr("Idle"), '#8a94a8'], error: [tr("Needs attention"), '#ff6b6b'], unavailable: [tr("Unavailable"), '#8a94a8'], unknown: [tr("Unknown"), '#8a94a8'],
+  });
   const [label0, color] = $derived(LOOK[st] || [st.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase()), '#8a94a8']);
   const label = $derived(stateWord('vacuum', null, st) || label0);
 
@@ -115,7 +116,7 @@
     const r = e?.attributes.rooms;
     if (!r || typeof r !== 'object') return [];
     const list = Array.isArray(r) ? r : r[e.attributes.selected_map] || (Object.keys(r).length === 1 ? Object.values(r)[0] : []);
-    return Array.isArray(list) ? list.filter((x) => x?.id != null).map((x) => ({ id: x.id, name: x.name || `Room ${x.id}` })) : [];
+    return Array.isArray(list) ? list.filter((x) => x?.id != null).map((x) => ({ id: x.id, name: x.name || tr("Room {value1}", { value1: x.id }) })) : [];
   });
   const viaArea = $derived(!!areaRooms?.length);
   const rooms = $derived(!show('rooms') || dead ? [] : viaArea ? areaRooms : dreameRooms);
@@ -136,7 +137,7 @@
   const roomsFade = () => roomsEl && (roomsMore = roomsEl.scrollLeft + roomsEl.clientWidth < roomsEl.scrollWidth - 2);
   $effect(() => { rooms.length; w; roomsFade(); });
 
-  const mainLabel = $derived(roomsNext ? (chosen.length === 1 ? `Clean ${rooms.find((r) => r.id === chosen[0])?.name}` : `Clean ${chosen.length} rooms`) : cleaning ? (can(PAUSE) ? 'Pause' : 'Stop') : st === 'paused' ? 'Resume' : 'Start');
+  const mainLabel = $derived(roomsNext ? (chosen.length === 1 ? tr("Clean {value1}", { value1: rooms.find((r) => r.id === chosen[0])?.name }) : tr("Clean {value1} rooms", { value1: chosen.length })) : cleaning ? (can(PAUSE) ? tr("Pause") : tr("Stop")) : st === 'paused' ? tr("Resume") : tr("Start"));
   const mainIcon = $derived(cleaning ? (can(PAUSE) ? 'mdi:pause' : 'mdi:stop') : 'mdi:play');
   const main = () => { if (!dead) roomsNext ? cleanRooms() : call(cleaning ? (can(PAUSE) ? 'pause' : 'stop') : startSvc); };
   const goHome = $derived(show('controls') && can(HOME) && !dead && !['docked', 'returning'].includes(st));
@@ -207,7 +208,7 @@
     {#if show('controls') && w >= 200 && !dead}
       <div class="btns side" data-stop>
         <button class="sq" onclick={main} title={mainLabel}><Icon icon={mainIcon} size="1.1em" /></button>
-        {#if goHome && w >= 260}<button class="sq" onclick={() => call('return_to_base')} title="Send home"><Icon icon="mdi:home-import-outline" size="1.1em" /></button>{/if}
+        {#if goHome && w >= 260}<button class="sq" onclick={() => call('return_to_base')} title={tr("Send home")}><Icon icon="mdi:home-import-outline" size="1.1em" /></button>{/if}
       </div>
     {/if}
   {:else}
@@ -216,7 +217,7 @@
       {#if hasBatt}<span class="chip" class:low={batt <= 15}><Icon icon={battIcon} size="1em" />{formatNumber(batt, 0)}%</span>{/if}
     </div>
     <div class="mid" class:withmap={showMap} class:none={noOrb && !showMap}>
-      {#if showMap}<img class="map" src={mapUrl} alt="Map" />
+      {#if showMap}<img class="map" src={mapUrl} alt={tr("Map")} />
       {:else if !noOrb}<button class="orb" class:dead style="width:{ringSize}px;height:{ringSize}px" onclick={main} data-stop disabled={dead} aria-label={mainLabel}>{@render orb(ringSize)}</button>{/if}
     </div>
     <div class="foot">
@@ -225,7 +226,7 @@
       {:else if stats.length}<div class="sub">{stats.map((x) => stateText(x)).join(' · ')}</div>{/if}
     </div>
     {#if rooms.length}
-      <div class="rooms" class:large={props.big_rooms} class:more={roomsMore && !props.big_rooms} bind:this={roomsEl} onscroll={roomsFade} data-stop role="group" aria-label="Rooms">
+      <div class="rooms" class:large={props.big_rooms} class:more={roomsMore && !props.big_rooms} bind:this={roomsEl} onscroll={roomsFade} data-stop role="group" aria-label={tr("Rooms")}>
         {#each rooms as r (r.id)}
           {@const n = chosen.indexOf(r.id)}
           <button class:on={n >= 0} onclick={() => pick(r.id)} aria-pressed={n >= 0} disabled={cleaning || st === 'returning'}>{#if n >= 0 && chosen.length > 1}<b>{n + 1}</b>{/if}{r.name}</button>
@@ -237,20 +238,20 @@
         {#if show('controls')}
           <button class="main" class:go={!cleaning} onclick={main}><Icon icon={mainIcon} size="1.1em" /> <span class="ml">{mainLabel}</span></button>
         {/if}
-        {#if goHome}<button onclick={() => call('return_to_base')}><Icon icon="mdi:home-import-outline" size="1.1em" /> Dock</button>{/if}
-        {#if canLocate}<button class="sq" onclick={() => call('locate')} title="Make it beep"><Icon icon="mdi:map-marker-radius" size="1.1em" /></button>{/if}
+        {#if goHome}<button onclick={() => call('return_to_base')}><Icon icon="mdi:home-import-outline" size="1.1em" /> {tr("Dock")}</button>{/if}
+        {#if canLocate}<button class="sq" onclick={() => call('locate')} title={tr("Make it beep")}><Icon icon="mdi:map-marker-radius" size="1.1em" /></button>{/if}
         {#if fans.length}
-          <select value={e.attributes.fan_speed} onchange={(ev) => call('set_fan_speed', { fan_speed: ev.currentTarget.value })} title="Suction power">
-            {#each fans as f}<option value={f}>{cap(f)}</option>{/each}
+          <select value={e.attributes.fan_speed} onchange={(ev) => call('set_fan_speed', { fan_speed: ev.currentTarget.value })} title={tr("Suction power")}>
+            {#each fans as f}<option value={f}>{attrWord('vacuum', 'fan_speed', f) || cap(f)}</option>{/each}
           </select>
         {/if}
         {#if modes.length}
-          <select class="mode" value={modeEnt.state} onchange={(ev) => callService('select', 'select_option', { option: ev.currentTarget.value }, { entity_id: modeEnt.entity_id })} title="Cleaning mode">
-            {#each modes as m}<option value={m}>{cap(m)}</option>{/each}
+          <select class="mode" value={modeEnt.state} onchange={(ev) => callService('select', 'select_option', { option: ev.currentTarget.value }, { entity_id: modeEnt.entity_id })} title={tr("Cleaning mode")}>
+            {#each modes as m}<option value={m}>{attrWord('vacuum', 'cleaning_mode', m) || cap(m)}</option>{/each}
           </select>
         {/if}
         {#if maps.length}
-          <select value={mapEnt.state} onchange={(ev) => callService('select', 'select_option', { option: ev.currentTarget.value }, { entity_id: mapEnt.entity_id })} title="Map">
+          <select value={mapEnt.state} onchange={(ev) => callService('select', 'select_option', { option: ev.currentTarget.value }, { entity_id: mapEnt.entity_id })} title={tr("Map")}>
             {#each maps as m}<option value={m}>{m}</option>{/each}
           </select>
         {/if}

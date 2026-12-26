@@ -1,14 +1,15 @@
 <script module>
+  import { tr, locale } from '../lib/messages.js';
   export const meta = {
-    type: 'sun', name: 'Sunrise & sunset', icon: 'mdi:weather-sunset', category: 'Info',
+    type: 'sun', get name() { return tr("Sunrise & sunset"); }, icon: 'mdi:weather-sunset', category: 'Info',
     size: { w: 400, h: 240 }, tap: 'none',
-    defaults: { name: 'Sun', show_twilight: true, show_length: true, show_moon: true },
+    defaults: { name: '', show_twilight: true, show_length: true, show_moon: true },
     fields: [
-      { key: 'name', label: 'Title', type: 'text' },
-      { key: 'show_twilight', label: 'Show dawn and dusk (when there is room)', type: 'bool' },
-      { key: 'show_length', label: 'Show day length (when there is room)', type: 'bool' },
-      { key: 'show_moon', label: 'Show the moon: its path and phase, and moonrise / moonset when there is room', type: 'bool' },
-      { key: 'hour12', label: '12-hour', type: 'bool' },
+      { key: 'name', get label() { return tr("Title"); }, type: 'text' },
+      { key: 'show_twilight', get label() { return tr("Show dawn and dusk (when there is room)"); }, type: 'bool' },
+      { key: 'show_length', get label() { return tr("Show day length (when there is room)"); }, type: 'bool' },
+      { key: 'show_moon', get label() { return tr("Show the moon: its path and phase, and moonrise / moonset when there is room"); }, type: 'bool' },
+      { key: 'hour12', get label() { return tr('12-hour'); }, type: 'bool' },
     ],
   };
 
@@ -49,12 +50,12 @@
   // What happens next, and when.
   const next = $derived.by(() => {
     if (!today) return null;
-    if (today.rise && now < today.rise) return { what: 'Sunrise', at: today.rise };
-    if (today.set && now < today.set) return { what: 'Sunset', at: today.set };
-    return tomorrow?.rise ? { what: 'Sunrise', at: tomorrow.rise } : null;
+    if (today.rise && now < today.rise) return { what: tr("Sunrise"), at: today.rise };
+    if (today.set && now < today.set) return { what: tr("Sunset"), at: today.set };
+    return tomorrow?.rise ? { what: tr("Sunrise"), at: tomorrow.rise } : null;
   });
 
-  const tm = (x) => (x ? new Date(x).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: !!props.hour12 }) : '—');
+  const tm = (x) => (x ? new Date(x).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit', hour12: !!props.hour12 }) : '—');
   const dur = (ms) => {
     const m = Math.max(0, Math.round(ms / 60e3));
     return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`;
@@ -102,11 +103,11 @@
 
 <div class="sun" class:strip class:tall class:narrow class:mini class:night={!up}>
   {#if !today}
-    <div class="wait"><Icon icon="mdi:weather-sunset" size="1.4em" /> Waiting for Home Assistant…</div>
+    <div class="wait"><Icon icon="mdi:weather-sunset" size="1.4em" /> {tr("Waiting for Home Assistant…")}</div>
   {:else}
     <div class="head">
-      <div class="title"><Icon icon={up ? 'mdi:white-balance-sunny' : 'mdi:weather-night'} size="1.15em" /><span>{t(props.name) || 'Sun'}</span></div>
-      {#if next}<div class="next">{#if mini}<b>{next.what === 'Sunset' ? '↓' : '↑'}</b> {dur(next.at - now)}{:else}<b>{next.what}</b> in {dur(next.at - now)}{/if}</div>{/if}
+      <div class="title"><Icon icon={up ? 'mdi:white-balance-sunny' : 'mdi:weather-night'} size="1.15em" /><span>{t(props.name) || tr("Sun")}</span></div>
+      {#if next}<div class="next">{#if mini}<b>{next.at === today.set ? '↓' : '↑'}</b> {dur(next.at - now)}{:else}<b>{next.what}</b> {tr("in")} {dur(next.at - now)}{/if}</div>{/if}
     </div>
 
     <div class="sky" bind:clientWidth={cw} bind:clientHeight={ch}>
@@ -144,27 +145,27 @@
     </div>
 
     <div class="times">
-      <div class="t"><Icon icon="mdi:weather-sunset-up" size="1.1em" /><b>{tm(today.rise)}</b>{#if !strip}<small>Sunrise</small>{/if}</div>
-      {#if !narrow && !strip}<div class="t mid"><b>{tm(today.noon)}</b><small>Solar noon</small></div>{/if}
-      <div class="t end"><Icon icon="mdi:weather-sunset-down" size="1.1em" /><b>{tm(today.set)}</b>{#if !strip}<small>Sunset</small>{/if}</div>
+      <div class="t"><Icon icon="mdi:weather-sunset-up" size="1.1em" /><b>{tm(today.rise)}</b>{#if !strip}<small>{tr("Sunrise")}</small>{/if}</div>
+      {#if !narrow && !strip}<div class="t mid"><b>{tm(today.noon)}</b><small>{tr("Solar noon")}</small></div>{/if}
+      <div class="t end"><Icon icon="mdi:weather-sunset-down" size="1.1em" /><b>{tm(today.set)}</b>{#if !strip}<small>{tr("Sunset")}</small>{/if}</div>
     </div>
 
     {#if tall && moon && phase && h >= 300}
       <div class="mrow">
         <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="var(--night)" stroke="var(--moon)" stroke-opacity=".35" /><path d={moonLit(11, 11, 9, phase.fraction, phase.phase)} fill="var(--moon)" /></svg>
-        <div class="mn"><b>{moonName(phase.phase, phase.fraction)}</b><small>{Math.round(phase.fraction * 100)}% lit</small></div>
-        <div class="mt"><small>Moonrise</small><b>{tm(moon.rise)}</b></div>
-        <div class="mt"><small>Moonset</small><b>{tm(moon.set)}</b></div>
+        <div class="mn"><b>{moonName(phase.phase, phase.fraction)}</b><small>{Math.round(phase.fraction * 100)}{tr("% lit")}</small></div>
+        <div class="mt"><small>{tr("Moonrise")}</small><b>{tm(moon.rise)}</b></div>
+        <div class="mt"><small>{tr("Moonset")}</small><b>{tm(moon.set)}</b></div>
       </div>
     {/if}
     {#if tall && (props.show_twilight !== false || props.show_length !== false)}
       <div class="more">
         {#if props.show_twilight !== false}
-          <div><small>Dawn</small><b>{tm(today.dawn)}</b></div>
-          <div><small>Dusk</small><b>{tm(today.dusk)}</b></div>
+          <div><small>{tr("Dawn")}</small><b>{tm(today.dawn)}</b></div>
+          <div><small>{tr("Dusk")}</small><b>{tm(today.dusk)}</b></div>
         {/if}
         {#if props.show_length !== false}
-          <div><small>Day length</small><b>{dur(today.length)}</b>{#if delta}<em class:gain={delta.startsWith('+')}>{delta}</em>{/if}</div>
+          <div><small>{tr("Day length")}</small><b>{dur(today.length)}</b>{#if delta}<em class:gain={delta.startsWith('+')}>{delta}</em>{/if}</div>
         {/if}
       </div>
     {/if}

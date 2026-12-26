@@ -1,0 +1,120 @@
+{
+  "Off (compact)": "Off",
+  "{count} updates": {
+    "one": "{count} update",
+    "other": "{count} updates"
+  },
+  "{count} repairs": {
+    "one": "{count} repair",
+    "other": "{count} repairs"
+  },
+  "{count} notifications": {
+    "one": "{count} notification",
+    "other": "{count} notifications"
+  },
+  "{count} recipes to choose from": {
+    "one": "{count} recipe to choose from",
+    "other": "{count} recipes to choose from"
+  },
+  "{count} days": {
+    "one": "{count} day",
+    "other": "{count} days"
+  },
+  "{count} letters today": {
+    "one": "{count} letter today",
+    "other": "{count} letters today"
+  },
+  "({count} photos)": {
+    "one": "({count} photo)",
+    "other": "({count} photos)"
+  },
+  "Switched — {count} settings had no match on that device": {
+    "one": "Switched — {count} setting had no match on that device",
+    "other": "Switched — {count} settings had no match on that device"
+  },
+  "Added {area} with {count} cards": {
+    "one": "Added {area} with {count} card",
+    "other": "Added {area} with {count} cards"
+  },
+  "{count} cards: {type}": {
+    "one": "Card: {type}",
+    "other": "{count} cards: {type}"
+  },
+  "Copied {count} cards to {target}": {
+    "one": "Copied {count} card to {target}",
+    "other": "Copied {count} cards to {target}"
+  },
+  "Moved {count} cards to {target}": {
+    "one": "Moved {count} card to {target}",
+    "other": "Moved {count} cards to {target}"
+  },
+  "Linked {count} cards to {target}": {
+    "one": "Linked {count} card to {target}",
+    "other": "Linked {count} cards to {target}"
+  },
+  "{count} cards": {
+    "one": "{count} card",
+    "other": "{count} cards"
+  },
+  "days": {
+    "one": "day",
+    "other": "days"
+  },
+  "Nothing on in the next {count} days": {
+    "one": "Nothing on in the next day",
+    "other": "Nothing on in the next {count} days"
+  },
+  "are playing:": {
+    "one": "is playing:",
+    "other": "are playing:"
+  },
+  "{count} more chips than the card has room for": {
+    "one": "{count} more chip than the card has room for",
+    "other": "{count} more chips than the card has room for"
+  },
+  "Cover (album)": "Cover",
+  "Clear (board)": "Clear",
+  "Hold (battery)": "Hold",
+  "Home (location)": "Home",
+  "Home (presence)": "Home",
+  "Open (state)": "Open",
+  "Export (energy)": "Export",
+  "Dry (climate)": "Dry",
+  "Drying (climate)": "Drying",
+  "{active} on": {
+    "one": "{active} on",
+    "other": "{active} on"
+  },
+  "{active} open": {
+    "one": "{active} open",
+    "other": "{active} open"
+  },
+  "{value1} delivered": {
+    "one": "{value1} delivered",
+    "other": "{value1} delivered"
+  },
+  "Tide graph for the next {count} days": {
+    "one": "Tide graph for the next day",
+    "other": "Tide graph for the next {count} days"
+  },
+  "saving sessions": {
+    "one": "saving session",
+    "other": "saving sessions"
+  },
+  "free sessions": {
+    "one": "free session",
+    "other": "free sessions"
+  },
+  "power-ups": {
+    "one": "power-up",
+    "other": "power-ups"
+  },
+  "power-downs": {
+    "one": "power-down",
+    "other": "power-downs"
+  },
+  "hours": {
+    "one": "hour",
+    "other": "hours"
+  }
+}

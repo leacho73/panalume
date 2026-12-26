@@ -1,22 +1,23 @@
 <script module>
+  import { tr } from '../lib/messages.js';
   import { states } from '../lib/ha.svelte.js';
   // Climate entities that are rooms rather than a hot tub, car or heat pump zone.
   const SKIP = /spa|hot_?tub|climatisation|octopus_energy_heat_pump|water_heater/;
   export const meta = {
-    type: 'climate-group', name: 'Climate group', icon: 'mdi:home-thermometer', category: 'Controls',
+    type: 'climate-group', get name() { return tr("Climate group"); }, icon: 'mdi:home-thermometer', category: 'Controls',
     size: { w: 440, h: 400 }, tap: 'none', hold: 'none',
     defaults: { entities: [], grow: true },
     grow: true,
     autofill: () => ({ entities: [...states.keys()].filter((id) => id.startsWith('climate.') && !SKIP.test(id)).sort().slice(0, 4) }),
     sections: [
-      { key: 'target', label: 'Target − / +' }, { key: 'current', label: 'Average temp' }, { key: 'modes', label: 'Modes' },
-      { key: 'fan', label: 'Fan speed' }, { key: 'units', label: 'Each unit' },
+      { key: 'target', get label() { return tr("Target − / +"); } }, { key: 'current', get label() { return tr("Average temp"); } }, { key: 'modes', get label() { return tr("Modes"); } },
+      { key: 'fan', get label() { return tr("Fan speed"); } }, { key: 'units', get label() { return tr("Each unit"); } },
     ],
     fields: [
-      { key: 'entities', label: 'Thermostats / AC units', type: 'entities', domain: 'climate', names: true },
-      { key: 'grow', label: 'Grow with the card', type: 'bool', hint: 'Make the card bigger and its buttons, text and dial grow with it, up to 1.6×. The − / + under the card (Content size) still works on top.' },
-      { key: 'name', label: 'Name', type: 'text', placeholder: 'Air conditioning' },
-      { key: 'icon', label: 'Icon', type: 'icon' },
+      { key: 'entities', get label() { return tr("Thermostats / AC units"); }, type: 'entities', domain: 'climate', names: true },
+      { key: 'grow', get label() { return tr("Grow with the card"); }, type: 'bool', get hint() { return tr("Make the card bigger and its buttons, text and dial grow with it, up to 1.6×. The − / + under the card (Content size) still works on top."); } },
+      { key: 'name', get label() { return tr("Name"); }, type: 'text', get placeholder() { return tr("Air conditioning"); } },
+      { key: 'icon', get label() { return tr("Icon"); }, type: 'icon' },
     ],
   };
 </script>
@@ -35,10 +36,10 @@
 
   const COLORS = { heating: '#ff8a4c', preheating: '#ff8a4c', cooling: '#4fb4ff', drying: '#ffc861', fan: '#5bd88f' };
   const MODE_COLOR = { heat: '#ff8a4c', cool: '#4fb4ff', heat_cool: '#b48cff', auto: '#5bd88f', dry: '#ffc861', fan_only: '#5bd88f', off: '#8a94a8' };
-  const MODE = { off: ['mdi:power', 'Off'], heat: ['mdi:fire', 'Heat'], cool: ['mdi:snowflake', 'Cool'], auto: ['mdi:thermostat-auto', 'Auto'], heat_cool: ['mdi:sun-snowflake-variant', 'Heat/Cool'], dry: ['mdi:water-percent', 'Dry'], fan_only: ['mdi:fan', 'Fan'] };
+  const MODE = $derived({ off: ['mdi:power', tr("Off")], heat: ['mdi:fire', tr("Heat")], cool: ['mdi:snowflake', tr("Cool")], auto: ['mdi:thermostat-auto', tr("Auto")], heat_cool: ['mdi:sun-snowflake-variant', tr("Heat/Cool")], dry: ['mdi:water-percent', tr("Dry (climate)")], fan_only: ['mdi:fan', tr("Fan")] });
   const ORDER = ['off', 'heat', 'cool', 'heat_cool', 'auto', 'dry', 'fan_only'];
-  const ACTION = { heating: 'Heating', preheating: 'Pre-heating', cooling: 'Cooling', drying: 'Drying', fan: 'Fan', idle: 'Idle', off: 'Off' };
-  const label = (m) => stateWord('climate', null, m) || MODE[m]?.[1] || m.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
+  const ACTION = $derived({ heating: tr("Heating"), preheating: tr("Pre-heating"), cooling: tr("Cooling"), drying: tr("Drying (climate)"), fan: tr("Fan"), idle: tr("Idle"), off: tr("Off") });
+  const label = (m) => attrWord('climate', 'hvac_mode', m) || stateWord('climate', null, m) || MODE[m]?.[1] || m.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
 
   const units = $derived((props.entities || []).map((id) => states.get(id)).filter(Boolean));
   const isOff = (e) => e.state === 'off' || e.state === 'unavailable';
@@ -119,7 +120,7 @@
   }
   const unitColor = (e) => COLORS[e.attributes.hvac_action] || (isOff(e) ? '#8a94a8' : MODE_COLOR[e.state] || '#7aa2ff');
   // A unit's name without the group's own words ("Upstairs AC" in "AC" → "Upstairs").
-  const title = $derived(t(props.name) || 'Climate');
+  const title = $derived(t(props.name) || tr("Climate"));
   function short(e) {
     const mine = t(props.names?.[e.entity_id]);
     if (mine) return mine;
@@ -147,34 +148,34 @@
   <div class="head">
     <span class="ic"><Icon icon={t(props.icon) || 'mdi:home-thermometer'} size="1.2em" /></span>
     <span class="name">{title}</span>
-    {#if units.length}<span class="chip">{on.length} of {units.length} on</span>{/if}
+    {#if units.length}<span class="chip">{on.length} {tr("of")} {units.length} {tr("on")}</span>{/if}
   </div>
 
   {#if !units.length}
-    <div class="empty">Pick the thermostats or AC units in the card's settings.</div>
+    <div class="empty">{tr("Pick the thermostats or AC units in the card's settings.")}</div>
   {:else}
     <div class="body">
       <div class="main">
         {#if show('target')}
           <div class="hero" data-stop>
-            <button class="rb" onclick={() => nudgeAll(-1)} disabled={!on.length} aria-label="Lower all"><Icon icon="mdi:minus" size="1.3em" /></button>
+            <button class="rb" onclick={() => nudgeAll(-1)} disabled={!on.length} aria-label={tr("Lower all")}><Icon icon="mdi:minus" size="1.3em" /></button>
             <div class="rc">
-              <div class="act">{busy ? attrWord('climate', 'hvac_action', busy) || ACTION[busy] : on.length ? (mode ? label(mode) : 'Mixed modes') : 'All off'}</div>
+              <div class="act">{busy ? attrWord('climate', 'hvac_action', busy) || ACTION[busy] : on.length ? (mode ? label(mode) : tr("Mixed modes")) : tr("All off")}</div>
               <div class="tgt" class:pending={pending != null} class:mix={on.length && groupShown == null}>
-                {#if !on.length}Off
+                {#if !on.length}{tr("Off")}
                 {:else if groupShown != null}{formatNumber(groupShown, step < 1 ? 1 : 0)}<small>{unit}</small>
                 {:else if mixed}{formatNumber(lo, step < 1 ? 1 : 0)}–{formatNumber(hi, step < 1 ? 1 : 0)}<small>{unit}</small>
                 {:else}—{/if}
               </div>
-              {#if show('current') && avg != null}<div class="now">Now {formatNumber(avg, 1)}{unit}{currents.length > 1 ? ' avg' : ''}</div>{/if}
+              {#if show('current') && avg != null}<div class="now">{tr("Now")} {formatNumber(avg, 1)}{unit}{currents.length > 1 ? " " + tr("avg") : ''}</div>{/if}
             </div>
-            <button class="rb" onclick={() => nudgeAll(1)} disabled={!on.length} aria-label="Raise all"><Icon icon="mdi:plus" size="1.3em" /></button>
+            <button class="rb" onclick={() => nudgeAll(1)} disabled={!on.length} aria-label={tr("Raise all")}><Icon icon="mdi:plus" size="1.3em" /></button>
           </div>
         {/if}
         {#if showModes}
           <div class="modes" data-stop>
             {#each modes as m}
-              <button class:sel={m === mode} style="--mc:{MODE_COLOR[m] || 'var(--accent)'}" onclick={() => setMode(m)} title="{label(m)} (all)">
+              <button class:sel={m === mode} style="--mc:{MODE_COLOR[m] || 'var(--accent)'}" onclick={() => setMode(m)} title="{label(m)} {tr("(all)")}">
                 <Icon icon={MODE[m]?.[0] || 'mdi:circle-medium'} size="1.15em" />{#if (wide ? w * 0.48 : w) / modes.length >= 62}<span>{label(m)}</span>{/if}
               </button>
             {/each}
@@ -182,8 +183,8 @@
         {/if}
         {#if showFan}
           <select class="fan" data-stop value={fan} onchange={(ev) => setFan(ev.currentTarget.value)}>
-            {#if !fan}<option value="">Fan: mixed</option>{/if}
-            {#each fans as f}<option value={f}>Fan {f}</option>{/each}
+            {#if !fan}<option value="">{tr("Fan: mixed")}</option>{/if}
+            {#each fans as f}<option value={f}>{tr("Fan")} {attrWord('climate', 'fan_mode', f) || f}</option>{/each}
           </select>
         {/if}
       </div>
@@ -193,15 +194,15 @@
           {#each units as e (e.entity_id)}
             {@const v = shownOf(e)}
             <div class="unit" class:off={isOff(e)} style="--u:{unitColor(e)}">
-              <button class="pw" onclick={() => power(e)} title={isOff(e) ? 'Turn on' : 'Turn off'}><Icon icon="mdi:power" size="1em" /></button>
+              <button class="pw" onclick={() => power(e)} title={isOff(e) ? tr("Turn on") : tr("Turn off")}><Icon icon="mdi:power" size="1em" /></button>
               <button class="un" onclick={() => (app.popup = { entity: e.entity_id })}>
                 <span class="nm">{short(e)}</span>
                 <span class="st">{[isOff(e) ? label('off') : attrWord('climate', 'hvac_action', e.attributes.hvac_action) || ACTION[e.attributes.hvac_action] || label(e.state), e.attributes.current_temperature != null ? formatNumber(e.attributes.current_temperature, 1) + unit : ''].filter(Boolean).join(' · ')}</span>
               </button>
               {#if !isOff(e) && v != null}
-                <button class="sb" onclick={() => setTemp([e.entity_id], v - step)} aria-label="Lower {short(e)}"><Icon icon="mdi:minus" size="1em" /></button>
+                <button class="sb" onclick={() => setTemp([e.entity_id], v - step)} aria-label="{tr("Lower")} {short(e)}"><Icon icon="mdi:minus" size="1em" /></button>
                 <span class="ut" class:pending={pending?.[e.entity_id] != null}>{formatNumber(v, step < 1 ? 1 : 0)}°</span>
-                <button class="sb" onclick={() => setTemp([e.entity_id], v + step)} aria-label="Raise {short(e)}"><Icon icon="mdi:plus" size="1em" /></button>
+                <button class="sb" onclick={() => setTemp([e.entity_id], v + step)} aria-label="{tr("Raise")} {short(e)}"><Icon icon="mdi:plus" size="1em" /></button>
               {/if}
             </div>
           {/each}

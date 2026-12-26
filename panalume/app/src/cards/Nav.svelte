@@ -1,14 +1,15 @@
 <script module>
+  import { tr } from '../lib/messages.js';
   export const meta = {
-    type: 'nav', name: 'Navigation', icon: 'mdi:menu', category: 'Layout',
+    type: 'nav', get name() { return tr("Navigation"); }, icon: 'mdi:menu', category: 'Layout',
     size: { w: 260, h: 220 }, tap: 'none',
     defaults: { direction: 'vertical', show_icons: true, show_names: true, icon_style: 'plain' },
     fields: [
-      { key: 'direction', label: 'Direction', type: 'select', options: ['vertical', 'horizontal'] },
-      { key: 'show_icons', label: 'Icons', type: 'bool' },
-      { key: 'icon_style', label: 'Icon style', type: 'select', options: [{ value: 'plain', label: 'Plain' }, { value: 'tile', label: 'Tile (Android-style)' }], hint: 'A tile is a rounded, tinted square behind each icon, filled with the accent colour for the view you are on.' },
-      { key: 'show_names', label: 'Names', type: 'bool' },
-      { key: 'views', label: 'Views shown (none ticked = all)', type: 'views', hint: 'Leave out views you reach another way, such as a room view opened from a button on a Rooms view.' },
+      { key: 'direction', get label() { return tr("Direction"); }, type: 'select', options: ['vertical', 'horizontal'] },
+      { key: 'show_icons', get label() { return tr("Icons"); }, type: 'bool' },
+      { key: 'icon_style', get label() { return tr("Icon style"); }, type: 'select', options: [{ value: 'plain', get label() { return tr("Plain"); } }, { value: 'tile', get label() { return tr("Tile (Android-style)"); } }], get hint() { return tr("A tile is a rounded, tinted square behind each icon, filled with the accent colour for the view you are on."); } },
+      { key: 'show_names', get label() { return tr("Names"); }, type: 'bool' },
+      { key: 'views', get label() { return tr("Views shown (none ticked = all)"); }, type: 'views', get hint() { return tr("Leave out views you reach another way, such as a room view opened from a button on a Rooms view."); } },
     ],
   };
 </script>

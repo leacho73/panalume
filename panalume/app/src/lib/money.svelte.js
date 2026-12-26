@@ -1,11 +1,12 @@
+import { locale } from './messages.js';
 // Money in Home Assistant's own currency (Settings → System → General), with
 // numbers written the local way: £1.44 / 35.2p, 1,44 € / 35,2 ct, 1,44 kr. /
 // 35,2 øre. Energy prices are usually a fraction of the currency per kWh, so
 // they're shown in the small unit where the currency has a familiar one.
 import { send, conn } from './ha.svelte.js';
-import { loadTranslations } from './i18n.svelte.js';
+import { detectUserLanguage } from './i18n.svelte.js';
 
-export const money = $state({ currency: 'GBP', locale: undefined });
+export const money = $state({ currency: 'GBP', get locale() { return locale(); } });
 
 // The small unit for prices: symbol, whether it sits right after the number.
 const SUB = {
@@ -20,14 +21,11 @@ export function loadMoney() {
   asked = true;
   send({ type: 'get_config' }).then((c) => {
     if (c?.currency) money.currency = c.currency;
-    // HA's language (e.g. "de", or "en-GB") plus its country gives the number format.
-    const lang = c?.language || '';
-    money.locale = lang.includes('-') ? lang : lang && c?.country ? `${lang}-${c.country}` : lang || undefined;
-    loadTranslations(lang);
+    detectUserLanguage(c);
   }).catch(() => (asked = false));
 }
 
-const nf = (opts) => { try { return new Intl.NumberFormat(money.locale, opts); } catch { return new Intl.NumberFormat(undefined, opts); } };
+const nf = (opts) => { try { return new Intl.NumberFormat(money.locale, opts); } catch { return new Intl.NumberFormat(locale(), opts); } };
 
 /** An amount of money: £1.44, 1,44 €, −£0.20. */
 export function fmtMoney(v, digits = 2) {

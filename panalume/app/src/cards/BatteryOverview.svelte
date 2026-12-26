@@ -1,4 +1,5 @@
 <script module>
+  import { tr } from '../lib/messages.js';
   import { states, renderTemplate } from '../lib/ha.svelte.js';
 
   // Every battery-percentage sensor in the house, asked of Home Assistant as one
@@ -7,18 +8,18 @@
   const batteries = () => String(renderTemplate(BATTERIES) || '').split(',').map((s) => s.trim()).filter(Boolean);
 
   export const meta = {
-    type: 'batteries', name: 'Batteries', icon: 'mdi:battery-heart-variant', category: 'Info',
+    type: 'batteries', get name() { return tr("Batteries"); }, icon: 'mdi:battery-heart-variant', category: 'Info',
     size: { w: 320, h: 340 }, tap: 'none', hold: 'more-info',
     defaults: { entities: [], threshold: 20, max: 0, name: '', stale: false },
-    sections: [{ key: 'bar', label: 'Level bar' }],
+    sections: [{ key: 'bar', get label() { return tr("Level bar"); } }],
     // Nothing to auto-fill: an empty list means every battery in the house.
     watch: (p) => (p.entities?.length ? p.entities : batteries()),
     fields: [
-      { key: 'name', label: 'Name (blank = Batteries)', type: 'text' },
-      { key: 'entities', label: 'Sensors (blank = every battery in the house)', type: 'entities', domain: 'sensor', names: true },
-      { key: 'threshold', label: 'Warn at or below (%)', type: 'number' },
-      { key: 'max', label: 'Most rows (0 = all of them)', type: 'number' },
-      { key: 'stale', label: 'Also list sensors with no reading', type: 'bool' },
+      { key: 'name', get label() { return tr("Name (blank = Batteries)"); }, type: 'text' },
+      { key: 'entities', get label() { return tr("Sensors (blank = every battery in the house)"); }, type: 'entities', domain: 'sensor', names: true },
+      { key: 'threshold', get label() { return tr("Warn at or below (%)"); }, type: 'number' },
+      { key: 'max', get label() { return tr("Most rows (0 = all of them)"); }, type: 'number' },
+      { key: 'stale', get label() { return tr("Also list sensors with no reading"); }, type: 'bool' },
     ],
   };
 </script>
@@ -63,11 +64,11 @@
 
 <div class="bs">
   <div class="head">
-    <span class="ttl">{t(props.name) || 'Batteries'}</span>
+    <span class="ttl">{t(props.name) || tr("Batteries")}</span>
     {#if low.length}
-      <span class="chip bad"><Icon icon="mdi:battery-alert" size="1em" />{low.length} low</span>
+      <span class="chip bad"><Icon icon="mdi:battery-alert" size="1em" />{low.length} {tr("low")}</span>
     {:else if rated.length}
-      <span class="chip ok"><Icon icon="mdi:check-circle-outline" size="1em" />All good</span>
+      <span class="chip ok"><Icon icon="mdi:check-circle-outline" size="1em" />{tr("All good")}</span>
     {/if}
   </div>
 
@@ -84,10 +85,10 @@
       </div>
     {/each}
     {#if !rows.length}
-      <div class="empty"><Icon icon="mdi:battery-off-outline" size="1.1em" /> No battery sensors found</div>
+      <div class="empty"><Icon icon="mdi:battery-off-outline" size="1.1em" /> {tr("No battery sensors found")}</div>
     {/if}
-    {#if hidden > 0}<div class="more">and {hidden} more</div>{/if}
-    {#if silent > 0}<div class="more">{silent} with no reading</div>{/if}
+    {#if hidden > 0}<div class="more">{tr("and")} {hidden} {tr("more")}</div>{/if}
+    {#if silent > 0}<div class="more">{silent} {tr("with no reading")}</div>{/if}
   </div>
 </div>
 

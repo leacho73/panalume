@@ -1,4 +1,5 @@
 <script module>
+  import { tr } from '../lib/messages.js';
   import { states } from '../lib/ha.svelte.js';
   import { nameOf } from '../lib/device.js';
   // A smart kettle is usually a water heater (temperature and target) with sensors
@@ -24,23 +25,23 @@
     return out;
   }
   export const meta = {
-    type: 'kettle', name: 'Kettle', icon: 'mdi:kettle', category: 'Controls',
+    type: 'kettle', get name() { return tr("Kettle"); }, icon: 'mdi:kettle', category: 'Controls',
     size: { w: 340, h: 300 }, tap: 'none', hold: 'more-info',
     defaults: { entity: '', empty: 0, capacity: 1700 },
     autofill,
-    sections: [{ key: 'water', label: 'Water in it' }, { key: 'target', label: 'Target' }, { key: 'preset', label: 'Presets', section: 'preset' }, { key: 'base', label: 'On its base', section: 'base' }],
+    sections: [{ key: 'water', get label() { return tr("Water in it"); } }, { key: 'target', get label() { return tr("Target"); } }, { key: 'preset', get label() { return tr("Presets"); }, section: 'preset' }, { key: 'base', get label() { return tr("On its base"); }, section: 'base' }],
     fields: [
-      { key: 'entity', label: 'Kettle (its water heater)', type: 'entity', domain: ['water_heater', 'climate'] },
-      { key: 'name', label: 'Name', type: 'text' },
-      { key: 'power', label: 'Heating on / off (switch)', type: 'entity', domain: ['switch', 'input_boolean'], hint: 'Blank: turned on and off through the water heater.' },
-      { key: 'temperature', label: 'Water temperature (optional, else the water heater\'s)', type: 'entity', domain: 'sensor' },
-      { key: 'weight', label: 'Weight (optional)', type: 'entity', domain: 'sensor', section: 'water' },
-      { key: 'empty', label: 'Empty kettle weight (g)', type: 'number', section: 'water', hint: 'Taken off the weight to show how much water is in it. 0 shows the weight as it is.' },
-      { key: 'capacity', label: 'Holds (ml)', type: 'number', section: 'water' },
-      { key: 'preset', label: 'Presets (optional, e.g. green tea, baby bottle)', type: 'entity', domain: ['select', 'input_select'], section: 'preset' },
-      { key: 'base', label: 'On its base (optional)', type: 'entity', domain: 'binary_sensor', section: 'base' },
-      { key: 'base_invert', label: 'The base sensor is on when it\'s off its base', type: 'bool', section: 'base' },
-      { key: 'error', label: 'Error (optional)', type: 'entity', domain: 'sensor' },
+      { key: 'entity', get label() { return tr("Kettle (its water heater)"); }, type: 'entity', domain: ['water_heater', 'climate'] },
+      { key: 'name', get label() { return tr("Name"); }, type: 'text' },
+      { key: 'power', get label() { return tr("Heating on / off (switch)"); }, type: 'entity', domain: ['switch', 'input_boolean'], get hint() { return tr("Blank: turned on and off through the water heater."); } },
+      { key: 'temperature', get label() { return tr("Water temperature (optional, else the water heater's)"); }, type: 'entity', domain: 'sensor' },
+      { key: 'weight', get label() { return tr("Weight (optional)"); }, type: 'entity', domain: 'sensor', section: 'water' },
+      { key: 'empty', get label() { return tr("Empty kettle weight (g)"); }, type: 'number', section: 'water', get hint() { return tr("Taken off the weight to show how much water is in it. 0 shows the weight as it is."); } },
+      { key: 'capacity', get label() { return tr("Holds (ml)"); }, type: 'number', section: 'water' },
+      { key: 'preset', get label() { return tr("Presets (optional, e.g. green tea, baby bottle)"); }, type: 'entity', domain: ['select', 'input_select'], section: 'preset' },
+      { key: 'base', get label() { return tr("On its base (optional)"); }, type: 'entity', domain: 'binary_sensor', section: 'base' },
+      { key: 'base_invert', get label() { return tr("The base sensor is on when it's off its base"); }, type: 'bool', section: 'base' },
+      { key: 'error', get label() { return tr("Error (optional)"); }, type: 'entity', domain: 'sensor' },
     ],
   };
 </script>
@@ -87,7 +88,8 @@
   // Cold blue to boiling orange.
   const hot = $derived(temp == null ? 0 : Math.min(1, Math.max(0, (temp - 20) / 80)));
   const color = $derived(`hsl(${Math.round(205 - 185 * hot)} 85% 60%)`);
-  const status = $derived(error ? `Error: ${error}` : onBase === false ? 'Off its base' : on ? (temp != null && target != null && temp >= target - 1 ? 'Ready' : 'Heating') : temp != null && temp >= 60 ? 'Hot' : 'Off');
+  const heating = $derived(!error && onBase !== false && on && !(temp != null && target != null && temp >= target - 1));
+  const status = $derived(error ? tr("Error: {error}", { error }) : onBase === false ? tr("Off its base") : on ? (heating ? tr("Heating") : tr("Ready")) : temp != null && temp >= 60 ? tr("Hot") : tr("Off"));
 
   let pending = $state(null);
   let timer;
@@ -113,12 +115,12 @@
   <div class="glow"></div>
   <div class="head">
     <span class="ic"><Icon icon={on ? 'mdi:kettle-steam' : 'mdi:kettle'} size="1.2em" /></span>
-    <span class="nm">{t(props.name) || entName(e) || 'Kettle'}<small class:err={!!error} class:pulse={on && status === 'Heating'}>{status}</small></span>
-    {#if e || pw}<button class="pw" class:on onclick={power} aria-label={on ? 'Turn off' : 'Turn on'} data-stop><Icon icon="mdi:power" size="1.1em" /></button>{/if}
+    <span class="nm">{t(props.name) || entName(e) || tr("Kettle")}<small class:err={!!error} class:pulse={heating}>{status}</small></span>
+    {#if e || pw}<button class="pw" class:on onclick={power} aria-label={on ? tr("Turn off") : tr("Turn on")} data-stop><Icon icon="mdi:power" size="1.1em" /></button>{/if}
   </div>
 
   {#if !e && !pw}
-    <div class="msg">{props.entity ? 'Kettle not found' : 'Pick the kettle in the card\'s settings.'}</div>
+    <div class="msg">{props.entity ? tr("Kettle not found") : tr("Pick the kettle in the card's settings.")}</div>
   {:else}
     <div class="body">
       {#if !small}
@@ -140,16 +142,16 @@
         {/if}
         {#if show('target') && shownTarget != null}
           <div class="tgt" data-stop>
-            <button onclick={() => nudge(-1)} aria-label="Lower"><Icon icon="mdi:minus" size="1.1em" /></button>
+            <button onclick={() => nudge(-1)} aria-label={tr("Lower")}><Icon icon="mdi:minus" size="1.1em" /></button>
             <span class:pending={pending != null}>{Math.round(shownTarget)}{unit}</span>
-            <button onclick={() => nudge(1)} aria-label="Raise"><Icon icon="mdi:plus" size="1.1em" /></button>
+            <button onclick={() => nudge(1)} aria-label={tr("Raise")}><Icon icon="mdi:plus" size="1.1em" /></button>
           </div>
         {/if}
       </div>
     </div>
     {#if show('preset') && presets.length && !small}
       <select class="pre" value={presets.includes(pre.state) ? pre.state : ''} onchange={(ev) => pick(ev.currentTarget.value)} data-stop>
-        <option value="" disabled>Preset…</option>
+        <option value="" disabled>{tr("Preset…")}</option>
         {#each presets as o}<option value={o}>{word(o)}</option>{/each}
       </select>
     {/if}

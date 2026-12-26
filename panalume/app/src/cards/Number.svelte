@@ -1,14 +1,15 @@
 <script module>
+  import { tr } from '../lib/messages.js';
   export const meta = {
-    type: 'number', name: 'Slider', icon: 'mdi:tune-variant', category: 'Controls',
+    type: 'number', get name() { return tr("Slider"); }, icon: 'mdi:tune-variant', category: 'Controls',
     size: { w: 300, h: 110 }, tap: 'none',
     defaults: { entity: '' },
     fields: [
-      { key: 'entity', label: 'Number / light / fan / volume', type: 'entity', domain: ['number', 'input_number', 'light', 'fan', 'media_player', 'cover'] },
-      { key: 'name', label: 'Name', type: 'text' },
-      { key: 'icon', label: 'Icon', type: 'icon' },
-      { key: 'color', label: 'Colour', type: 'color' },
-      { key: 'vertical', label: 'Vertical', type: 'bool' },
+      { key: 'entity', get label() { return tr("Number / light / fan / volume"); }, type: 'entity', domain: ['number', 'input_number', 'light', 'fan', 'media_player', 'cover'] },
+      { key: 'name', get label() { return tr("Name"); }, type: 'text' },
+      { key: 'icon', get label() { return tr("Icon"); }, type: 'icon' },
+      { key: 'color', get label() { return tr("Colour"); }, type: 'color' },
+      { key: 'vertical', get label() { return tr("Vertical"); }, type: 'bool' },
     ],
   };
 </script>

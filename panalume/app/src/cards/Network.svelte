@@ -1,4 +1,5 @@
 <script module>
+  import { tr } from '../lib/messages.js';
   import { states, renderTemplate } from '../lib/ha.svelte.js';
 
   // The estate's device trackers, asked of Home Assistant as one live template so
@@ -10,15 +11,15 @@
   const STALE = ['unknown', 'unavailable', 'none', ''];
 
   export const meta = {
-    type: 'network', name: 'Network status', icon: 'mdi:wan', category: 'Info',
+    type: 'network', get name() { return tr("Network status"); }, icon: 'mdi:wan', category: 'Info',
     size: { w: 420, h: 300 }, tap: 'none', hold: 'more-info',
     defaults: { wan: '', download: '', upload: '', ping: '', clients: [], count: '', max: 5 },
     sections: [
-      { key: 'wan', label: 'Internet' },
-      { key: 'speed', label: 'Speed test' },
-      { key: 'clients', label: 'Clients offline' },
-      { key: 'when', label: 'Since when' },
-      { key: 'stale', label: 'Not reporting' },
+      { key: 'wan', get label() { return tr("Internet"); } },
+      { key: 'speed', get label() { return tr("Speed test"); } },
+      { key: 'clients', get label() { return tr("Clients offline"); } },
+      { key: 'when', get label() { return tr("Since when"); } },
+      { key: 'stale', get label() { return tr("Not reporting"); } },
     ],
     autofill: () => {
       const ids = [...states.keys()];
@@ -35,13 +36,13 @@
     // device tracker — which means asking for their states too.
     watch: (p) => (p.clients?.length ? p.clients : trackers()),
     fields: [
-      { key: 'wan', label: 'Internet status', type: 'entity', section: 'wan', hint: 'A binary sensor or a status sensor whose on / up / online means the line is working.' },
-      { key: 'download', label: 'Download', type: 'entity', domain: 'sensor', section: 'speed' },
-      { key: 'upload', label: 'Upload', type: 'entity', domain: 'sensor', section: 'speed' },
-      { key: 'ping', label: 'Ping', type: 'entity', domain: 'sensor', section: 'speed' },
-      { key: 'clients', label: 'Clients (blank = every network device tracker)', type: 'entities', domain: 'device_tracker', section: 'clients', names: true },
-      { key: 'count', label: 'Connected client count (optional)', type: 'entity', domain: 'sensor', section: 'clients' },
-      { key: 'max', label: 'Most clients listed', type: 'number', section: 'clients' },
+      { key: 'wan', get label() { return tr("Internet status"); }, type: 'entity', section: 'wan', get hint() { return tr("A binary sensor or a status sensor whose on / up / online means the line is working."); } },
+      { key: 'download', get label() { return tr("Download"); }, type: 'entity', domain: 'sensor', section: 'speed' },
+      { key: 'upload', get label() { return tr("Upload"); }, type: 'entity', domain: 'sensor', section: 'speed' },
+      { key: 'ping', get label() { return tr("Ping"); }, type: 'entity', domain: 'sensor', section: 'speed' },
+      { key: 'clients', get label() { return tr("Clients (blank = every network device tracker)"); }, type: 'entities', domain: 'device_tracker', section: 'clients', names: true },
+      { key: 'count', get label() { return tr("Connected client count (optional)"); }, type: 'entity', domain: 'sensor', section: 'clients' },
+      { key: 'max', get label() { return tr("Most clients listed"); }, type: 'number', section: 'clients' },
     ],
   };
 </script>
@@ -68,9 +69,9 @@
 
   const speed = $derived(
     [
-      { key: 'down', icon: 'mdi:download', label: 'Down', e: ent(props.download), d: 1 },
-      { key: 'up', icon: 'mdi:upload', label: 'Up', e: ent(props.upload), d: 1 },
-      { key: 'ping', icon: 'mdi:timer-sand', label: 'Ping', e: ent(props.ping), d: 0 },
+      { key: 'down', icon: 'mdi:download', label: tr("Down"), e: ent(props.download), d: 1 },
+      { key: 'up', icon: 'mdi:upload', label: tr("Up"), e: ent(props.upload), d: 1 },
+      { key: 'ping', icon: 'mdi:timer-sand', label: tr("Ping"), e: ent(props.ping), d: 0 },
     ].filter((c) => c.e && !['unavailable', 'unknown'].includes(c.e.state)),
   );
   const val = (e, d) => {
@@ -100,8 +101,8 @@
 
   const word = (e) => {
     const s = String(e?.state || '');
-    if (s === 'not_home') return 'Away';
-    return s ? s.replace(/_/g, ' ') : 'No reading';
+    if (s === 'not_home') return tr("Away");
+    return s ? s.replace(/_/g, ' ') : tr("No reading");
   };
   const compact = $derived(h < 230);
 </script>
@@ -110,13 +111,13 @@
   <div class="head">
     {#if show('wan') && wan}
       <span class="pill" class:ok={wan === 'up'} class:bad={wan === 'down'} class:unk={wan === 'unknown'}>
-        <span class="dot"></span>{wan === 'up' ? 'Internet up' : wan === 'down' ? 'Internet down' : 'Internet unknown'}
+        <span class="dot"></span>{wan === 'up' ? tr("Internet up") : wan === 'down' ? tr("Internet down") : tr("Internet unknown")}
       </span>
     {:else}
-      <span class="ttl">Network</span>
+      <span class="ttl">{tr("Network")}</span>
     {/if}
     <span class="count" class:bad={offline.length > 0}>
-      {#if offline.length > 0}{offline.length} offline{:else if count != null}{count} connected{:else}All clients home{/if}
+      {#if offline.length > 0}{offline.length} {tr("offline")}{:else if count != null}{count} {tr("connected")}{:else}{tr("All clients home")}{/if}
     </span>
   </div>
 
@@ -141,9 +142,9 @@
         </div>
       {/each}
       {#if !rows.length}
-        <div class="empty"><Icon icon="mdi:check-network-outline" size="1.1em" /> Everyone is home</div>
+        <div class="empty"><Icon icon="mdi:check-network-outline" size="1.1em" /> {tr("Everyone is home")}</div>
       {/if}
-      {#if more > 0}<div class="more">and {more} more</div>{/if}
+      {#if more > 0}<div class="more">{tr("and")} {more} {tr("more")}</div>{/if}
     </div>
   {/if}
 </div>

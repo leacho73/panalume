@@ -1,18 +1,19 @@
 <script module>
+  import { tr, locale } from '../lib/messages.js';
   export const meta = {
-    type: 'weather', name: 'Weather', icon: 'mdi:weather-partly-cloudy', category: 'Info',
+    type: 'weather', get name() { return tr("Weather"); }, icon: 'mdi:weather-partly-cloudy', category: 'Info',
     size: { w: 420, h: 220 }, tap: 'more-info',
     defaults: { entity: '', forecast: 'daily', days: 5 },
-    sections: [{ key: 'icon', label: 'Icon' }, { key: 'temp', label: 'Temperature' }, { key: 'cond', label: 'Condition' },
-      { key: 'feels', label: 'Feels like' }, { key: 'humidity', label: 'Humidity' }, { key: 'wind', label: 'Wind' },
-      { key: 'gust', label: 'Gusts' }, { key: 'uv', label: 'UV index' }, { key: 'rain', label: 'Rain today' },
-      { key: 'forecast', label: 'Forecast', section: 'forecast' }, { key: 'low', label: 'Forecast lows' }],
+    sections: [{ key: 'icon', get label() { return tr("Icon"); } }, { key: 'temp', get label() { return tr("Temperature"); } }, { key: 'cond', get label() { return tr("Condition"); } },
+      { key: 'feels', get label() { return tr("Feels like"); } }, { key: 'humidity', get label() { return tr("Humidity"); } }, { key: 'wind', get label() { return tr("Wind"); } },
+      { key: 'gust', get label() { return tr("Gusts"); } }, { key: 'uv', get label() { return tr("UV index"); } }, { key: 'rain', get label() { return tr("Rain today"); } },
+      { key: 'forecast', get label() { return tr("Forecast"); }, section: 'forecast' }, { key: 'low', get label() { return tr("Forecast lows"); } }],
     fields: [
-      { key: 'entity', label: 'Weather', type: 'entity', domain: 'weather' },
-      { key: 'name', label: 'Name', type: 'text' },
-      { key: 'forecast', label: 'Forecast', type: 'select', options: [{ value: 'daily', label: 'Daily' }, { value: 'twice_daily', label: 'Twice daily (day and night)' }, { value: 'hourly', label: 'Hourly' }, { value: 'none', label: 'None' }], hint: 'Some weather services (e.g. the US National Weather Service) have no daily forecast; the card then builds each day from the day and night parts.' },
-      { key: 'days', label: 'Forecast items', type: 'number' },
-      { key: 'hilo', label: "Show today's high and low", type: 'bool' },
+      { key: 'entity', get label() { return tr("Weather"); }, type: 'entity', domain: 'weather' },
+      { key: 'name', get label() { return tr("Name"); }, type: 'text' },
+      { key: 'forecast', get label() { return tr("Forecast"); }, type: 'select', options: [{ value: 'daily', get label() { return tr("Daily"); } }, { value: 'twice_daily', get label() { return tr("Twice daily (day and night)"); } }, { value: 'hourly', get label() { return tr("Hourly"); } }, { value: 'none', get label() { return tr("None"); } }], get hint() { return tr("Some weather services (e.g. the US National Weather Service) have no daily forecast; the card then builds each day from the day and night parts."); } },
+      { key: 'days', get label() { return tr("Forecast items"); }, type: 'number' },
+      { key: 'hilo', get label() { return tr("Show today's high and low"); }, type: 'bool' },
     ],
   };
   export const WX = { 'clear-night': 'mdi:weather-night', cloudy: 'mdi:weather-cloudy', exceptional: 'mdi:alert-circle-outline', fog: 'mdi:weather-fog', hail: 'mdi:weather-hail', lightning: 'mdi:weather-lightning', 'lightning-rainy': 'mdi:weather-lightning-rainy', partlycloudy: 'mdi:weather-partly-cloudy', pouring: 'mdi:weather-pouring', rainy: 'mdi:weather-rainy', snowy: 'mdi:weather-snowy', 'snowy-rainy': 'mdi:weather-snowy-rainy', sunny: 'mdi:weather-sunny', windy: 'mdi:weather-windy', 'windy-variant': 'mdi:weather-windy-variant' };
@@ -82,10 +83,10 @@
     return list.find((f) => new Date(f.datetime).toDateString() === d) || null;
   });
   const today = $derived(props.hilo ? day0 : null);
-  const COND = { partlycloudy: 'Partly cloudy', 'clear-night': 'Clear', 'lightning-rainy': 'Thunderstorms', 'snowy-rainy': 'Sleet', 'windy-variant': 'Windy', exceptional: 'Severe weather' };
+  const COND = $derived({ partlycloudy: tr("Partly cloudy"), 'clear-night': tr("Clear sky"), 'lightning-rainy': tr("Thunderstorms"), 'snowy-rainy': tr("Sleet"), 'windy-variant': tr("Windy"), exceptional: tr("Severe weather") });
   const items = $derived(forecast.slice(0, Number(props.days) || 5));
-  const label = (f) => props.forecast === 'hourly' ? new Date(f.datetime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })
-    : new Date(f.datetime).toLocaleDateString([], { weekday: 'short' }) + (props.forecast === 'twice_daily' && f.is_daytime === false ? ' night' : '');
+  const label = (f) => props.forecast === 'hourly' ? new Date(f.datetime).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit', hour12: false })
+    : new Date(f.datetime).toLocaleDateString(locale(), { weekday: 'short' }) + (props.forecast === 'twice_daily' && f.is_daytime === false ? ' ' + tr('night') : '');
 
   // Conditions beside the temperature, in the space to its right, so they never add
   // height and push the forecast down. Only what this weather entity carries, and
@@ -95,12 +96,12 @@
     const out = [];
     if (a.humidity != null && show('humidity')) out.push({ key: 'humidity', icon: 'mdi:water-percent', text: `${Math.round(a.humidity)}%` });
     if (a.wind_speed != null && show('wind')) out.push({ key: 'wind', icon: 'mdi:weather-windy', text: `${Math.round(a.wind_speed)} ${a.wind_speed_unit || ''}`.trim(), bearing });
-    if (a.apparent_temperature != null && show('feels')) out.push({ key: 'feels', icon: 'mdi:thermometer', text: `Feels ${Math.round(a.apparent_temperature)}°` });
-    if (a.wind_gust_speed != null && show('gust')) out.push({ key: 'gust', icon: 'mdi:weather-windy-variant', text: `Gusts ${Math.round(a.wind_gust_speed)} ${a.wind_gust_speed_unit || a.wind_speed_unit || ''}`.trim() });
+    if (a.apparent_temperature != null && show('feels')) out.push({ key: 'feels', icon: 'mdi:thermometer', text: tr("Feels {value1}°", { value1: Math.round(a.apparent_temperature) }) });
+    if (a.wind_gust_speed != null && show('gust')) out.push({ key: 'gust', icon: 'mdi:weather-windy-variant', text: tr("Gusts {value1} {value2}", { value1: Math.round(a.wind_gust_speed), value2: a.wind_gust_speed_unit || a.wind_speed_unit || '' }).trim() });
     if (a.uv_index != null && show('uv')) out.push({ key: 'uv', icon: 'mdi:white-balance-sunny', text: `UV ${Math.round(a.uv_index)}`, tone: a.uv_index >= 8 ? 'high' : a.uv_index >= 6 ? 'mid' : '' });
     if (day0 && show('rain')) {
-      if (day0.precipitation != null) out.push({ key: 'rain', icon: 'mdi:weather-rainy', text: `Rain ${day0.precipitation} ${day0.precipitation_unit || a.precipitation_unit || ''}`.trim() });
-      else if (day0.precipitation_probability != null) out.push({ key: 'rain', icon: 'mdi:weather-rainy', text: `Rain ${day0.precipitation_probability}%` });
+      if (day0.precipitation != null) out.push({ key: 'rain', icon: 'mdi:weather-rainy', text: tr("Rain {value1} {value2}", { value1: day0.precipitation, value2: day0.precipitation_unit || a.precipitation_unit || '' }).trim() });
+      else if (day0.precipitation_probability != null) out.push({ key: 'rain', icon: 'mdi:weather-rainy', text: tr("Rain {value1}%", { value1: day0.precipitation_probability }) });
     }
     return out;
   });

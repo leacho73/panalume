@@ -1,16 +1,17 @@
 <script module>
+  import { tr } from '../lib/messages.js';
   export const meta = {
-    type: 'photo-frame', name: 'Photo frame', icon: 'mdi:image-multiple', category: 'Media',
+    type: 'photo-frame', get name() { return tr("Photo frame"); }, icon: 'mdi:image-multiple', category: 'Media',
     size: { w: 420, h: 300 }, tap: 'none',
     defaults: { folder: '', interval: 15, order: 'shuffle', fit: 'cover', zoom: true, subfolders: false, caption: false },
     fields: [
-      { key: 'folder', label: 'Folder or album', type: 'media-folder', hint: 'From Home Assistant\'s media browser: your own media folders, Immich albums (with the Immich integration) and other photo sources.' },
-      { key: 'subfolders', label: 'Include photos in folders inside it', type: 'bool' },
-      { key: 'interval', label: 'Seconds per photo', type: 'number' },
-      { key: 'order', label: 'Order', type: 'select', options: [{ value: 'shuffle', label: 'Shuffle' }, { value: 'order', label: 'In order' }] },
-      { key: 'fit', label: 'Fit', type: 'select', options: [{ value: 'cover', label: 'Fill the card (crops edges)' }, { value: 'contain', label: 'Whole photo' }] },
-      { key: 'zoom', label: 'Slow zoom', type: 'bool' },
-      { key: 'caption', label: 'Show the photo\'s name', type: 'bool' },
+      { key: 'folder', get label() { return tr("Folder or album"); }, type: 'media-folder', get hint() { return tr("From Home Assistant's media browser: your own media folders, Immich albums (with the Immich integration) and other photo sources."); } },
+      { key: 'subfolders', get label() { return tr("Include photos in folders inside it"); }, type: 'bool' },
+      { key: 'interval', get label() { return tr("Seconds per photo"); }, type: 'number' },
+      { key: 'order', get label() { return tr("Order"); }, type: 'select', options: [{ value: 'shuffle', get label() { return tr("Shuffle"); } }, { value: 'order', get label() { return tr("In order"); } }] },
+      { key: 'fit', get label() { return tr("Fit"); }, type: 'select', options: [{ value: 'cover', get label() { return tr("Fill the card (crops edges)"); } }, { value: 'contain', get label() { return tr("Whole photo"); } }] },
+      { key: 'zoom', get label() { return tr("Slow zoom"); }, type: 'bool' },
+      { key: 'caption', get label() { return tr("Show the photo's name"); }, type: 'bool' },
     ],
   };
 </script>
@@ -46,7 +47,7 @@
         if (shuffle) for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
         if (alive) { photos = list; error = ''; loaded = true; }
       } catch (e) {
-        if (alive) { error = e?.message || 'Could not open this folder'; loaded = true; }
+        if (alive) { error = e?.message || tr("Could not open this folder"); loaded = true; }
       }
     })();
     return () => (alive = false);
@@ -95,15 +96,15 @@
     {/if}
   {/each}
   {#if !props.folder}
-    <div class="msg">Choose a folder or album in the card's settings.</div>
+    <div class="msg">{tr("Choose a folder or album in the card's settings.")}</div>
   {:else if error}
     <div class="msg">{error}</div>
   {:else if loaded && !photos.length}
-    <div class="msg">No photos in this folder</div>
+    <div class="msg">{tr("No photos in this folder")}</div>
   {:else if props.caption && cur.title}
     <div class="cap">{cur.title.replace(/\.(jpe?g|png|heic|webp|gif)$/i, '')}</div>
   {/if}
-  {#if photos.length > 1}<button class="tap" data-stop onclick={next} aria-label="Next photo"></button>{/if}
+  {#if photos.length > 1}<button class="tap" data-stop onclick={next} aria-label={tr("Next photo")}></button>{/if}
 </div>
 
 <style>

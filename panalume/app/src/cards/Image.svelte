@@ -1,11 +1,12 @@
 <script module>
+  import { tr } from '../lib/messages.js';
   export const meta = {
-    type: 'image', name: 'Image', icon: 'mdi:image', category: 'Media',
+    type: 'image', get name() { return tr("Image"); }, icon: 'mdi:image', category: 'Media',
     size: { w: 300, h: 200 }, tap: 'none',
     defaults: { url: '', fit: 'cover' },
     fields: [
-      { key: 'url', label: 'Image URL (template ok)', type: 'text' },
-      { key: 'fit', label: 'Fit', type: 'select', options: ['cover', 'contain', 'fill'] },
+      { key: 'url', get label() { return tr("Image URL (template ok)"); }, type: 'text' },
+      { key: 'fit', get label() { return tr("Fit"); }, type: 'select', options: ['cover', 'contain', 'fill'] },
     ],
   };
 </script>
@@ -17,7 +18,7 @@
   const src = $derived(haImage(t(props.url)));
 </script>
 
-{#if src}<img {src} alt="" style="object-fit:{props.fit}" />{:else if !props.url}<div class="hint">Give an image address in the card's settings.</div>{/if}
+{#if src}<img {src} alt="" style="object-fit:{props.fit}" />{:else if !props.url}<div class="hint">{tr("Give an image address in the card's settings.")}</div>{/if}
 
 <style>
   .hint { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0 1em; text-align: center; color: var(--muted); font-size: .82em; }

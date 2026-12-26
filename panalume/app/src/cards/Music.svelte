@@ -1,22 +1,23 @@
 <script module>
+  import { tr } from '../lib/messages.js';
   import { states } from '../lib/ha.svelte.js';
   import { maSpeakers } from '../lib/music.js';
 
   export const meta = {
-    type: 'music', name: 'Music', icon: 'mdi:music-box-multiple', category: 'Media',
+    type: 'music', get name() { return tr("Music"); }, icon: 'mdi:music-box-multiple', category: 'Media',
     size: { w: 640, h: 520 }, tap: 'none',
     defaults: { players: [], default_players: [], show_playlist: true, show_album: true, show_radio: true, show_art: false, title: '' },
     fields: [
-      { key: 'title', label: 'Title', type: 'text' },
-      { key: 'players', label: 'Speakers to offer (Music Assistant players)', type: 'entities', domain: 'media_player' },
-      { key: 'default_players', label: 'Speakers chosen by default', type: 'entities', domain: 'media_player' },
-      { key: 'show_playlist', label: 'Show favourite playlists', type: 'bool' },
-      { key: 'show_album', label: 'Show favourite albums', type: 'bool' },
-      { key: 'show_radio', label: 'Show favourite radio stations', type: 'bool' },
+      { key: 'title', get label() { return tr("Title"); }, type: 'text' },
+      { key: 'players', get label() { return tr("Speakers to offer (Music Assistant players)"); }, type: 'entities', domain: 'media_player' },
+      { key: 'default_players', get label() { return tr("Speakers chosen by default"); }, type: 'entities', domain: 'media_player' },
+      { key: 'show_playlist', get label() { return tr("Show favourite playlists"); }, type: 'bool' },
+      { key: 'show_album', get label() { return tr("Show favourite albums"); }, type: 'bool' },
+      { key: 'show_radio', get label() { return tr("Show favourite radio stations"); }, type: 'bool' },
       // Off by default: the pictures come straight from the Music Assistant server or the
       // music service (e.g. Spotify), not through Home Assistant like everything else.
-      { key: 'show_art', label: 'Show album art (loads from Music Assistant / the music service)', type: 'bool' },
-      { key: 'config_entry', label: 'Music Assistant entry id (only if you have more than one)', type: 'text' },
+      { key: 'show_art', get label() { return tr("Show album art (loads from Music Assistant / the music service)"); }, type: 'bool' },
+      { key: 'config_entry', get label() { return tr("Music Assistant entry id (only if you have more than one)"); }, type: 'text' },
     ],
     // Start with every Music Assistant speaker that's there, rather than an empty card.
     autofill: () => {
@@ -36,7 +37,7 @@
   let { props, card } = $props();
 
   const ICON = { playlist: 'mdi:playlist-music', artist: 'mdi:account-music', album: 'mdi:album', track: 'mdi:music-note', radio: 'mdi:radio' };
-  const SOURCE = { favorites: 'Favourites', most_played: 'Most played', last_played: 'Recently played' };
+  const SOURCE = $derived({ favorites: tr("Favourites"), most_played: tr("Most played"), last_played: tr("Recently played") });
   const SHELF_TYPES = ['playlist', 'album', 'radio'];
 
   let entry = $state(null); // Music Assistant config entry id; '' once we know there isn't one
@@ -96,12 +97,12 @@
         try {
           list = await send({ type: 'config_entries/get', domain: 'music_assistant' });
         } catch {
-          shelfError = 'Could not reach Home Assistant';
+          shelfError = tr("Could not reach Home Assistant");
           return;
         }
         id = (list || []).find((e) => e.state === 'loaded')?.entry_id || '';
         if (!id && list?.length) {
-          shelfError = 'Music Assistant is starting…';
+          shelfError = tr("Music Assistant is starting…");
           return;
         }
       }
@@ -120,7 +121,7 @@
         shelf = rows;
         shelfError = '';
       } catch (e) {
-        shelfError = e?.message || 'Could not load your music';
+        shelfError = e?.message || tr("Could not load your music");
       }
     })();
   });
@@ -140,7 +141,7 @@
     const timer = setTimeout(() => {
       ma('search', { name: q, media_type: TYPES, limit: 8 })
         .then((r) => { if (latest.isLatest(n)) { results = groupSearch(r); searchError = ''; } })
-        .catch((e) => { if (latest.isLatest(n)) { results = []; searchError = e?.message || 'Search failed'; } })
+        .catch((e) => { if (latest.isLatest(n)) { results = []; searchError = e?.message || tr("Search failed"); } })
         .finally(() => { if (latest.isLatest(n)) searching = false; });
     }, 400);
     return () => clearTimeout(timer);
@@ -149,7 +150,7 @@
   // Tap: add to the queue of whatever is playing, or start it if nothing is.
   async function play(tile) {
     const plan = planPlay(selected || [], (id) => states.get(id), offered, takeOver, tile.type === 'radio');
-    if (!plan) return toast('Pick a speaker');
+    if (!plan) return toast(tr("Pick a speaker"));
     // callService shows its own error toast and resolves undefined when a call fails.
     for (const id of plan.unjoin) await callService('media_player', 'unjoin', {}, { entity_id: id });
     if (plan.join.length) await callService('media_player', 'join', { group_members: plan.join }, { entity_id: plan.leader });
@@ -159,8 +160,8 @@
       if (r !== undefined) ok++;
     }
     if (!ok) return;
-    let msg = plan.plays[0].enqueue === 'add' ? `Added to queue: ${tile.name}` : `Playing ${tile.name}`;
-    if (plan.plays.length > 1) msg += ' · Tip: a Music Assistant group keeps these speakers in sync';
+    let msg = plan.plays[0].enqueue === 'add' ? tr("Added to queue: {value1}", { value1: tile.name }) : tr("Playing {value1}", { value1: tile.name });
+    if (plan.plays.length > 1) msg += " " + tr("· Tip: a Music Assistant group keeps these speakers in sync");
     toast(msg);
   }
 
@@ -170,33 +171,33 @@
 <div class="music">
   {#if t(props.title)}<div class="title">{t(props.title)}</div>{/if}
   {#if entry === ''}
-    <div class="note"><Icon icon="mdi:music-off" size="1.4em" /> Needs Home Assistant's Music Assistant integration (2025.x or later).</div>
+    <div class="note"><Icon icon="mdi:music-off" size="1.4em" /> {tr("Needs Home Assistant's Music Assistant integration (2025.x or later).")}</div>
   {:else}
     <div class="search" data-stop>
       <Icon icon="mdi:magnify" size="1.2em" />
-      <input type="search" placeholder="Search playlists, artists, albums, radio…" bind:value={query} />
-      {#if query}<button class="clear" aria-label="Clear search" onclick={() => (query = '')}><Icon icon="mdi:close" size="1.1em" /></button>{/if}
+      <input type="search" placeholder={tr("Search playlists, artists, albums, radio…")} bind:value={query} />
+      {#if query}<button class="clear" aria-label={tr("Clear search")} onclick={() => (query = '')}><Icon icon="mdi:close" size="1.1em" /></button>{/if}
     </div>
     <div class="chips" data-stop>
       {#each allChips as c (c.id)}
         {#if c.usable}
-          <button class="chip" class:on={selected?.includes(c.id)} class:busy={busy(c.id)} onclick={() => toggle(c.id)} title={busy(c.id) ? `Playing ${nowOn(c.id)}` : ''}>{name(states.get(c.id)) || c.id}{#if busy(c.id)}<span class="np">♪ {nowOn(c.id)}</span>{/if}</button>
+          <button class="chip" class:on={selected?.includes(c.id)} class:busy={busy(c.id)} onclick={() => toggle(c.id)} title={busy(c.id) ? tr("Playing {value1}", { value1: nowOn(c.id) }) : ''}>{name(states.get(c.id)) || c.id}{#if busy(c.id)}<span class="np">♪ {nowOn(c.id)}</span>{/if}</button>
         {:else if c.reason === 'unavailable'}
-          <button class="chip off" class:on={selected?.includes(c.id)} disabled title="{c.id} is switched off or unreachable">{name(states.get(c.id)) || c.id} · off</button>
+          <button class="chip off" class:on={selected?.includes(c.id)} disabled title="{c.id} {tr("is switched off or unreachable")}">{name(states.get(c.id)) || c.id} {tr("· off")}</button>
         {:else}
-          <button class="chip off" disabled title="{c.id} isn't a Music Assistant player: pick its Music Assistant version in the card settings">{name(states.get(c.id)) || c.id} · not in Music Assistant</button>
+          <button class="chip off" disabled title="{c.id} {tr("isn't a Music Assistant player: pick its Music Assistant version in the card settings")}">{name(states.get(c.id)) || c.id} {tr("· not in Music Assistant")}</button>
         {/if}
       {:else}
-        <span class="hint">Pick the speakers to offer in the card's settings.</span>
+        <span class="hint">{tr("Pick the speakers to offer in the card's settings.")}</span>
       {/each}
-      {#if busyChosen.length}<button class="chip take" class:on={takeOver} onclick={() => (takeOver = !takeOver)} title="Replace what's playing on the chosen speakers, instead of adding to their queue">Take over</button>{/if}
+      {#if busyChosen.length}<button class="chip take" class:on={takeOver} onclick={() => (takeOver = !takeOver)} title={tr("Replace what's playing on the chosen speakers, instead of adding to their queue")}>{tr("Take over")}</button>{/if}
     </div>
-    {#if busyChosen.length}<div class="busyline">{busyChosen.map((id) => name(states.get(id)) || id).join(', ')} {busyChosen.length > 1 ? 'are' : 'is'} playing: {takeOver ? 'your choice will replace it' : 'albums and playlists go on after it, radio starts now (Take over to replace it)'}.</div>{/if}
+    {#if busyChosen.length}<div class="busyline">{busyChosen.map((id) => name(states.get(id)) || id).join(', ')} {tr("are playing:", { count: busyChosen.length })} {takeOver ? tr("your choice will replace it") : tr("albums and playlists go on after it, radio starts now (Take over to replace it)")}.</div>{/if}
     <div class="rows" data-stop>
-      {#if results && searching && !results.length}<div class="hint">Searching…</div>{/if}
-      {#if results && !searching && !results.length}<div class="hint">{searchError || 'No results'}</div>{/if}
+      {#if results && searching && !results.length}<div class="hint">{tr("Searching…")}</div>{/if}
+      {#if results && !searching && !results.length}<div class="hint">{searchError || tr("No results")}</div>{/if}
       {#if !results && shelfError}<div class="hint">{shelfError}</div>{/if}
-      {#if !results && !shelfError && entry && !shelf.length}<div class="hint">Nothing in your library yet. Search to find something to play.</div>{/if}
+      {#if !results && !shelfError && entry && !shelf.length}<div class="hint">{tr("Nothing in your library yet. Search to find something to play.")}</div>{/if}
       {#each rows as row (row.type)}
         <div class="row">
           <div class="label">{row.label}</div>

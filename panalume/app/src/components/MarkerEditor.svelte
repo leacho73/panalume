@@ -1,4 +1,5 @@
 <script>
+  import { tr } from '../lib/messages.js';
   // Editor for the Picture elements card: one row per element, with the spot on
   // the picture given as a percentage so it survives any card size.
   import Icon from './Icon.svelte';
@@ -38,7 +39,7 @@
     commit(a);
   }
   const live = (m) => (m.entity ? states.get(String(m.entity).trim()) : null);
-  const heading = (m) => (m.label ? String(m.label) : '') || eName(live(m)) || 'New element';
+  const heading = (m) => (m.label ? String(m.label) : '') || eName(live(m)) || tr("New element");
   const preview = (m) => String(m.icon || '').trim() || entityIcon(live(m)) || 'mdi:help-circle-outline';
 </script>
 
@@ -48,24 +49,24 @@
       <div class="head">
         <span class="pv"><Icon icon={preview(m)} size="1.15em" /></span>
         <span class="ttl" title={heading(m)}>{heading(m)}</span>
-        <button type="button" title="Move up" disabled={i === 0} onclick={() => move(i, -1)}><Icon icon="mdi:arrow-up" size="14px" /></button>
-        <button type="button" title="Move down" disabled={i === list.length - 1} onclick={() => move(i, 1)}><Icon icon="mdi:arrow-down" size="14px" /></button>
-        <button type="button" title="Duplicate" onclick={() => dup(i)}><Icon icon="mdi:content-copy" size="14px" /></button>
-        <button type="button" title="Remove" onclick={() => del(i)}><Icon icon="mdi:close" size="14px" /></button>
+        <button type="button" title={tr("Move up")} disabled={i === 0} onclick={() => move(i, -1)}><Icon icon="mdi:arrow-up" size="14px" /></button>
+        <button type="button" title={tr("Move down")} disabled={i === list.length - 1} onclick={() => move(i, 1)}><Icon icon="mdi:arrow-down" size="14px" /></button>
+        <button type="button" title={tr("Duplicate")} onclick={() => dup(i)}><Icon icon="mdi:content-copy" size="14px" /></button>
+        <button type="button" title={tr("Remove")} onclick={() => del(i)}><Icon icon="mdi:close" size="14px" /></button>
       </div>
 
       <div class="grid">
         <div class="f full">
-          <label for="mk-{i}-entity">Entity</label>
-          <EntityPicker bind:value={() => m.entity || '', (v) => patch(i, 'entity', v)} placeholder="Search entities…" />
+          <label for="mk-{i}-entity">{tr("Entity")}</label>
+          <EntityPicker bind:value={() => m.entity || '', (v) => patch(i, 'entity', v)} placeholder={tr("Search entities…")} />
         </div>
         <div class="f full">
-          <label for="mk-{i}-icon">Icon</label>
+          <label for="mk-{i}-icon">{tr("Icon")}</label>
           <IconPicker bind:value={() => m.icon || '', (v) => patch(i, 'icon', v)} onchange={() => commit(clone())} />
         </div>
         <div class="f full">
-          <label for="mk-{i}-label">Label</label>
-          <input id="mk-{i}-label" type="text" value={m.label ?? ''} placeholder="Kitchen" oninput={(e) => patch(i, 'label', e.currentTarget.value)} />
+          <label for="mk-{i}-label">{tr("Label")}</label>
+          <input id="mk-{i}-label" type="text" value={m.label ?? ''} placeholder={tr("Kitchen")} oninput={(e) => patch(i, 'label', e.currentTarget.value)} />
         </div>
         <div class="f">
           <label for="mk-{i}-x">X %</label>
@@ -76,36 +77,36 @@
           <input id="mk-{i}-y" type="number" min="0" max="100" step="1" value={m.y ?? 50} oninput={(e) => patch(i, 'y', e.currentTarget.value)} onchange={(e) => patch(i, 'y', clampPct(e.currentTarget.value))} />
         </div>
         <div class="f">
-          <label for="mk-{i}-action">Tap</label>
+          <label for="mk-{i}-action">{tr("Tap")}</label>
           <select id="mk-{i}-action" value={m.action || 'more-info'} onchange={(e) => patch(i, 'action', e.currentTarget.value)}>
-            <option value="toggle">Toggle</option>
-            <option value="more-info">More info</option>
+            <option value="toggle">{tr("Toggle")}</option>
+            <option value="more-info">{tr("More info")}</option>
           </select>
         </div>
         <div class="f">
-          <label for="mk-{i}-hold">Hold</label>
+          <label for="mk-{i}-hold">{tr("Hold")}</label>
           <select id="mk-{i}-hold" value={m.hold || 'more-info'} onchange={(e) => patch(i, 'hold', e.currentTarget.value)}>
-            <option value="more-info">More info</option>
-            <option value="toggle">Toggle</option>
-            <option value="none">Nothing</option>
+            <option value="more-info">{tr("More info")}</option>
+            <option value="toggle">{tr("Toggle")}</option>
+            <option value="none">{tr("Nothing")}</option>
           </select>
         </div>
         <div class="f">
-          <label for="mk-{i}-size">Size</label>
+          <label for="mk-{i}-size">{tr("Size")}</label>
           <input id="mk-{i}-size" type="number" min="12" max="80" step="2" value={m.size ?? 24} oninput={(e) => patch(i, 'size', e.currentTarget.value)} />
         </div>
         <div class="f full">
-          <label for="mk-{i}-color">Colour (when on)</label>
+          <label for="mk-{i}-color">{tr("Colour (when on)")}</label>
           <div class="col">
             <input type="color" value={/^#[0-9a-f]{6}$/i.test(m.color || '') ? m.color : '#7aa2ff'} oninput={(e) => patch(i, 'color', e.currentTarget.value)} />
-            <input id="mk-{i}-color" type="text" value={m.color ?? ''} placeholder="automatic (template ok)" oninput={(e) => patch(i, 'color', e.currentTarget.value)} />
+            <input id="mk-{i}-color" type="text" value={m.color ?? ''} placeholder={tr("automatic (template ok)")} oninput={(e) => patch(i, 'color', e.currentTarget.value)} />
           </div>
         </div>
       </div>
     </div>
   {/each}
 
-  <button type="button" class="add" onclick={add}><Icon icon="mdi:plus" size="15px" /> Add element</button>
+  <button type="button" class="add" onclick={add}><Icon icon="mdi:plus" size="15px" /> {tr("Add element")}</button>
 </div>
 
 <style>

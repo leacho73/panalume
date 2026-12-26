@@ -1,8 +1,9 @@
 <script>
+  import { tr } from '../lib/messages.js';
   let { on = false, onclick, color = 'var(--on)' } = $props();
 </script>
 
-<button class="tg" class:on style="--c:{color}" data-stop {onclick} aria-pressed={on} aria-label="Toggle"><span></span></button>
+<button class="tg" class:on style="--c:{color}" data-stop {onclick} aria-pressed={on} aria-label={tr("Toggle")}><span></span></button>
 
 <style>
   .tg { width: 2.9em; height: 1.75em; border-radius: .875em; font-size: inherit; border: 0; background: rgba(255,255,255,.14); position: relative; flex: none; transition: background .2s; padding: 0; }

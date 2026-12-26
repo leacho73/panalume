@@ -1,4 +1,5 @@
 <script module>
+  import { tr, locale } from '../lib/messages.js';
   // Mealie keeps one calendar per meal type (dinner, lunch, breakfast…), so the
   // card reads those calendars: tonight's meal is the hero, the days after it
   // are a list. Nothing planned is the normal state in most houses, so it gets
@@ -13,7 +14,7 @@
   const heroOrder = (id) => { const i = HERO.indexOf(mealKey(id)); return i < 0 ? 3 + mealOrder(id) : i; };
 
   export const meta = {
-    type: 'meal-plan', name: 'Meal plan', icon: 'mdi:silverware-fork-knife', category: 'Info',
+    type: 'meal-plan', get name() { return tr("Meal plan"); }, icon: 'mdi:silverware-fork-knife', category: 'Info',
     size: { w: 360, h: 320 }, tap: 'none',
     defaults: { calendar: '', extras: [], days: 7, max: 6, recipes: '' },
     // Mealie's calendars are the ones named after a meal type; fall back to any
@@ -28,15 +29,15 @@
       const recipes = [...states.keys()].find((id) => id.startsWith('sensor.') && /mealie.*recipes|recipes?$/.test(id)) || '';
       return { calendar, extras, recipes };
     },
-    sections: [{ key: 'head', label: 'Title' }, { key: 'type', label: 'Meal type' }, { key: 'recipe_count', label: 'Recipe count' }],
+    sections: [{ key: 'head', get label() { return tr("Title"); } }, { key: 'type', get label() { return tr("Meal type"); } }, { key: 'recipe_count', get label() { return tr("Recipe count"); } }],
     fields: [
-      { key: 'title', label: 'Title', type: 'text', section: 'head', placeholder: 'Meal plan' },
-      { key: 'icon', label: 'Icon', type: 'icon', section: 'head' },
-      { key: 'calendar', label: 'Meal calendar', type: 'entity', domain: 'calendar', hint: 'Tonight\'s meal comes from this one. Mealie publishes one calendar per meal type — dinner, lunch, breakfast…' },
-      { key: 'extras', label: 'Other meal calendars (listed under tonight\'s)', type: 'entities', domain: 'calendar' },
-      { key: 'days', label: 'Days ahead', type: 'number' },
-      { key: 'max', label: 'Most meals listed', type: 'number' },
-      { key: 'recipes', label: 'Recipe count sensor', type: 'entity', domain: 'sensor', section: 'recipe_count', hint: 'Shown when nothing is planned. Mealie publishes one as sensor.mealie_recipes.' },
+      { key: 'title', get label() { return tr("Title"); }, type: 'text', section: 'head', get placeholder() { return tr("Meal plan"); } },
+      { key: 'icon', get label() { return tr("Icon"); }, type: 'icon', section: 'head' },
+      { key: 'calendar', get label() { return tr("Meal calendar"); }, type: 'entity', domain: 'calendar', get hint() { return tr("Tonight's meal comes from this one. Mealie publishes one calendar per meal type — dinner, lunch, breakfast…"); } },
+      { key: 'extras', get label() { return tr("Other meal calendars (listed under tonight's)"); }, type: 'entities', domain: 'calendar' },
+      { key: 'days', get label() { return tr("Days ahead"); }, type: 'number' },
+      { key: 'max', get label() { return tr("Most meals listed"); }, type: 'number' },
+      { key: 'recipes', get label() { return tr("Recipe count sensor"); }, type: 'entity', domain: 'sensor', section: 'recipe_count', get hint() { return tr("Shown when nothing is planned. Mealie publishes one as sensor.mealie_recipes."); } },
     ],
   };
 </script>
@@ -51,7 +52,7 @@
   const day0 = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
   const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
   const fromDate = (s) => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d); };
-  const lang = undefined;
+  const lang = $derived(locale());
 
   // The calendar setting is a template like everything else, and an unset prop
   // stringifies to "undefined" — guard before trimming.
@@ -100,7 +101,7 @@
     const title = String(ev.summary || '').trim();
     return {
       key: `${cal}|${ev.uid || ''}|${start.getTime()}|${title}`, cal, allDay, start, end,
-      title: title || 'Untitled meal', type: mealType(cal),
+      title: title || tr("Untitled meal"), type: mealType(cal),
       order: mealOrder(cal), hero: heroOrder(cal),
     };
   }
@@ -120,7 +121,7 @@
       .then((all) => {
         if (!alive) return;
         events = all.flat();
-        error = failed.length === ids.length ? 'Could not read the meal calendar' : '';
+        error = failed.length === ids.length ? tr("Could not read the meal calendar") : '';
         loading = false;
       });
     return () => { alive = false; };
@@ -146,13 +147,13 @@
   });
   function dayLabel(date) {
     const diff = Math.round((day0(date) - today) / 864e5);
-    if (diff === 0) return 'Today';
-    if (diff === 1) return 'Tomorrow';
+    if (diff === 0) return tr("Today");
+    if (diff === 1) return tr("Tomorrow");
     return `${date.toLocaleDateString(lang, { weekday: 'short' })} ${date.getDate()}`;
   }
   const hm = (d) => d.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' });
   // An all-day dinner is "Tonight"; an all-day breakfast or lunch is just "Today".
-  const when = (e) => (e.allDay ? (['breakfast', 'lunch', 'snack'].includes(mealKey(e.cal)) ? 'Today' : 'Tonight') : hm(e.start));
+  const when = (e) => (e.allDay ? (['breakfast', 'lunch', 'snack'].includes(mealKey(e.cal)) ? tr("Today") : tr("Tonight")) : hm(e.start));
 
   // The list is cut to what the card actually measures: rows are a fixed height,
   // one row is reserved for the "and N more" line.
@@ -171,13 +172,13 @@
   const tail = $derived(upcoming.length - shown.length);
 
   const small = $derived(h < 170);
-  const title = $derived(t(props.title) || 'Meal plan');
+  const title = $derived(t(props.title) || tr("Meal plan"));
   const dateText = $derived(today.toLocaleDateString(lang, { weekday: 'short', day: 'numeric', month: 'short' }));
   const recipesE = $derived(ent(props.recipes));
   const recipeCount = $derived(Number(recipesE?.state));
   const recipeText = $derived(
     show('recipe_count') && recipesE && !isNaN(recipeCount) && recipeCount > 0
-      ? `${recipeCount} recipe${recipeCount === 1 ? '' : 's'} to choose from`
+      ? tr("{count} recipes to choose from", { count: recipeCount })
       : '',
   );
 </script>
@@ -192,15 +193,15 @@
   {/if}
 
   {#if !cals.length}
-    <div class="msg">Pick a meal calendar in the card's settings.</div>
+    <div class="msg">{tr("Pick a meal calendar in the card's settings.")}</div>
   {:else if error}
     <div class="msg">{error}</div>
   {:else if loading && !events.length}
-    <div class="msg">Reading the meal plan…</div>
+    <div class="msg">{tr("Reading the meal plan…")}</div>
   {:else if !events.length}
     <div class="empty-panel">
       <Icon icon="mdi:silverware-variant" size="1.9em" />
-      <b>Nothing planned for tonight</b>
+      <b>{tr("Nothing planned for tonight")}</b>
       {#if recipeText}<span class="hint">{recipeText}</span>{/if}
     </div>
   {:else}
@@ -212,8 +213,8 @@
         </div>
         <div class="dish" title={hero.title}>{hero.title}</div>
       {:else}
-        <div class="hlabel"><span class="when">Tonight</span></div>
-        <div class="dish none">Nothing planned for tonight</div>
+        <div class="hlabel"><span class="when">{tr("Tonight")}</span></div>
+        <div class="dish none">{tr("Nothing planned for tonight")}</div>
         {#if recipeText && !small}<div class="hint">{recipeText}</div>{/if}
       {/if}
       {#if !small && also.length}
@@ -237,7 +238,7 @@
           </div>
         {/each}
         {#if tail >= 1 && listH > 34}
-          <div class="more">and {tail} more</div>
+          <div class="more">{tr("and")} {tail} {tr("more")}</div>
         {/if}
       </div>
     {/if}

@@ -1,7 +1,8 @@
 <script module>
+  import { tr, fixed } from '../lib/messages.js';
   import { find } from '../lib/octopus.js';
   export const meta = {
-    type: 'octopus-rates', name: 'Octopus rates', icon: 'mdi:chart-bar', category: 'Energy',
+    type: 'octopus-rates', get name() { return tr("Octopus rates"); }, icon: 'mdi:chart-bar', category: 'Energy',
     size: { w: 620, h: 280 }, tap: 'none',
     defaults: { window: 'next24', cheap: 10, peak: 25, show_export: false, show_sessions: true },
     autofill: () => ({
@@ -15,24 +16,24 @@
       powerup: find(/^event\.octopus_energy_.+_octoplus_power_up_events$/),
       free: find(/^event\.octopus_energy_.+_octoplus_free_electricity_session_events$/),
     }),
-    sections: [{ key: 'now', label: 'Current rate' }, { key: 'stats', label: 'Min / avg / max' }, { key: 'cheapest', label: 'Cheapest 2h' }, { key: 'chart', label: 'Chart' }, { key: 'legend', label: 'Legend' }],
+    sections: [{ key: 'now', get label() { return tr("Current rate"); } }, { key: 'stats', get label() { return tr("Min / avg / max"); } }, { key: 'cheapest', get label() { return tr("Cheapest 2h"); } }, { key: 'chart', get label() { return tr("Chart"); } }, { key: 'legend', get label() { return tr("Legend"); } }],
     fields: [
-      { key: 'title', label: 'Title', type: 'text' },
-      { key: 'window', label: 'Window', type: 'select', options: [{ value: 'next24', label: 'Now → +24h' }, { value: 'today', label: 'Today' }, { value: 'both', label: 'Today + tomorrow' }] },
-      { key: 'rates', label: 'Current day rates (event)', type: 'entity', domain: 'event' },
-      { key: 'next_rates', label: 'Next day rates (event)', type: 'entity', domain: 'event' },
-      { key: 'prev_rates', label: 'Previous day rates (event)', type: 'entity', domain: 'event' },
-      { key: 'show_export', label: 'Show export rate line', type: 'bool' },
-      { key: 'export_rates', label: 'Export current day rates', type: 'entity', domain: 'event' },
-      { key: 'export_next', label: 'Export next day rates', type: 'entity', domain: 'event' },
-      { key: 'dispatching', label: 'Intelligent dispatching', type: 'entity', domain: 'binary_sensor' },
-      { key: 'show_sessions', label: 'Mark Octoplus sessions', type: 'bool' },
-      { key: 'saving', label: 'Saving session events', type: 'entity', domain: 'event' },
-      { key: 'powerup', label: 'Power-up events', type: 'entity', domain: 'event' },
-      { key: 'free', label: 'Free electricity events', type: 'entity', domain: 'event' },
-      { key: 'cap_hours', label: 'Cheap dispatch hours a day (Intelligent Octopus Go: 6)', type: 'number' },
-      { key: 'cheap', label: 'Cheap below (p)', type: 'number' },
-      { key: 'peak', label: 'Peak from (p)', type: 'number' },
+      { key: 'title', get label() { return tr("Title"); }, type: 'text' },
+      { key: 'window', get label() { return tr("Window"); }, type: 'select', options: [{ value: 'next24', get label() { return tr("Now → +24h"); } }, { value: 'today', get label() { return tr("Today"); } }, { value: 'both', get label() { return tr("Today + tomorrow"); } }] },
+      { key: 'rates', get label() { return tr("Current day rates (event)"); }, type: 'entity', domain: 'event' },
+      { key: 'next_rates', get label() { return tr("Next day rates (event)"); }, type: 'entity', domain: 'event' },
+      { key: 'prev_rates', get label() { return tr("Previous day rates (event)"); }, type: 'entity', domain: 'event' },
+      { key: 'show_export', get label() { return tr("Show export rate line"); }, type: 'bool' },
+      { key: 'export_rates', get label() { return tr("Export current day rates"); }, type: 'entity', domain: 'event' },
+      { key: 'export_next', get label() { return tr("Export next day rates"); }, type: 'entity', domain: 'event' },
+      { key: 'dispatching', get label() { return tr("Intelligent dispatching"); }, type: 'entity', domain: 'binary_sensor' },
+      { key: 'show_sessions', get label() { return tr("Mark Octoplus sessions"); }, type: 'bool' },
+      { key: 'saving', get label() { return tr("Saving session events"); }, type: 'entity', domain: 'event' },
+      { key: 'powerup', get label() { return tr("Power-up events"); }, type: 'entity', domain: 'event' },
+      { key: 'free', get label() { return tr("Free electricity events"); }, type: 'entity', domain: 'event' },
+      { key: 'cap_hours', get label() { return tr("Cheap dispatch hours a day (Intelligent Octopus Go: 6)"); }, type: 'number' },
+      { key: 'cheap', get label() { return tr("Cheap below (p)"); }, type: 'number' },
+      { key: 'peak', get label() { return tr("Peak from (p)"); }, type: 'number' },
     ],
   };
 </script>
@@ -41,7 +42,7 @@
   import Icon from '../components/Icon.svelte';
   import { t } from '../lib/tpl.js';
   import { clock } from '../lib/clock.svelte.js';
-  import { rates, dispatches, sessions, merge, pence, rateColor, hm, day, until, KIND } from '../lib/octopus.js';
+  import { rates, dispatches, sessions, merge, pence, rateColor, hm, day, isToday, until, KIND } from '../lib/octopus.js';
   let { props } = $props();
   const show = (k) => !props.hide?.[k];
   let w = $state(500), h = $state(150);
@@ -140,27 +141,27 @@
 <div class="rates">
   <div class="head">
     {#if show('now')}<div class="now">
-      <div class="lbl">{t(props.title) || 'Electricity now'}</div>
+      <div class="lbl">{t(props.title) || tr("Electricity now")}</div>
       {#if nowSess && (nowSess.kind === 'free' || nowSess.kind === 'powerup')}
-        <div class="big" style="color:{KIND[nowSess.kind].color}">FREE{#if cur?.base != null}<small>normally {pence(cur.base)}</small>{/if}</div>
-        <div class="sess" style="--k:{KIND[nowSess.kind].color}"><Icon icon={KIND[nowSess.kind].icon} size="1em" />{KIND[nowSess.kind].label} until {hm(nowSess.end)} <span class="dim">({until(nowSess.end, now)} left)</span></div>
+        <div class="big" style="color:{KIND[nowSess.kind].color}">{tr("FREE")}{#if cur?.base != null}<small>{tr("normally")} {pence(cur.base)}</small>{/if}</div>
+        <div class="sess" style="--k:{KIND[nowSess.kind].color}"><Icon icon={KIND[nowSess.kind].icon} size="1em" />{KIND[nowSess.kind].label} {tr("until")} {hm(nowSess.end)} <span class="dim">({until(nowSess.end, now)} {tr("left)")}</span></div>
       {:else}
-        <div class="big" style="color:{cur ? rateColor(cur.value, th) : 'inherit'}">{cur ? pence(cur.value) : '—'}<small>/kWh</small></div>
+        <div class="big" style="color:{cur ? rateColor(cur.value, th) : 'inherit'}">{cur ? pence(cur.value) : '—'}<small>{tr("/kWh")}</small></div>
         {#if nowSess?.kind === 'saving'}
-          <div class="sess" style="--k:{KIND.saving.color}"><Icon icon={KIND.saving.icon} size="1em" /><span>Saving Session until {hm(nowSess.end)}{#if nowSess.perKwh}{' · '}earn £{(nowSess.perKwh / 800).toFixed(2)}/kWh saved{/if}</span></div>
-        {:else if nextChange}<div class="sub">{nextChange.tag === 'free' || nextChange.tag === 'powerup' ? 'Free' : pence(nextChange.value)} from {hm(nextChange.start)} <span class="dim">({until(nextChange.start, now)})</span></div>{/if}
+          <div class="sess" style="--k:{KIND.saving.color}"><Icon icon={KIND.saving.icon} size="1em" /><span>{tr("Saving Session until")} {hm(nowSess.end)}{#if nowSess.perKwh}{' · '}{tr("earn £")}{fixed(nowSess.perKwh / 800, 2)}{tr("/kWh saved")}{/if}</span></div>
+        {:else if nextChange}<div class="sub">{nextChange.tag === 'free' || nextChange.tag === 'powerup' ? tr("Free") : pence(nextChange.value)} {tr("from")} {hm(nextChange.start)} <span class="dim">({until(nextChange.start, now)})</span></div>{/if}
       {/if}
       {#if nextSess && !nowSess}
-        <div class="next" style="--k:{KIND[nextSess.kind].color}"><Icon icon={KIND[nextSess.kind].icon} size="1em" />{KIND[nextSess.kind].label} {day(nextSess.start, now).toLowerCase()} {hm(nextSess.start)}–{hm(nextSess.end)}{#if !nextSess.joined}<span class="dim">{' · not joined'}</span>{/if}</div>
+        <div class="next" style="--k:{KIND[nextSess.kind].color}"><Icon icon={KIND[nextSess.kind].icon} size="1em" />{KIND[nextSess.kind].label} {day(nextSess.start, now).toLowerCase()} {hm(nextSess.start)}–{hm(nextSess.end)}{#if !nextSess.joined}<span class="dim">{" " + tr("· not joined")}</span>{/if}</div>
       {/if}
     </div>{:else}<div></div>{/if}
     <div class="stats">
       {#if show('stats')}
-      <div><span class="dim">Min</span> {pence(Math.min(...vals))}</div>
-      <div><span class="dim">Avg</span> {pence(avg)}</div>
-      <div><span class="dim">Max</span> {pence(Math.max(...vals))}</div>
+      <div><span class="dim">{tr("Min")}</span> {pence(Math.min(...vals))}</div>
+      <div><span class="dim">{tr("Avg")}</span> {pence(avg)}</div>
+      <div><span class="dim">{tr("Max")}</span> {pence(Math.max(...vals))}</div>
       {/if}
-      {#if cheapest && show('cheapest')}<div class="cheap"><Icon icon="mdi:timer-sand" size="1em" /> Cheapest 2h: {day(cheapest.start, now) === 'Today' ? '' : day(cheapest.start, now) + ' '}{hm(cheapest.start)}{' · '}{cheapest.v <= 0 ? 'free' : pence(cheapest.v)}</div>{/if}
+      {#if cheapest && show('cheapest')}<div class="cheap"><Icon icon="mdi:timer-sand" size="1em" /> {tr("Cheapest 2h:")} {isToday(cheapest.start, now) ? '' : day(cheapest.start, now) + ' '}{hm(cheapest.start)}{' · '}{cheapest.v <= 0 ? tr("free") : pence(cheapest.v)}</div>{/if}
     </div>
   </div>
   {#if show('chart')}<div class="chart" bind:clientWidth={w} bind:clientHeight={h}>
@@ -189,10 +190,10 @@
     </svg>
   </div>{/if}
   {#if show('legend')}<div class="legend">
-    <span><i style="background:#5bd88f"></i>&lt;{props.cheap}p</span><span><i style="background:#ffc861"></i>mid</span><span><i style="background:#ff7a90"></i>≥{props.peak}p</span>
-    {#if dispPeriods.length}<span><i style="background:{KIND.dispatch.color}"></i>dispatch</span>{/if}
+    <span><i style="background:#5bd88f"></i>&lt;{props.cheap}p</span><span><i style="background:#ffc861"></i>{tr("mid")}</span><span><i style="background:#ff7a90"></i>≥{props.peak}p</span>
+    {#if dispPeriods.length}<span><i style="background:{KIND.dispatch.color}"></i>{tr("dispatch")}</span>{/if}
     {#each [...new Set(sess.map((s) => s.kind))] as k}<span><i style="background:{KIND[k].color}"></i>{KIND[k].label}</span>{/each}
-    {#if expPath}<span><i style="background:#4fd1d9"></i>export</span>{/if}
+    {#if expPath}<span><i style="background:#4fd1d9"></i>{tr("export")}</span>{/if}
   </div>{/if}
 </div>
 

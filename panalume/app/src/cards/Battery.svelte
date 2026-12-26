@@ -1,12 +1,13 @@
 <script module>
+  import { tr, locale, fixed } from '../lib/messages.js';
   import { find } from '../lib/octopus.js';
   export const meta = {
-    type: 'battery', name: 'Home battery', icon: 'mdi:home-battery', category: 'Energy',
+    type: 'battery', get name() { return tr("Home battery"); }, icon: 'mdi:home-battery', category: 'Energy',
     size: { w: 400, h: 260 }, tap: 'none', hold: 'more-info',
     defaults: { reserve: 0, power_invert: false, graph: true },
     sections: [
-      { key: 'gauge', label: 'Battery' }, { key: 'kwh', label: 'kWh remaining' }, { key: 'power', label: 'Power' }, { key: 'time', label: 'Time to full / empty' },
-      { key: 'status', label: 'Status' }, { key: 'health', label: 'Health' }, { key: 'temp', label: 'Temperature' }, { key: 'today', label: 'Today in / out' }, { key: 'graph', label: '24h graph' },
+      { key: 'gauge', get label() { return tr("Battery"); } }, { key: 'kwh', get label() { return tr("kWh remaining"); } }, { key: 'power', get label() { return tr("Power"); } }, { key: 'time', get label() { return tr("Time to full / empty"); } },
+      { key: 'status', get label() { return tr("Status"); } }, { key: 'health', get label() { return tr("Health"); } }, { key: 'temp', get label() { return tr("Temperature"); } }, { key: 'today', get label() { return tr("Today in / out"); } }, { key: 'graph', get label() { return tr("24h graph"); } },
     ],
     // SolarEdge Modbus Multi naming; any battery integration can be picked by hand.
     autofill: () => ({
@@ -20,18 +21,18 @@
       out_today: find(/^sensor\.[a-z0-9_]*battery_out_daily$/),
     }),
     fields: [
-      { key: 'name', label: 'Name', type: 'text' },
-      { key: 'soc', label: 'State of charge (%)', type: 'entity', domain: 'sensor', section: 'gauge' },
-      { key: 'capacity', label: 'Usable capacity (kWh sensor) or a number (a number is reduced by the state of health)', type: 'text', section: 'kwh' },
-      { key: 'power', label: 'Battery power (W / kW)', type: 'entity', domain: 'sensor', section: 'power' },
-      { key: 'power_invert', label: 'Invert power sign (tick if charging shows negative)', type: 'bool' },
-      { key: 'reserve', label: 'Backup reserve % (for time-to-empty)', type: 'number', section: 'time' },
-      { key: 'runtime', label: 'Time remaining sensor (optional, h / min; replaces the estimate)', type: 'entity', domain: 'sensor', section: 'time' },
-      { key: 'status', label: 'Status', type: 'entity', domain: 'sensor', section: 'status' },
-      { key: 'health', label: 'State of health (%)', type: 'entity', domain: 'sensor', section: 'health' },
-      { key: 'temp', label: 'Temperature', type: 'entity', domain: 'sensor', section: 'temp' },
-      { key: 'in_today', label: 'Charged today (kWh)', type: 'entity', domain: 'sensor', section: 'today' },
-      { key: 'out_today', label: 'Discharged today (kWh)', type: 'entity', domain: 'sensor', section: 'today' },
+      { key: 'name', get label() { return tr("Name"); }, type: 'text' },
+      { key: 'soc', get label() { return tr("State of charge (%)"); }, type: 'entity', domain: 'sensor', section: 'gauge' },
+      { key: 'capacity', get label() { return tr("Usable capacity (kWh sensor) or a number (a number is reduced by the state of health)"); }, type: 'text', section: 'kwh' },
+      { key: 'power', get label() { return tr("Battery power (W / kW)"); }, type: 'entity', domain: 'sensor', section: 'power' },
+      { key: 'power_invert', get label() { return tr("Invert power sign (tick if charging shows negative)"); }, type: 'bool' },
+      { key: 'reserve', get label() { return tr("Backup reserve % (for time-to-empty)"); }, type: 'number', section: 'time' },
+      { key: 'runtime', get label() { return tr("Time remaining sensor (optional, h / min; replaces the estimate)"); }, type: 'entity', domain: 'sensor', section: 'time' },
+      { key: 'status', get label() { return tr("Status"); }, type: 'entity', domain: 'sensor', section: 'status' },
+      { key: 'health', get label() { return tr("State of health (%)"); }, type: 'entity', domain: 'sensor', section: 'health' },
+      { key: 'temp', get label() { return tr("Temperature"); }, type: 'entity', domain: 'sensor', section: 'temp' },
+      { key: 'in_today', get label() { return tr("Charged today (kWh)"); }, type: 'entity', domain: 'sensor', section: 'today' },
+      { key: 'out_today', get label() { return tr("Discharged today (kWh)"); }, type: 'entity', domain: 'sensor', section: 'today' },
     ],
   };
 </script>
@@ -75,9 +76,9 @@
   // When it'll get there: the time, with the day if that's not today.
   const clock = (mins) => {
     const d = new Date(Date.now() + mins * 60e3), now = new Date();
-    const time = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+    const time = d.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit', hour12: false });
     const days = Math.round((new Date(d).setHours(0, 0, 0, 0) - new Date(now).setHours(0, 0, 0, 0)) / 864e5);
-    return days === 0 ? `~${time}` : days === 1 ? `tomorrow ~${time}` : `${d.toLocaleDateString([], { weekday: days < 7 ? 'long' : 'short', ...(days < 7 ? {} : { day: 'numeric', month: 'short' }) })} ~${time}`;
+    return days === 0 ? `~${time}` : days === 1 ? tr("tomorrow ~{time}", { time }) : `${d.toLocaleDateString(locale(), { weekday: days < 7 ? 'long' : 'short', ...(days < 7 ? {} : { day: 'numeric', month: 'short' }) })} ~${time}`;
   };
   const hm = (mins) => { const hh = Math.floor(mins / 60), mm = mins % 60; return hh ? `${hh}h ${mm}m` : `${mm}m`; };
   // Your own time-remaining sensor, when there is one, in place of the estimate.
@@ -87,7 +88,7 @@
     if (!e || !Number.isFinite(v) || v <= 0) return null;
     const u = (e.attributes.unit_of_measurement || 'h').toLowerCase();
     const mins = Math.round(u === 'min' ? v : u === 's' ? v / 60 : u === 'd' ? v * 1440 : v * 60);
-    return { text: hm(mins), at: clock(mins), label: charging ? 'remaining' : reserve ? `until ${reserve}%` : 'remaining' };
+    return { text: hm(mins), at: clock(mins), label: charging ? tr('remaining') : reserve ? tr('until {reserve}%', { reserve }) : tr('remaining') };
   });
   const eta = $derived.by(() => {
     if (props.runtime) return own;
@@ -96,15 +97,15 @@
     const kwh = charging ? ((100 - soc) / 100) * capacity : ((soc - reserve) / 100) * capacity;
     if (kwh <= 0) return null;
     const mins = Math.round((kwh / kw) * 60);
-    return { text: hm(mins), at: clock(mins), label: charging ? 'until full' : reserve ? `until ${reserve}%` : 'until empty' };
+    return { text: hm(mins), at: clock(mins), label: charging ? tr("until full") : reserve ? tr('until {reserve}%', { reserve }) : tr("until empty") };
   });
   const color = $derived(soc == null ? '#8a94a8' : soc <= Math.max(15, reserve) ? '#ff7a90' : soc < 40 ? '#ffc861' : '#5bd88f');
   const statusText = $derived.by(() => {
     const s = ent(props.status)?.state;
-    if (!s || s === 'unknown') return idle ? 'Idle' : charging ? 'Charging' : 'Discharging';
+    if (!s || s === 'unknown') return idle ? tr("Idle") : charging ? tr("Charging") : tr("Discharging");
     return s.replace(/^B_STATUS_/, '').replace(/_/g, ' ').toLowerCase().replace(/^./, (c) => c.toUpperCase());
   });
-  const fmtW = (v) => (Math.abs(v) >= 1000 ? (Math.abs(v) / 1000).toFixed(2) + ' kW' : Math.round(Math.abs(v)) + ' W');
+  const fmtW = (v) => (Math.abs(v) >= 1000 ? fixed(Math.abs(v) / 1000, 2) + ' kW' : Math.round(Math.abs(v)) + ' W');
   const hist = useHistory(() => (props.graph !== false && show('graph') && props.soc ? [props.soc] : []), () => 24);
   const wide = $derived(w > h * 2);
 </script>
@@ -117,7 +118,7 @@
 
 <div class="bat" class:wide style="--c:{color}">
   <div class="head">
-    <span class="title">{t(props.name) || 'Home battery'}</span>
+    <span class="title">{t(props.name) || tr("Home battery")}</span>
     {#if show('status')}<span class="chip" class:chg={charging} class:dis={!idle && !charging}>
       <Icon icon={idle ? 'mdi:pause' : charging ? 'mdi:arrow-up-bold' : 'mdi:arrow-down-bold'} size="1em" />{statusText}</span>{/if}
   </div>
@@ -135,22 +136,22 @@
     {/if}
     <div class="info">
       {#if show('kwh') && kwhLeft != null}
-        <div class="big">{kwhLeft.toFixed(1)}<small>kWh</small></div>
-        <div class="dim">of {capacity.toFixed(1)} kWh available</div>
+        <div class="big">{fixed(kwhLeft, 1)}<small>kWh</small></div>
+        <div class="dim">{tr("of")} {fixed(capacity, 1)} {tr("kWh available")}</div>
       {:else if !show('gauge') && soc != null}
         <div class="big">{Math.round(soc)}<small>%</small></div>
       {/if}
       {#if show('power') && watts != null}
         <div class="pw" class:chg={charging} class:dis={!idle && !charging}>
-          {idle ? 'Idle' : `${charging ? 'Charging' : 'Discharging'} ${fmtW(watts)}`}
+          {idle ? tr("Idle") : `${charging ? tr("Charging") : tr("Discharging")} ${fmtW(watts)}`}
         </div>
       {/if}
       {#if show('time') && eta}<div class="eta"><Icon icon="mdi:timer-outline" size="1em" /> {eta.text} {eta.label} <span class="dim">({eta.at})</span></div>{/if}
       <div class="stats">
-        {#if show('health') && num(props.health) != null}<span><Icon icon="mdi:heart-pulse" size="1em" />{Math.round(num(props.health))}% health</span>{/if}
+        {#if show('health') && num(props.health) != null}<span><Icon icon="mdi:heart-pulse" size="1em" />{Math.round(num(props.health))}{tr("% health")}</span>{/if}
         {#if show('temp') && num(props.temp) != null}<span><Icon icon="mdi:thermometer" size="1em" />{formatNumber(num(props.temp), 1)}°</span>{/if}
-        {#if show('today') && props.in_today}<span><Icon icon="mdi:arrow-up" size="1em" />{formatNumber(num(props.in_today), 1)} kWh in</span>{/if}
-        {#if show('today') && props.out_today}<span><Icon icon="mdi:arrow-down" size="1em" />{formatNumber(num(props.out_today), 1)} kWh out</span>{/if}
+        {#if show('today') && props.in_today}<span><Icon icon="mdi:arrow-up" size="1em" />{formatNumber(num(props.in_today), 1)} {tr("kWh in")}</span>{/if}
+        {#if show('today') && props.out_today}<span><Icon icon="mdi:arrow-down" size="1em" />{formatNumber(num(props.out_today), 1)} {tr("kWh out")}</span>{/if}
       </div>
     </div>
     {#if wide}{@render graph()}{/if}

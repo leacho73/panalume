@@ -1,4 +1,5 @@
 <script>
+  import { tr } from '../lib/messages.js';
   // Generic settings field, bound to obj[key]. Text fields accept HA templates.
   import EntityPicker from './EntityPicker.svelte';
   import IconPicker from './IconPicker.svelte';
@@ -16,14 +17,14 @@
   let { obj, f, onset, hide = null, ontoggle } = $props();
   const set = (v) => { if (onset) return onset(v); obj[f.key] = v; changed(); };
   // Ready-made colours for colour-button settings (click to add / remove, in order).
-  const PALETTE = [['Red', '#ff4d4d'], ['Orange', '#ff9a3c'], ['Amber', '#ffc861'], ['Yellow', '#fff35c'], ['Lime', '#b6f25c'], ['Green', '#5bd88f'], ['Teal', '#2ed3c4'], ['Cyan', '#4fe0ff'],
-    ['Sky blue', '#4fb4ff'], ['Blue', '#4f6bff'], ['Indigo', '#7a6bff'], ['Purple', '#b48cff'], ['Magenta', '#ff5cd6'], ['Pink', '#ff8fb1'], ['Warm white', '#ffd7a8'], ['Cool white', '#e6f0ff']];
+  const PALETTE = $derived([[tr("Red"), '#ff4d4d'], [tr("Orange"), '#ff9a3c'], [tr("Amber"), '#ffc861'], [tr("Yellow"), '#fff35c'], [tr("Lime"), '#b6f25c'], [tr("Green"), '#5bd88f'], [tr("Teal"), '#2ed3c4'], [tr("Cyan"), '#4fe0ff'],
+    [tr("Sky blue"), '#4fb4ff'], [tr("Blue"), '#4f6bff'], [tr("Indigo"), '#7a6bff'], [tr("Purple"), '#b48cff'], [tr("Magenta"), '#ff5cd6'], [tr("Pink"), '#ff8fb1'], [tr("Warm white"), '#ffd7a8'], [tr("Cool white"), '#e6f0ff']]);
   const hex = (v) => (/^#[0-9a-f]{6}$/i.test(v || '') ? v : '#7aa2ff');
 </script>
 
 <div class="field" class:wide={f.type === 'textarea' || f.type === 'entities' || f.type === 'cards' || f.type === 'people' || f.type === 'views' || f.type === 'area-status'}>
-  {#if f.type !== 'bool'}<label for={f.key}>{f.label}{#if isTpl(obj[f.key])}<span class="tpl">template</span>{/if}
-    {#if ontoggle}<button type="button" class="eye" class:off={hide} title={hide ? 'Hidden on the card — click to show' : 'Shown on the card — click to hide'} onclick={ontoggle}><Icon icon={hide ? 'mdi:eye-off-outline' : 'mdi:eye'} size="15px" /></button>{/if}</label>{/if}
+  {#if f.type !== 'bool'}<label for={f.key}>{f.label}{#if isTpl(obj[f.key])}<span class="tpl">{tr("template")}</span>{/if}
+    {#if ontoggle}<button type="button" class="eye" class:off={hide} title={hide ? tr("Hidden on the card — click to show") : tr("Shown on the card — click to hide")} onclick={ontoggle}><Icon icon={hide ? 'mdi:eye-off-outline' : 'mdi:eye'} size="15px" /></button>{/if}</label>{/if}
   {#if f.type === 'area-status'}
     <AreaStatusEditor {obj} />
   {:else if f.type === 'media-folder'}
@@ -42,13 +43,13 @@
         <div class="chip">
           <span>{states.get(id) ? name(states.get(id)) : id}</span>
           <!-- The card's own name for this entity, e.g. a short "Flow" where the card says the rest. -->
-          {#if f.names}<input class="own" type="text" placeholder="Name on card" title="Name on this card (blank = Home Assistant's name, template ok)" value={obj.names?.[id] ?? ''}
+          {#if f.names}<input class="own" type="text" placeholder={tr("Name on card")} title={tr("Name on this card (blank = Home Assistant's name, template ok)")} value={obj.names?.[id] ?? ''}
             oninput={(e) => { const v = e.currentTarget.value; obj.names ??= {}; if (v) obj.names[id] = v; else delete obj.names[id]; changed(); }} />{/if}
           <button type="button" disabled={i === 0} onclick={() => { const a = obj[f.key]; [a[i - 1], a[i]] = [a[i], a[i - 1]]; changed(); }}><Icon icon="mdi:arrow-up" size="14px" /></button>
           <button type="button" onclick={() => { obj[f.key].splice(i, 1); if (obj.names?.[id] !== undefined && !obj[f.key].includes(id)) delete obj.names[id]; changed(); }}><Icon icon="mdi:close" size="14px" /></button>
         </div>
       {/each}
-      <EntityPicker domain={f.domain} placeholder="Add entity…" onpick={(id) => { (obj[f.key] ??= []).push(id); changed(); }} />
+      <EntityPicker domain={f.domain} placeholder={tr("Add entity…")} onpick={(id) => { (obj[f.key] ??= []).push(id); changed(); }} />
     </div>
   {:else if f.type === 'cards'}
     <div class="ents">
@@ -57,7 +58,7 @@
           <button type="button" onclick={() => { obj[f.key].splice(i, 1); changed(); }}><Icon icon="mdi:close" size="14px" /></button></div>
       {/each}
       <select value="" onchange={(e) => { if (e.currentTarget.value) { (obj[f.key] ??= []).push(e.currentTarget.value); changed(); } e.currentTarget.value = ''; }}>
-        <option value="">Add card…</option>
+        <option value="">{tr("Add card…")}</option>
         {#each Object.values(app.config.cards) as c}<option value={c.id}>{c.type} · {c.props?.name || c.props?.entity || c.props?.title || c.id}</option>{/each}
       </select>
     </div>
@@ -76,14 +77,14 @@
   {:else if f.type === 'select'}
     <select id={f.key} value={obj[f.key] ?? ''} onchange={(e) => set(e.currentTarget.value)}>
       {#if !f.options.some((o) => (typeof o === 'string' ? o : o.value) === (obj[f.key] ?? ''))}<option value="">—</option>{/if}
-      {#each f.options as o}<option value={typeof o === 'string' ? o : o.value}>{typeof o === 'string' ? o : o.label}</option>{/each}
+      {#each f.options as o}<option value={typeof o === 'string' ? o : o.value}>{typeof o === 'string' ? tr(o) : o.label}</option>{/each}
     </select>
   {:else if f.type === 'number'}
     <input id={f.key} type="number" value={obj[f.key] ?? ''} oninput={(e) => set(e.currentTarget.value === '' ? '' : Number(e.currentTarget.value))} />
   {:else if f.type === 'color'}
     <div class="color">
       <input type="color" value={hex(obj[f.key])} oninput={(e) => set(e.currentTarget.value)} />
-      <input id={f.key} type="text" value={obj[f.key] ?? ''} placeholder={f.placeholder || 'colour / css / template'} oninput={(e) => set(e.currentTarget.value)} />
+      <input id={f.key} type="text" value={obj[f.key] ?? ''} placeholder={f.placeholder || tr("colour / css / template")} oninput={(e) => set(e.currentTarget.value)} />
     </div>
   {:else if f.type === 'swatches'}
     {@const picked = String(obj[f.key] || f.placeholder || '').split(',').map((x) => x.trim().toLowerCase()).filter(Boolean)}

@@ -1,18 +1,19 @@
 <script module>
+  import { tr, fixed } from '../lib/messages.js';
   import { find } from '../lib/octopus.js';
   // A smart plug's power sensor, not its energy / voltage / power-factor ones.
   const POWER = /^sensor\.(?!.*(factor|energy|total|today|yesterday|daily|monthly|cost|apparent|reactive))[a-z0-9_]*air_?fryer[a-z0-9_]*(power|watt|consumption)[a-z0-9_]*$/;
   export const meta = {
-    type: 'airfryer', name: 'Air fryer', icon: 'mdi:fan', category: 'Controls',
+    type: 'airfryer', get name() { return tr("Air fryer"); }, icon: 'mdi:fan', category: 'Controls',
     size: { w: 420, h: 200 }, tap: 'none', hold: 'none',
     defaults: { threshold: 50, grace: 3 },
-    sections: [{ key: 'picture', label: 'Picture' }, { key: 'time', label: 'Cook time' }, { key: 'power', label: 'Power' }],
+    sections: [{ key: 'picture', get label() { return tr("Picture"); } }, { key: 'time', get label() { return tr("Cook time"); } }, { key: 'power', get label() { return tr("Power"); } }],
     autofill: () => ({ power: find(POWER) }),
     fields: [
-      { key: 'name', label: 'Name', type: 'text' },
-      { key: 'power', label: 'Smart plug power sensor (W)', type: 'entity', domain: 'sensor', section: 'power' },
-      { key: 'threshold', label: 'Cooking above (W): over the fan alone, under the heater', type: 'number' },
-      { key: 'grace', label: 'Keep timing through no power for up to (min), e.g. basket out', type: 'number' },
+      { key: 'name', get label() { return tr("Name"); }, type: 'text' },
+      { key: 'power', get label() { return tr("Smart plug power sensor (W)"); }, type: 'entity', domain: 'sensor', section: 'power' },
+      { key: 'threshold', get label() { return tr("Cooking above (W): over the fan alone, under the heater"); }, type: 'number' },
+      { key: 'grace', get label() { return tr("Keep timing through no power for up to (min), e.g. basket out"); }, type: 'number' },
     ],
   };
 </script>
@@ -27,7 +28,7 @@
   import { t, ent } from '../lib/tpl.js';
   import { conn, history } from '../lib/ha.svelte.js';
   import { clock } from '../lib/clock.svelte.js';
-  import { hm, day } from '../lib/octopus.js';
+  import { hm, day, isToday } from '../lib/octopus.js';
   import { latestCook, watts, fmtDur } from '../lib/airfryer.js';
   let { props, w = 420, h = 200 } = $props();
   const show = (k) => !props.hide?.[k];
@@ -93,10 +94,10 @@
   const elapsed = $derived(going ? now - cook.start : done ? cook.end - cook.start : 0);
   const pausedFor = $derived((cook.paused || 0) + (paused ? cook.gap : 0));
   const offline = $derived(!!pe && /^(unavailable|unknown)$/.test(String(pe.state)));
-  const status = $derived(!pe ? 'No sensor' : cooking ? 'Cooking' : paused ? 'Paused' : justDone ? 'Finished' : offline ? 'Offline' : 'Idle');
+  const status = $derived(!pe ? tr("No sensor") : cooking ? tr("Cooking") : paused ? tr("Paused") : justDone ? tr("Finished") : offline ? tr("Offline") : tr("Idle"));
 
   const drawn = $derived(Number(pe?.state) * scale);
-  const when = (at) => (day(at, now) === 'Today' ? '' : day(at, now) + ' ') + hm(at);
+  const when = (at) => (isToday(at, now) ? '' : day(at, now) + ' ') + hm(at);
 
   const R = 46, C = 2 * Math.PI * R;
   const size = $derived(Math.max(56, Math.min(h - 40, w * 0.4, 170)));
@@ -129,22 +130,22 @@
     </div>
 
     {#if !pe}
-      <div class="hint">Pick the smart plug's power sensor in the card's settings.</div>
+      <div class="hint">{tr("Pick the smart plug's power sensor in the card's settings.")}</div>
     {:else}
       {#if show('time')}
         {#if going}
-          <div class="left"><b>{fmtDur(elapsed)}</b>{#if !short || paused}<span>{paused ? `no power for ${fmtDur(cook.gap)}` : 'cooking'}{short ? '' : ` · since ${when(cook.start)}`}</span>{/if}</div>
+          <div class="left"><b>{fmtDur(elapsed)}</b>{#if !short || paused}<span>{paused ? tr("no power for {value1}", { value1: fmtDur(cook.gap) }) : 'cooking'}{short ? '' : " " + tr("· since {value1}", { value1: when(cook.start) })}</span>{/if}</div>
         {:else if done}
-          <div class="left" class:dim={!justDone}><b>{fmtDur(elapsed)}</b><span>{justDone ? 'cooked' : 'last cook'}{short ? '' : ` · finished ${when(cook.end)}`}</span></div>
+          <div class="left" class:dim={!justDone}><b>{fmtDur(elapsed)}</b><span>{justDone ? 'cooked' : tr("last cook")}{short ? '' : " " + tr("· finished {value1}", { value1: when(cook.end) })}</span></div>
         {:else}
-          <div class="hint">{conn.connected ? `No cook in the last ${HOURS} hours` : 'Connecting…'}</div>
+          <div class="hint">{conn.connected ? tr("No cook in the last {HOURS} hours", { HOURS }) : tr("Connecting…")}</div>
         {/if}
       {/if}
 
       {#if show('power')}
         <div class="chips">
-          {#if going && Number.isFinite(drawn) && drawn > 0}<span><Icon icon="mdi:flash" size="1em" />{drawn >= 1000 ? (drawn / 1000).toFixed(1) + ' kW' : Math.round(drawn) + ' W'}</span>{/if}
-          {#if (going || done) && pausedFor >= 30e3}<span><Icon icon="mdi:pause" size="1em" />{fmtDur(pausedFor)} paused</span>{/if}
+          {#if going && Number.isFinite(drawn) && drawn > 0}<span><Icon icon="mdi:flash" size="1em" />{drawn >= 1000 ? fixed(drawn / 1000, 1) + ' kW' : Math.round(drawn) + ' W'}</span>{/if}
+          {#if (going || done) && pausedFor >= 30e3}<span><Icon icon="mdi:pause" size="1em" />{fmtDur(pausedFor)} {tr("paused")}</span>{/if}
         </div>
       {/if}
     {/if}

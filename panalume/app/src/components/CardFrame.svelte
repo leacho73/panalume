@@ -1,4 +1,5 @@
 <script>
+  import { tr } from '../lib/messages.js';
   // Wraps a card: applies theme + per-card styling, visibility template and
   // tap / hold actions.
   import { cards } from '../lib/registry.js';
@@ -139,7 +140,7 @@
       {#if def}
         <def.component props={card.props || {}} {card} w={w / z} h={h / z} {editing} />
       {:else}
-        <div class="missing">Unknown card “{card.type}”</div>
+        <div class="missing">{tr("Unknown card “")}{card.type}”</div>
       {/if}
     </div>
   </div>

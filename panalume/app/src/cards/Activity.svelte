@@ -1,17 +1,18 @@
 <script module>
+  import { tr, locale } from '../lib/messages.js';
   export const meta = {
-    type: 'activity', name: 'Activity', icon: 'mdi:format-list-bulleted-type', category: 'Info',
+    type: 'activity', get name() { return tr("Activity"); }, icon: 'mdi:format-list-bulleted-type', category: 'Info',
     size: { w: 360, h: 320 }, tap: 'none', hold: 'none',
     defaults: { entities: [], area: '', hours: 24, max: 30, name: '' },
-    sections: [{ key: 'head', label: 'Title' }, { key: 'why', label: 'What caused it' }, { key: 'when', label: 'Time' }],
+    sections: [{ key: 'head', get label() { return tr("Title"); } }, { key: 'why', get label() { return tr("What caused it"); } }, { key: 'when', get label() { return tr("Time"); } }],
     fields: [
-      { key: 'name', label: 'Title (blank = Activity)', type: 'text', section: 'head' },
-      { key: 'entities', label: 'Only these (blank = everything)', type: 'entities', names: true, hint: 'Leave blank for all of Home Assistant\'s activity, or pick the things you care about so it isn\'t swamped.' },
-      { key: 'area', label: 'Or only this area', type: 'text', placeholder: 'Kitchen', hint: 'An area\'s name or id; everything in it. Used when no entities are picked.' },
-      { key: 'ignore', label: 'Leave out these', type: 'entities', hint: 'Things that are too chatty, such as a phone\'s Wi-Fi name.' },
-      { key: 'ignore_text', label: 'Or leave out anything matching', type: 'text', placeholder: 'ssid, *_battery, signal', hint: 'Words, separated by commas, matched against the entity id and name; * matches anything. "ssid" leaves out every entity with ssid in it.' },
-      { key: 'hours', label: 'Look back (hours)', type: 'number' },
-      { key: 'max', label: 'Most rows', type: 'number' },
+      { key: 'name', get label() { return tr("Title (blank = Activity)"); }, type: 'text', section: 'head' },
+      { key: 'entities', get label() { return tr("Only these (blank = everything)"); }, type: 'entities', names: true, get hint() { return tr("Leave blank for all of Home Assistant's activity, or pick the things you care about so it isn't swamped."); } },
+      { key: 'area', get label() { return tr("Or only this area"); }, type: 'text', get placeholder() { return tr("Kitchen"); }, get hint() { return tr("An area's name or id; everything in it. Used when no entities are picked."); } },
+      { key: 'ignore', get label() { return tr("Leave out these"); }, type: 'entities', get hint() { return tr("Things that are too chatty, such as a phone's Wi-Fi name."); } },
+      { key: 'ignore_text', get label() { return tr("Or leave out anything matching"); }, type: 'text', placeholder: 'ssid, *_battery, signal', get hint() { return tr("Words, separated by commas, matched against the entity id and name; * matches anything. \"ssid\" leaves out every entity with ssid in it."); } },
+      { key: 'hours', get label() { return tr("Look back (hours)"); }, type: 'number' },
+      { key: 'max', get label() { return tr("Most rows"); }, type: 'number' },
     ],
   };
 </script>
@@ -77,7 +78,7 @@
     // The state as it was then, in the words the dashboard uses now (no current brightness etc.).
     const then = x.entity_id ? { entity_id: x.entity_id, state: x.state, attributes: { device_class: e?.attributes.device_class, unit_of_measurement: e?.attributes.unit_of_measurement } } : null;
     const what = x.message || (then ? stateText(then) : '');
-    const by = x.context_name || (x.context_user_id ? 'someone in the app' : x.context_event_type === 'automation_triggered' ? 'an automation' : '');
+    const by = x.context_name || (x.context_user_id ? tr("someone in the app") : x.context_event_type === 'automation_triggered' ? tr("an automation") : '');
     return {
       key: `${i}:${x.when}`, id: x.entity_id,
       // The icon for the state then; for things the dashboard isn't watching, from the kind of entity.
@@ -86,13 +87,13 @@
       what, by, when: x.when,
     };
   }));
-  const ago = (s) => { void clock.now; return Date.now() / 1000 - s < 86400 ? relTime(s) : new Date(s * 1000).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' }); };
+  const ago = (s) => { void clock.now; return Date.now() / 1000 - s < 86400 ? relTime(s) : new Date(s * 1000).toLocaleString(locale(), { weekday: 'short', hour: '2-digit', minute: '2-digit' }); };
 </script>
 
 <div class="act">
-  {#if show('head')}<div class="title"><Icon icon="mdi:format-list-bulleted-type" size="1.1em" /><span>{t(props.name) || 'Activity'}</span></div>{/if}
+  {#if show('head')}<div class="title"><Icon icon="mdi:format-list-bulleted-type" size="1.1em" /><span>{t(props.name) || tr("Activity")}</span></div>{/if}
   {#if !rows.length}
-    <div class="none">{filter && !filter.length ? (area ? `Nothing found in ${area}` : 'Pick what to follow') : `Nothing in the last ${hours} hours`}</div>
+    <div class="none">{filter && !filter.length ? (area ? tr("Nothing found in {area}", { area }) : tr("Pick what to follow")) : tr("Nothing in the last {hours} hours", { hours })}</div>
   {:else}
     <div class="list">
       {#each rows as r (r.key)}
@@ -100,7 +101,7 @@
           <span class="ic"><Icon icon={r.icon} size="1.1em" /></span>
           <span class="txt">
             <span class="line"><b>{r.who}</b> {r.what}</span>
-            {#if show('why') && r.by}<small>by {r.by}</small>{/if}
+            {#if show('why') && r.by}<small>{tr("by")} {r.by}</small>{/if}
           </span>
           {#if show('when')}<span class="when">{ago(r.when)}</span>{/if}
         </div>

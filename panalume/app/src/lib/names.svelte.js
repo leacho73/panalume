@@ -1,3 +1,4 @@
+import { tr } from './messages.js';
 // Entity names as Home Assistant 2026.11 builds them ("Name it once"): from the
 // entity's own name and its device's, out of the entity and device registries, the
 // way Home Assistant's frontend does. An entity with no name of its own (the device's
@@ -44,7 +45,7 @@ async function load() {
     areas = { ready: true, areas: (a || []).map((x) => ({ area_id: x.area_id, name: x.name })), byArea, hidden, error: '' };
   } catch (err) {
     console.warn('registries', err);
-    if (!areas.ready) areas = { ...areas, error: 'Could not read Home Assistant areas. Retry or select entities manually.' };
+    if (!areas.ready) areas = { ...areas, error: tr("Could not read Home Assistant areas. Retry or select entities manually.") };
   }
 }
 /** Areas and the entities in each, as read from Home Assistant (reactive). */

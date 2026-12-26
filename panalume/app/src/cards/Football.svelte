@@ -1,19 +1,20 @@
 <script module>
+  import { tr, locale } from '../lib/messages.js';
   import { states } from '../lib/ha.svelte.js';
   // The Soccer Live integration (HACS) makes one sensor per team: sensor.soccer_live_<team>…
   const autofill = () => ({ entity: [...states.keys()].filter((id) => id.startsWith('sensor.soccer_live_')).sort()[0] || '' });
   export const meta = {
-    type: 'football', name: 'Football', icon: 'mdi:soccer', category: 'Info',
+    type: 'football', get name() { return tr("Football"); }, icon: 'mdi:soccer', category: 'Info',
     size: { w: 360, h: 320 }, tap: 'none',
     defaults: { entity: '', upcoming: 3, recent: 2, logos: false },
     autofill,
-    sections: [{ key: 'head', label: 'Competition & venue' }, { key: 'upcoming', label: 'Next fixtures' }, { key: 'recent', label: 'Recent results' }],
+    sections: [{ key: 'head', get label() { return tr("Competition & venue"); } }, { key: 'upcoming', get label() { return tr("Next fixtures"); } }, { key: 'recent', get label() { return tr("Recent results"); } }],
     fields: [
-      { key: 'entity', label: 'Team (a Soccer Live sensor)', type: 'entity', domain: 'sensor' },
-      { key: 'name', label: 'Your team (blank = the sensor\'s team)', type: 'text' },
-      { key: 'upcoming', label: 'Next fixtures shown', type: 'number', section: 'upcoming' },
-      { key: 'recent', label: 'Recent results shown', type: 'number', section: 'recent' },
-      { key: 'logos', label: 'Team logos (loaded from ESPN)', type: 'bool', hint: 'Off: each team shows as a short badge, and nothing is loaded from outside your home.' },
+      { key: 'entity', get label() { return tr("Team (a Soccer Live sensor)"); }, type: 'entity', domain: 'sensor' },
+      { key: 'name', get label() { return tr("Your team (blank = the sensor's team)"); }, type: 'text' },
+      { key: 'upcoming', get label() { return tr("Next fixtures shown"); }, type: 'number', section: 'upcoming' },
+      { key: 'recent', get label() { return tr("Recent results shown"); }, type: 'number', section: 'recent' },
+      { key: 'logos', get label() { return tr("Team logos (loaded from ESPN)"); }, type: 'bool', get hint() { return tr("Off: each team shows as a short badge, and nothing is loaded from outside your home."); } },
     ],
   };
 </script>
@@ -52,17 +53,17 @@
   };
   const now = $derived(clock.now);
   const day0 = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
-  const hm = (d) => d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+  const hm = (d) => d.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
   const when = (d) => {
     const diff = Math.round((day0(d) - day0(now)) / 864e5);
-    const day = diff === 0 ? 'Today' : diff === 1 ? 'Tomorrow' : d.toLocaleDateString(undefined, diff > 0 && diff < 7 ? { weekday: 'long' } : { weekday: 'short', day: 'numeric', month: 'short' });
+    const day = diff === 0 ? tr("Today") : diff === 1 ? tr("Tomorrow") : d.toLocaleDateString(locale(), diff > 0 && diff < 7 ? { weekday: 'long' } : { weekday: 'short', day: 'numeric', month: 'short' });
     return `${day} ${hm(d)}`;
   };
-  const shortDay = (d) => d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  const shortDay = (d) => d.toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
   // In the list: "Tomorrow 18:45", "Fri 14:00" this week, "3 Nov 18:45" after that.
   const listWhen = (d) => {
     const diff = Math.round((day0(d) - day0(now)) / 864e5);
-    const day = diff === 0 ? 'Today' : diff === 1 ? 'Tomorrow' : diff > 0 && diff < 7 ? d.toLocaleDateString(undefined, { weekday: 'short' }) : shortDay(d);
+    const day = diff === 0 ? tr("Today") : diff === 1 ? tr("Tomorrow") : diff > 0 && diff < 7 ? d.toLocaleDateString(locale(), { weekday: 'short' }) : shortDay(d);
     return `${day} ${hm(d)}`;
   };
   const small = $derived(h < 170);
@@ -75,9 +76,9 @@
 
 <div class="fb" class:small>
   {#if !props.entity}
-    <div class="msg">Pick your team's Soccer Live sensor in the card's settings.</div>
+    <div class="msg">{tr("Pick your team's Soccer Live sensor in the card's settings.")}</div>
   {:else if !hero}
-    <div class="msg">{e ? 'No matches to show yet' : 'Sensor not found'}</div>
+    <div class="msg">{e ? tr("No matches to show yet") : tr("Sensor not found")}</div>
   {:else}
     {#if show('head') && !small}
       <div class="head"><Icon icon="mdi:soccer" size="1.1em" /><span class="lg">{hero.league_name || ''}</span>{#if hero.venue && w >= 300}<span class="vn">{hero.venue}</span>{/if}</div>
@@ -89,7 +90,7 @@
           <span class="ko">{hm(hero.at)}</span><span class="sub">{when(hero.at).replace(` ${hm(hero.at)}`, '')}</span>
         {:else}
           <span class="sc">{score(hero.home_score) || 0}<i>–</i>{score(hero.away_score) || 0}</span>
-          <span class="sub">{#if hero === live}<b class="dot"></b>{hero.clock || 'Live'}{:else}Full time · {shortDay(hero.at)}{/if}</span>
+          <span class="sub">{#if hero === live}<b class="dot"></b>{hero.clock || tr("Live")}{:else}{tr("Full time ·")} {shortDay(hero.at)}{/if}</span>
         {/if}
       </div>
       <div class="team" class:me={isMine(hero.away_team)}>{@render badge(hero.away_team, hero.away_abbrev, hero.away_logo)}<span class="tn">{hero.away_team}</span></div>

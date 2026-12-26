@@ -1,4 +1,5 @@
 <script>
+  import { tr } from '../lib/messages.js';
   // Make Panalume the page Home Assistant opens on for whoever is signed in, in the
   // companion apps and the browser. Home Assistant's own setting (Profile → Dashboard)
   // only lists its dashboards, not apps, so this sets the same thing from here: the
@@ -39,7 +40,7 @@
       if (scope === 'system') everyone = on ? panel : '';
       else current = on ? panel : '';
     } catch (e) {
-      err = e?.message || 'Home Assistant didn’t accept that';
+      err = e?.message || tr("Home Assistant didn’t accept that");
     }
     busy = false;
   }
@@ -48,19 +49,19 @@
 {#if panel && current !== undefined}
   <div class="dp">
     {#if current === panel}
-      <p class="hint">Home Assistant opens on Panalume for you, in the app and the browser.</p>
-      <button class="sm" disabled={busy} onclick={() => set(false)}>Switch back to Home Assistant’s own</button>
+      <p class="hint">{tr("Home Assistant opens on Panalume for you, in the app and the browser.")}</p>
+      <button class="sm" disabled={busy} onclick={() => set(false)}>{tr("Switch back to Home Assistant’s own")}</button>
     {:else}
-      <button class="sm" disabled={busy} onclick={() => set(true)}>Open Home Assistant on Panalume</button>
-      <p class="hint">For the person signed in (each Home Assistant user sets their own), in the companion app and the browser. Switch it back here, or in your Home Assistant profile under Dashboard.</p>
+      <button class="sm" disabled={busy} onclick={() => set(true)}>{tr("Open Home Assistant on Panalume")}</button>
+      <p class="hint">{tr("For the person signed in (each Home Assistant user sets their own), in the companion app and the browser. Switch it back here, or in your Home Assistant profile under Dashboard.")}</p>
     {/if}
     {#if admin && everyone !== undefined}
       {#if everyone === panel}
-        <p class="hint">Panalume is also the default for everyone in the home who hasn't chosen their own.</p>
-        <button class="sm" disabled={busy} onclick={() => set(false, 'system')}>Stop it being the default for everyone</button>
+        <p class="hint">{tr("Panalume is also the default for everyone in the home who hasn't chosen their own.")}</p>
+        <button class="sm" disabled={busy} onclick={() => set(false, 'system')}>{tr("Stop it being the default for everyone")}</button>
       {:else}
-        <button class="sm" disabled={busy} onclick={() => set(true, 'system')}>Make it the default for everyone</button>
-        <p class="hint">For every Home Assistant user, as Home Assistant's own "Set as default" does for its dashboards. Anyone who has picked their own default page keeps theirs.</p>
+        <button class="sm" disabled={busy} onclick={() => set(true, 'system')}>{tr("Make it the default for everyone")}</button>
+        <p class="hint">{tr("For every Home Assistant user, as Home Assistant's own \"Set as default\" does for its dashboards. Anyone who has picked their own default page keeps theirs.")}</p>
       {/if}
     {/if}
     {#if err}<p class="hint err">{err}</p>{/if}

@@ -1,17 +1,18 @@
 <script module>
+  import { tr } from '../lib/messages.js';
   export const meta = {
-    type: 'graph', name: 'History graph', icon: 'mdi:chart-line', category: 'Info',
+    type: 'graph', get name() { return tr("History graph"); }, icon: 'mdi:chart-line', category: 'Info',
     size: { w: 420, h: 220 }, tap: 'none',
     defaults: { entities: [], hours: 24, fill: true },
     fields: [
-      { key: 'title', label: 'Title', type: 'text' },
-      { key: 'entities', label: 'Entities', type: 'entities', names: true },
-      { key: 'colors', label: 'Colours (comma separated)', type: 'text' },
-      { key: 'curves', label: 'Line styles (comma separated: smooth, straight or step)', type: 'text', placeholder: 'smooth, step', hint: 'One per entity, in the same order. Step suits things that switch, like heating on / off or a set temperature. Blank = smooth.' },
-      { key: 'hours', label: 'Hours', type: 'number' },
-      { key: 'min', label: 'Y min', type: 'text' },
-      { key: 'max', label: 'Y max', type: 'text' },
-      { key: 'fill', label: 'Fill', type: 'bool' },
+      { key: 'title', get label() { return tr("Title"); }, type: 'text' },
+      { key: 'entities', get label() { return tr("Entities"); }, type: 'entities', names: true },
+      { key: 'colors', get label() { return tr("Colours (comma separated)"); }, type: 'text' },
+      { key: 'curves', get label() { return tr("Line styles (comma separated: smooth, straight or step)"); }, type: 'text', placeholder: 'smooth, step', get hint() { return tr("One per entity, in the same order. Step suits things that switch, like heating on / off or a set temperature. Blank = smooth."); } },
+      { key: 'hours', get label() { return tr("Hours"); }, type: 'number' },
+      { key: 'min', get label() { return tr("Y min"); }, type: 'text' },
+      { key: 'max', get label() { return tr("Y max"); }, type: 'text' },
+      { key: 'fill', get label() { return tr("Fill"); }, type: 'bool' },
     ],
   };
   export const PALETTE = ['#7aa2ff', '#ffc861', '#5bd88f', '#ff7a90', '#b48cff', '#4fd1d9'];

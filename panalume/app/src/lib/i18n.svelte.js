@@ -1,31 +1,38 @@
-// States in Home Assistant's own language. Home Assistant translates states
-// (On / Ligado / Eingeschaltet, Open / Aberta…) for every language it supports;
-// Panalume asks for those once and uses them wherever it shows a state.
-// Panalume's own words (menus, the editor) stay in English.
+import { entityTranslations } from './ha-translations.js';
 import { send } from './ha.svelte.js';
+import { detectLanguage } from './messages.js';
 
-let words = $state.raw({});
-let loaded = '';
+let words = $state.raw(entityTranslations());
+let request = 0;
 
-/** Load Home Assistant's state translations for a language (English needs none). */
-export function loadTranslations(lang) {
-  lang = String(lang || '');
-  if (!lang || /^en\b/.test(lang) || loaded === lang) return;
-  loaded = lang;
-  send({ type: 'frontend/get_translations', language: lang, category: 'entity_component' })
-    .then((r) => (words = r?.resources || {}))
-    .catch(() => (loaded = ''));
+// The ingress websocket can belong to the supervisor. Read the actual user's
+// frontend preference from the same-origin HA shell before the system default.
+let system = {};
+export function detectUserLanguage(config = system) {
+  system = config;
+  let lang;
+  try {
+    const hass = window.parent.document.querySelector('home-assistant')?.hass;
+    lang = hass?.locale?.language || hass?.language;
+  } catch { /* Cross-origin embedding. */ }
+  if (!lang) {
+    try {
+      const stored = localStorage.getItem('selectedLanguage');
+      lang = stored?.startsWith('"') ? JSON.parse(stored) : stored;
+    } catch { /* No local storage in some webviews. */ }
+  }
+  detectLanguage(lang || config.language, config.country);
 }
 
-/** A state in Home Assistant's language, or undefined (e.g. English, or no translation). */
-export function stateWord(domain, deviceClass, state) {
-  if (state == null || state === '') return undefined;
-  const base = `component.${domain}.entity_component.`;
-  return (deviceClass && words[`${base}${deviceClass}.state.${state}`]) || words[`${base}_.state.${state}`];
+export async function loadTranslations(language) {
+  const id = ++request;
+  words = entityTranslations();
+  try {
+    const result = await send({ type: 'frontend/get_translations', language, category: 'entity_component' });
+    if (id === request) words = entityTranslations(result?.resources || {});
+  } catch { /* Older HA versions may not supply these resources. */ }
 }
 
-/** An attribute's value in Home Assistant's language, e.g. a thermostat's "heating". */
-export function attrWord(domain, attr, value) {
-  if (value == null || value === '') return undefined;
-  return words[`component.${domain}.entity_component._.state_attributes.${attr}.state.${value}`];
-}
+export const stateWord = (domain, deviceClass, state) => words.state(domain, deviceClass, state);
+export const attrName = (domain, attr, deviceClass) => words.attribute(domain, attr, deviceClass);
+export const attrWord = (domain, attr, value, deviceClass) => words.value(domain, attr, value, deviceClass);

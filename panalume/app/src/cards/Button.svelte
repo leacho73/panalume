@@ -1,23 +1,24 @@
 <script module>
+  import { tr } from '../lib/messages.js';
   export const meta = {
-    type: 'button', name: 'Button / Tile', icon: 'mdi:gesture-tap-button', category: 'Controls',
+    type: 'button', get name() { return tr("Button / Tile"); }, icon: 'mdi:gesture-tap-button', category: 'Controls',
     size: { w: 180, h: 120 }, tap: 'toggle', hold: 'more-info',
     defaults: { entity: '', layout: 'vertical', show_state: true },
     fields: [
-      { key: 'entity', label: 'Entity', type: 'entity' },
-      { key: 'name', label: 'Name', type: 'text' },
-      { key: 'icon', label: 'Icon', type: 'icon' },
-      { key: 'state', label: 'State text (override)', type: 'text' },
-      { key: 'show_state', label: 'Show state', type: 'bool' },
-      { key: 'wrap', label: 'Wrap long names onto two lines', type: 'bool' },
-      { key: 'layout', label: 'Layout', type: 'select', options: ['vertical', 'horizontal', 'icon'] },
-      { key: 'active', label: 'Active (template, overrides)', type: 'text' },
-      { key: 'power', label: 'Power sensor (optional, for smart plugs)', type: 'entity', domain: 'sensor' },
-      { key: 'active_above', label: 'Active only above (W)', type: 'number', hint: 'With a power sensor: the button only lights up (and says Running) above this, so a plug\'s own draw or a machine on standby doesn\'t count. E.g. 5.' },
-      { key: 'active_color', label: 'Active colour', type: 'color' },
-      { key: 'icon_color', label: 'Icon colour (always, template ok)', type: 'color' },
-      { key: 'badge', label: 'Corner badge (optional, another entity, e.g. a battery)', type: 'entity', hint: 'Shown in the top-right corner: a ring for percentages, otherwise its value.' },
-      { key: 'badge_style', label: 'Badge style', type: 'select', options: [{ value: '', label: 'Automatic' }, { value: 'ring', label: 'Ring' }, { value: 'value', label: 'Just the value' }] },
+      { key: 'entity', get label() { return tr("Entity"); }, type: 'entity' },
+      { key: 'name', get label() { return tr("Name"); }, type: 'text' },
+      { key: 'icon', get label() { return tr("Icon"); }, type: 'icon' },
+      { key: 'state', get label() { return tr("State text (override)"); }, type: 'text' },
+      { key: 'show_state', get label() { return tr("Show state"); }, type: 'bool' },
+      { key: 'wrap', get label() { return tr("Wrap long names onto two lines"); }, type: 'bool' },
+      { key: 'layout', get label() { return tr("Layout"); }, type: 'select', options: ['vertical', 'horizontal', 'icon'] },
+      { key: 'active', get label() { return tr("Active (template, overrides)"); }, type: 'text' },
+      { key: 'power', get label() { return tr("Power sensor (optional, for smart plugs)"); }, type: 'entity', domain: 'sensor' },
+      { key: 'active_above', get label() { return tr("Active only above (W)"); }, type: 'number', get hint() { return tr("With a power sensor: the button only lights up (and says Running) above this, so a plug's own draw or a machine on standby doesn't count. E.g. 5."); } },
+      { key: 'active_color', get label() { return tr("Active colour"); }, type: 'color' },
+      { key: 'icon_color', get label() { return tr("Icon colour (always, template ok)"); }, type: 'color' },
+      { key: 'badge', get label() { return tr("Corner badge (optional, another entity, e.g. a battery)"); }, type: 'entity', get hint() { return tr("Shown in the top-right corner: a ring for percentages, otherwise its value."); } },
+      { key: 'badge_style', get label() { return tr("Badge style"); }, type: 'select', options: [{ value: '', get label() { return tr("Automatic"); } }, { value: 'ring', get label() { return tr("Ring"); } }, { value: 'value', get label() { return tr("Just the value"); } }] },
     ],
   };
 </script>
@@ -59,7 +60,7 @@
   });
   const tLeft = $derived(!isTimer ? null : e.state === 'active' && e.attributes.finishes_at ? Math.max(0, (Date.parse(e.attributes.finishes_at) - tnow) / 1000) : hms(e.attributes.remaining));
   const tTotal = $derived(isTimer ? hms(e.attributes.duration) : null);
-  const tLabel = $derived(tLeft == null ? '' : (e.state === 'paused' ? 'Paused · ' : '') + (tLeft >= 3600 ? `${Math.floor(tLeft / 3600)}:${String(Math.floor((tLeft % 3600) / 60)).padStart(2, '0')}:${String(Math.round(tLeft % 60) % 60).padStart(2, '0')}` : `${Math.floor(tLeft / 60)}:${String(Math.round(tLeft % 60) % 60).padStart(2, '0')}`));
+  const tLabel = $derived(tLeft == null ? '' : (e.state === 'paused' ? tr("Paused ·") + ' ' : '') + (tLeft >= 3600 ? `${Math.floor(tLeft / 3600)}:${String(Math.floor((tLeft % 3600) / 60)).padStart(2, '0')}:${String(Math.round(tLeft % 60) % 60).padStart(2, '0')}` : `${Math.floor(tLeft / 60)}:${String(Math.round(tLeft % 60) % 60).padStart(2, '0')}`));
 </script>
 
 <div class="btn {props.layout}" class:wrap={props.wrap} class:on class:tinted={!!iconColor} class:badged={!!be} style="--ac:{color}">
@@ -75,7 +76,7 @@
   {#if props.layout !== 'icon'}
     <div class="txt">
       <div class="name">{String(t(props.name, v) || '').trim() || name(e)}</div>
-      {#if props.show_state !== false}<div class="state">{String(t(props.state, v) || '').trim() || (tLabel || (minW && !props.active ? (on ? 'Running' : idle ? 'Idle' : stateText(e)) : stateText(e)))}</div>{/if}
+      {#if props.show_state !== false}<div class="state">{String(t(props.state, v) || '').trim() || (tLabel || (minW && !props.active ? (on ? tr("Running") : idle ? tr("Idle") : stateText(e)) : stateText(e)))}</div>{/if}
     </div>
   {/if}
   {#if isTimer && tTotal}<div class="tbar"><i style="width:{Math.min(100, Math.max(0, (1 - tLeft / tTotal) * 100))}%"></i></div>{/if}

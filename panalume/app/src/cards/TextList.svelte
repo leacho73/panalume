@@ -1,12 +1,13 @@
 <script module>
+  import { tr } from '../lib/messages.js';
   export const meta = {
-    type: 'textlist', name: 'Template lines', icon: 'mdi:format-list-text', category: 'Info',
+    type: 'textlist', get name() { return tr("Template lines"); }, icon: 'mdi:format-list-text', category: 'Info',
     size: { w: 300, h: 160 }, tap: 'none',
     defaults: { items: "🌅 {{ as_timestamp(state_attr('sun.sun','next_rising')) | timestamp_custom('%H:%M') }}\n---\n☀️ {{ states('sun.sun') }}", dividers: false },
     fields: [
-      { key: 'title', label: 'Title', type: 'text' },
-      { key: 'items', label: 'Lines (templates; separate items with a line containing ---; HTML allowed)', type: 'textarea' },
-      { key: 'dividers', label: 'Divider between items', type: 'bool' },
+      { key: 'title', get label() { return tr("Title"); }, type: 'text' },
+      { key: 'items', get label() { return tr("Lines (templates; separate items with a line containing ---; HTML allowed)"); }, type: 'textarea' },
+      { key: 'dividers', get label() { return tr("Divider between items"); }, type: 'bool' },
     ],
   };
 </script>

@@ -1,20 +1,21 @@
 <script module>
+  import { tr } from '../lib/messages.js';
   import { states } from '../lib/ha.svelte.js';
 
   export const meta = {
-    type: 'media-activity', name: 'Media activity', icon: 'mdi:play-circle-outline', category: 'Media',
+    type: 'media-activity', get name() { return tr("Media activity"); }, icon: 'mdi:play-circle-outline', category: 'Media',
     size: { w: 480, h: 220 }, tap: 'none',
-    defaults: { title: 'Watching now', entities: [], entity: '', poster: 'none', show_progress: true, show_quality: true },
+    defaults: { get title() { return tr('Watching now'); }, entities: [], entity: '', poster: 'none', show_progress: true, show_quality: true },
     // Any sensor that carries the sessions in a `sessions` attribute (Tautulli via REST, or a template sensor built on it).
     autofill: () => ({
       entities: [...states.keys()].filter((id) => Array.isArray(states.get(id)?.attributes?.sessions)).sort().slice(0, 4),
     }),
     fields: [
-      { key: 'entities', label: 'Sensors', type: 'entities', domain: 'sensor', hint: 'One or more sensors whose `sessions` attribute lists what is playing — Tautulli\'s `get_activity` answer (raw or trimmed) from each server. Streams seen by more than one sensor are shown once. The poster is whatever image URL a row carries; a server that reports a bare path needs a template sensor in Home Assistant to complete it, not a key in this card.' },
-      { key: 'title', label: 'Title (blank = hidden)', type: 'text' },
-      { key: 'show_progress', label: 'Progress and time left', type: 'bool' },
-      { key: 'show_quality', label: 'Direct play / transcode and resolution', type: 'bool' },
-      { key: 'poster', label: 'Poster', type: 'select', options: [{ value: 'art', label: 'Poster beside each row (loads from the address the sensor gives)' }, { value: 'none', label: 'Icon only' }] },
+      { key: 'entities', get label() { return tr("Sensors"); }, type: 'entities', domain: 'sensor', get hint() { return tr("One or more sensors whose `sessions` attribute lists what is playing — Tautulli's `get_activity` answer (raw or trimmed) from each server. Streams seen by more than one sensor are shown once. The poster is whatever image URL a row carries; a server that reports a bare path needs a template sensor in Home Assistant to complete it, not a key in this card."); } },
+      { key: 'title', get label() { return tr("Title (blank = hidden)"); }, type: 'text' },
+      { key: 'show_progress', get label() { return tr("Progress and time left"); }, type: 'bool' },
+      { key: 'show_quality', get label() { return tr("Direct play / transcode and resolution"); }, type: 'bool' },
+      { key: 'poster', get label() { return tr("Poster"); }, type: 'select', options: [{ value: 'art', get label() { return tr("Poster beside each row (loads from the address the sensor gives)"); } }, { value: 'none', get label() { return tr("Icon only"); } }] },
     ],
   };
 </script>
@@ -56,8 +57,8 @@
     else if (mt === 'track') sub = [s.grandparent_title, s.parent_title].filter(Boolean).join(' · ');
     else sub = s.year ? String(s.year) : '';
     return {
-      user: s.friendly_name || s.user || 'Someone',
-      title: title || 'Unknown',
+      user: s.friendly_name || s.user || tr("Someone"),
+      title: title || tr("Unknown"),
       subtitle: sub,
       media_type: mt,
       state: s.state || 'playing',
@@ -112,12 +113,12 @@
   const left = (s) => {
     const m = Math.max(0, Math.round((s.duration - s.offset) / 60));
     if (!s.duration) return '';
-    return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min left` : `${m} min left`;
+    return m >= 60 ? tr("{value1} h {value2} min left", { value1: Math.floor(m / 60), value2: m % 60 }) : tr("{m} min left", { m });
   };
   const quality = (s) => {
-    if (s.decision === 'transcode') return { label: 'Transcode', tone: 'warn' };
-    if (s.decision === 'copy' || s.decision === 'direct stream') return { label: 'Direct stream', tone: 'ok' };
-    return { label: 'Direct play', tone: 'good' };
+    if (s.decision === 'transcode') return { label: tr("Transcode"), tone: 'warn' };
+    if (s.decision === 'copy' || s.decision === 'direct stream') return { label: tr("Direct stream"), tone: 'ok' };
+    return { label: tr("Direct play"), tone: 'good' };
   };
   const tight = $derived(h < 190);
 </script>
@@ -131,9 +132,9 @@
   {/if}
 
   {#if waiting}
-    <div class="none"><Icon icon="mdi:television-off" size="1.8em" /><div>Pick a sensor with a sessions attribute.</div></div>
+    <div class="none"><Icon icon="mdi:television-off" size="1.8em" /><div>{tr("Pick a sensor with a sessions attribute.")}</div></div>
   {:else if !sessions.length}
-    <div class="none"><Icon icon="mdi:television-off" size="1.8em" /><div>Nothing playing.</div></div>
+    <div class="none"><Icon icon="mdi:television-off" size="1.8em" /><div>{tr("Nothing playing.")}</div></div>
   {:else}
     <div class="rows" class:single={sessions.length === 1}>
       {#each sessions as s, i (i + s.user + s.title)}
@@ -153,7 +154,7 @@
               <div class="bar"><div class="fill" style="width:{pct(s)}%"></div></div>
               <div class="foot">
                 <span>
-                  {#if s.state === 'paused'}<Icon icon="mdi:pause" size="0.9em" /> Paused
+                  {#if s.state === 'paused'}<Icon icon="mdi:pause" size="0.9em" /> {tr("Paused")}
                   {:else}{left(s)}{#if s.duration}{' · ' + pct(s) + '%'}{/if}{/if}
                 </span>
                 {#if props.show_quality !== false}

@@ -1,4 +1,5 @@
 <script module>
+  import { tr, fixed } from '../lib/messages.js';
   import { states } from '../lib/ha.svelte.js';
   import { registryIds } from '../lib/names.svelte.js';
   // Finds a UGREEN NAS (Tom-Bom-badil/home-assistant_ugreen-nas): its entities are named
@@ -9,18 +10,18 @@
     return id ? { prefix: id.split('.')[1].replace(/_nas_name$/, '') } : {};
   }
   export const meta = {
-    type: 'nas', name: 'NAS', icon: 'mdi:nas', category: 'Info',
+    type: 'nas', get name() { return tr("NAS"); }, icon: 'mdi:nas', category: 'Info',
     size: { w: 420, h: 300 }, tap: 'none', hold: 'none', autofill,
     // Its entities come from the prefix rather than its settings, so say which to keep live
     // (#225). Home Assistant's registry lists them before any of them has been loaded.
     watch: (p) => { const pre = String(p.prefix || '').trim().replace(/^sensor\./, '').replace(/_$/, ''); return pre ? [...new Set([...registryIds(), ...states.keys()])].filter((k) => k.startsWith(`sensor.${pre}_`)) : []; },
     defaults: { prefix: '', name: '', warm: 60, hot: 70 },
-    sections: [{ key: 'head', label: 'Name and status' }, { key: 'load', label: 'CPU, memory and temperature' }, { key: 'network', label: 'Network' }, { key: 'pools', label: 'Storage pools' }, { key: 'disks', label: 'Disks' }],
+    sections: [{ key: 'head', get label() { return tr("Name and status"); } }, { key: 'load', get label() { return tr("CPU, memory and temperature"); } }, { key: 'network', get label() { return tr("Network"); } }, { key: 'pools', get label() { return tr("Storage pools"); } }, { key: 'disks', get label() { return tr("Disks"); } }],
     fields: [
-      { key: 'prefix', label: 'NAS (what its entity ids start with)', type: 'text', placeholder: 'ugreen_nas', hint: 'For the UGREEN NAS integration, the part before _nas_name, e.g. ugreen_nas for sensor.ugreen_nas_nas_name. Found by itself when you add the card.' },
-      { key: 'name', label: 'Name (blank = the NAS\'s own)', type: 'text', section: 'head' },
-      { key: 'warm', label: 'Temperatures amber from (°C)', type: 'number', section: 'load' },
-      { key: 'hot', label: 'Temperatures red from (°C)', type: 'number', section: 'load' },
+      { key: 'prefix', get label() { return tr("NAS (what its entity ids start with)"); }, type: 'text', placeholder: 'ugreen_nas', get hint() { return tr("For the UGREEN NAS integration, the part before _nas_name, e.g. ugreen_nas for sensor.ugreen_nas_nas_name. Found by itself when you add the card."); } },
+      { key: 'name', get label() { return tr("Name (blank = the NAS's own)"); }, type: 'text', section: 'head' },
+      { key: 'warm', get label() { return tr("Temperatures amber from (°C)"); }, type: 'number', section: 'load' },
+      { key: 'hot', get label() { return tr("Temperatures red from (°C)"); }, type: 'number', section: 'load' },
     ],
   };
 </script>
@@ -48,8 +49,8 @@
 
   const load = $derived([
     { k: 'CPU', v: num('cpu_usage'), u: '%', max: 100 },
-    { k: 'Memory', v: num('ram_usage') ?? num('mem_usage'), u: '%', max: 100 },
-    { k: 'Temp', v: num('cpu_temperature'), u: '°C', max: 100, temp: true },
+    { k: tr("Memory"), v: num('ram_usage') ?? num('mem_usage'), u: '%', max: 100 },
+    { k: tr("Temp"), v: num('cpu_temperature'), u: '°C', max: 100, temp: true },
   ].filter((x) => x.v != null));
   const up = $derived(num('overall_lan_upload')), down = $derived(num('overall_lan_download'));
 
@@ -59,19 +60,19 @@
   const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const pools = $derived(pre ? nums(new RegExp(`^sensor\\.${esc(pre)}_pool_(\\d+)_total_size$`)).map((n) => {
     const total = num(`pool_${n}_total_size`), used = num(`pool_${n}_used_size`) ?? (total != null && num(`pool_${n}_free_size`) != null ? total - num(`pool_${n}_free_size`) : null);
-    return { n, label: st(`pool_${n}_label`)?.state || st(`pool_${n}_name`)?.state || `Pool ${n}`, status: st(`pool_${n}_status`)?.state || '', total, used, u: unit(`pool_${n}_total_size`), pct: total ? Math.min(100, Math.max(0, (used / total) * 100)) : null };
+    return { n, label: st(`pool_${n}_label`)?.state || st(`pool_${n}_name`)?.state || tr("Pool {n}", { n }), status: st(`pool_${n}_status`)?.state || '', total, used, u: unit(`pool_${n}_total_size`), pct: total ? Math.min(100, Math.max(0, (used / total) * 100)) : null };
   }) : []);
   const disks = $derived(pre ? nums(new RegExp(`^sensor\\.${esc(pre)}_pool_(\\d+)_disk_(\\d+)_(?:model|status|temperature)$`)).map((nd) => {
     const k = `pool_${nd.replace('_', '_disk_')}`;
-    return { k, model: st(`${k}_model`)?.state || st(`${k}_label`)?.state || 'Disk', status: st(`${k}_status`)?.state || '', temp: num(`${k}_temperature`) };
+    return { k, model: st(`${k}_model`)?.state || st(`${k}_label`)?.state || tr("Disk"), status: st(`${k}_status`)?.state || '', temp: num(`${k}_temperature`) };
   }) : []);
-  const fmt = (v) => (v == null ? '—' : v >= 100 ? Math.round(v) : Number(v.toFixed(v < 10 ? 2 : 1)));
+  const fmt = (v) => (v == null ? '—' : v >= 100 ? Math.round(v) : fixed(Number(v), v < 10 ? 2 : 1));
   const tall = $derived(h >= 260);
 </script>
 
 <div class="nas">
   {#if !pre}
-    <div class="none">Pick the NAS in the card's settings</div>
+    <div class="none">{tr("Pick the NAS in the card's settings")}</div>
   {:else}
     {#if show('head')}
       <div class="top">
@@ -98,7 +99,7 @@
       <div class="pools">
         {#each pools as p (p.n)}
           <div class="pool" class:bad={p.status && !/normal|ok|healthy/i.test(p.status)}>
-            <div class="pl"><span>{p.label}</span><small>{p.used != null ? `${fmt(p.used)} of ${fmt(p.total)} ${p.u}` : ''}{p.status && !/normal/i.test(p.status) ? ` · ${p.status}` : ''}</small></div>
+            <div class="pl"><span>{p.label}</span><small>{p.used != null ? tr("{value1} of {value2} {value3}", { value1: fmt(p.used), value2: fmt(p.total), value3: p.u }) : ''}{p.status && !/normal/i.test(p.status) ? ` · ${p.status}` : ''}</small></div>
             {#if p.pct != null}<span class="track" class:warm={p.pct >= 80} class:hot={p.pct >= 95}><i style="width:{p.pct}%"></i></span>{/if}
           </div>
         {/each}

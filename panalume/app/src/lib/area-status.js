@@ -1,14 +1,15 @@
+import { tr } from './messages.js';
 export const INDICATOR_TYPES = {
-  temperature: { label: 'Temperature', icon: 'mdi:thermometer' },
-  humidity: { label: 'Humidity', icon: 'mdi:water-percent' },
-  lights: { label: 'Lights', icon: 'mdi:lightbulb-group-outline' },
-  covers: { label: 'Covers', icon: 'mdi:blinds-horizontal' },
-  illuminance: { label: 'Illuminance', icon: 'mdi:brightness-5' },
-  smoke: { label: 'Smoke', icon: 'mdi:smoke-detector-variant' },
-  windows: { label: 'Windows', icon: 'mdi:window-open-variant' },
-  doors: { label: 'Doors', icon: 'mdi:door-open' },
-  motion: { label: 'Motion', icon: 'mdi:motion-sensor' },
-  entity: { label: 'Sensor', icon: 'mdi:gauge' },
+  temperature: { get label() { return tr("Temperature"); }, icon: 'mdi:thermometer' },
+  humidity: { get label() { return tr("Humidity"); }, icon: 'mdi:water-percent' },
+  lights: { get label() { return tr("Lights"); }, icon: 'mdi:lightbulb-group-outline' },
+  covers: { get label() { return tr("Covers"); }, icon: 'mdi:blinds-horizontal' },
+  illuminance: { get label() { return tr("Illuminance"); }, icon: 'mdi:brightness-5' },
+  smoke: { get label() { return tr("Smoke"); }, icon: 'mdi:smoke-detector-variant' },
+  windows: { get label() { return tr("Windows"); }, icon: 'mdi:window-open-variant' },
+  doors: { get label() { return tr("Doors"); }, icon: 'mdi:door-open' },
+  motion: { get label() { return tr("Motion"); }, icon: 'mdi:motion-sensor' },
+  entity: { get label() { return tr("Sensor"); }, icon: 'mdi:gauge' },
 };
 export const DEFAULT_INDICATOR_ORDER = ['lights', 'covers', 'temperature', 'humidity', 'illuminance', 'windows', 'doors', 'motion', 'smoke'];
 const newIndicator = (kind) => ({ id: kind, kind, enabled: true, entities: [], excluded: [] });
@@ -75,12 +76,12 @@ export function indicatorSummary(kind, ids, states, hideMissing = false) {
   const missing = hideMissing && allMissing < ids.length ? 0 : allMissing;
   const active = entries.filter((e) => !unknown(e) && e.state === (kind === 'covers' ? 'open' : 'on')).length;
   if (!ids.length) return { text: '—', active: false, missing: 0 };
-  if (allMissing === ids.length) return { text: 'Unavailable', active: false, missing: allMissing };
+  if (allMissing === ids.length) return { text: tr("Unavailable"), active: false, missing: allMissing };
   if (!['lights', 'covers', 'windows', 'doors', 'motion', 'smoke'].includes(kind)) return { entity: entries[0], active: false, missing };
   const moving = kind === 'covers' ? entries.filter((e) => ['opening', 'closing'].includes(e?.state)).length : 0;
-  let text = kind === 'lights' ? `${active} on` : ['motion', 'smoke'].includes(kind) ? (active ? 'Detected' : missing ? '0 detected' : 'Clear') : (active || missing || moving ? `${active} open` : 'Closed');
-  if (moving) text += ` · ${moving} moving`;
-  if (missing) text += ` · ${missing} unavailable`;
+  let text = kind === 'lights' ? tr("{active} on", { active, count: active }) : ['motion', 'smoke'].includes(kind) ? (active ? tr("Detected") : missing ? tr("0 detected") : tr("Clear")) : (active || missing || moving ? tr("{active} open", { active, count: active }) : tr("Closed"));
+  if (moving) text += " " + tr("· {moving} moving", { moving });
+  if (missing) text += " " + tr("· {missing} unavailable", { missing });
   return { text, active: active > 0 || moving > 0, missing };
 }
 

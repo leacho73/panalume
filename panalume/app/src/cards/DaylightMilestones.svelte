@@ -1,25 +1,26 @@
 <script module>
+  import { tr, locale } from '../lib/messages.js';
   const coords = (v) => {
     const m = String(v ?? '').trim().match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
     return m && Math.abs(+m[1]) <= 90 && Math.abs(+m[2]) <= 180 ? { lat: +m[1], lon: +m[2] } : null;
   };
 
   export const meta = {
-    type: 'daylight-milestones', name: 'Daylight milestones', icon: 'mdi:weather-sunset-up', category: 'Info',
+    type: 'daylight-milestones', get name() { return tr("Daylight milestones"); }, icon: 'mdi:weather-sunset-up', category: 'Info',
     size: { w: 400, h: 200 }, tap: 'none',
     watch: (p) => (coords(p.location) ? [] : ['zone.home']),
-    defaults: { name: 'Daylight milestones', bearable: 10, evening: '17:00' },
+    defaults: { name: '', bearable: 10, evening: '17:00' },
     sections: [
-      { key: 'head', label: 'Title' },
-      { key: 'track', label: 'Milestones ahead' },
-      { key: 'list', label: 'All milestones' },
+      { key: 'head', get label() { return tr("Title"); } },
+      { key: 'track', get label() { return tr("Milestones ahead"); } },
+      { key: 'list', get label() { return tr("All milestones"); } },
     ],
     fields: [
-      { key: 'name', label: 'Title', type: 'text', section: 'head' },
-      { key: 'location', label: 'Location: latitude, longitude (blank = home)', type: 'text', placeholder: 'e.g. 51.5, -0.12', hint: 'Follow the light somewhere else, like a holiday home.' },
-      { key: 'bearable', label: 'Bearable day length (hours, blank = off)', type: 'number', placeholder: 'e.g. 10', hint: 'Becomes a milestone: the day there is this much light again.' },
-      { key: 'evening', label: 'Usable evenings: sunset after (blank = off)', type: 'text', placeholder: 'e.g. 17:00', hint: 'Becomes a milestone, e.g. 17:00 for daylight after work.' },
-      { key: 'hour12', label: '12-hour', type: 'bool' },
+      { key: 'name', get label() { return tr("Title"); }, type: 'text', section: 'head' },
+      { key: 'location', get label() { return tr("Location: latitude, longitude (blank = home)"); }, type: 'text', get placeholder() { return tr('e.g. 51.5, -0.12'); }, get hint() { return tr("Follow the light somewhere else, like a holiday home."); } },
+      { key: 'bearable', get label() { return tr("Bearable day length (hours, blank = off)"); }, type: 'number', get placeholder() { return tr('e.g. 10'); }, get hint() { return tr("Becomes a milestone: the day there is this much light again."); } },
+      { key: 'evening', get label() { return tr("Usable evenings: sunset after (blank = off)"); }, type: 'text', get placeholder() { return tr('e.g. 17:00'); }, get hint() { return tr("Becomes a milestone, e.g. 17:00 for daylight after work."); } },
+      { key: 'hour12', get label() { return tr('12-hour'); }, type: 'bool' },
     ],
   };
 </script>
@@ -59,27 +60,27 @@
   const days = $derived(s && next ? s.daysUntil(next) : 0);
 
   const clockText = (min) => new Date(2000, 0, 1, Math.floor(min / 60), min % 60)
-    .toLocaleTimeString([], { hour: props.hour12 ? 'numeric' : '2-digit', minute: '2-digit', hour12: !!props.hour12 });
+    .toLocaleTimeString(locale(), { hour: props.hour12 ? 'numeric' : '2-digit', minute: '2-digit', hour12: !!props.hour12 });
   const hoursText = (min, short) => {
     const hh = Math.floor(min / 60), mm = min % 60;
-    if (mm === 0 || mm === 30) return `${hh}${mm ? '½' : ''}${short ? ' h' : ' hours'}`;
+    if (mm === 0 || mm === 30) return `${hh}${mm ? '½' : ''}${short ? ' h' : ' ' + tr('hours', { count: min / 60 })}`;
     return `${hh}h ${mm}m`;
   };
   const words = (p) => ({
-    evenings: { title: 'Evenings get lighter', label: ['Lighter', 'evenings'], icon: 'mdi:weather-sunset-down', detail: 'Sunsets stop getting earlier, before the shortest day.' },
-    grow: { title: 'Days start growing', label: ['Days', 'grow'], icon: 'mdi:trending-up', detail: 'The shortest day. Every day after it is longer.' },
-    'sun-returns': { title: 'The sun returns', label: ['Sun', 'returns'], icon: 'mdi:weather-sunset-up', detail: 'First sunrise after the polar night.' },
-    mornings: { title: 'Mornings get lighter', label: ['Lighter', 'mornings'], icon: 'mdi:weather-sunset-up', detail: 'Sunrises stop getting later.' },
-    sunset: { title: `Sunset after ${clockText(p.minutes)}`, label: ['Sunset', clockText(p.minutes)], icon: 'mdi:weather-sunset-down', detail: 'Daylight after a normal working day.' },
-    bearable: { title: `${hoursText(p.minutes)} of light`, label: [`${hoursText(p.minutes, true)} of`, 'light'], icon: 'mdi:white-balance-sunny', detail: 'Back above your bearable day length.' },
-    equal: { title: 'Day longer than night', label: ['Day beats', 'night'], icon: 'mdi:circle-half-full', detail: 'More light than dark until autumn.' },
-    longest: { title: 'Longest day', label: ['Longest', 'day'], icon: 'mdi:weather-sunny', detail: 'The top of the year.' },
+    evenings: { title: tr("Evenings get lighter"), label: tr("Lighter\nevenings").split('\n'), icon: 'mdi:weather-sunset-down', detail: tr("Sunsets stop getting earlier, before the shortest day.") },
+    grow: { title: tr("Days start growing"), label: tr("Days\ngrow").split('\n'), icon: 'mdi:trending-up', detail: tr("The shortest day. Every day after it is longer.") },
+    'sun-returns': { title: tr("The sun returns"), label: tr("Sun\nreturns").split('\n'), icon: 'mdi:weather-sunset-up', detail: tr("First sunrise after the polar night.") },
+    mornings: { title: tr("Mornings get lighter"), label: tr("Lighter\nmornings").split('\n'), icon: 'mdi:weather-sunset-up', detail: tr("Sunrises stop getting later.") },
+    sunset: { title: tr("Sunset after {value1}", { value1: clockText(p.minutes) }), label: [tr("Sunset"), clockText(p.minutes)], icon: 'mdi:weather-sunset-down', detail: tr("Daylight after a normal working day.") },
+    bearable: { title: tr("{value1} of light", { value1: hoursText(p.minutes) }), label: tr("{value1} of\nlight", { value1: hoursText(p.minutes, true) }).split('\n'), icon: 'mdi:white-balance-sunny', detail: tr("Back above your bearable day length.") },
+    equal: { title: tr("Day longer than night"), label: tr("Day beats\nnight").split('\n'), icon: 'mdi:circle-half-full', detail: tr("More light than dark until autumn.") },
+    longest: { title: tr("Longest day"), label: tr("Longest\nday").split('\n'), icon: 'mdi:weather-sunny', detail: tr("The top of the year.") },
   })[p.kind];
 
-  const date = (d) => new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
-  const countdown = (n) => (n < 1 ? 'Today' : n === 1 ? 'Tomorrow' : `in ${n} days`);
+  const date = (d) => new Date(d).toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
+  const countdown = (n) => (n < 1 ? tr("Today") : n === 1 ? tr("Tomorrow") : tr("in {n} days", { n }));
   const dur = (ms) => { const m = Math.max(0, Math.round(ms / 60e3)); return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`; };
-  const passed = $derived(s ? `${s.next} of ${s.points.length} milestones passed. Next: ${words(next).title}, ${countdown(days).toLowerCase()}.` : '');
+  const passed = $derived(s ? tr("{value1} of {value2} milestones passed. Next: {value3}, {value4}.", { value1: s.next, value2: s.points.length, value3: words(next).title, value4: countdown(days).toLowerCase() }) : '');
 
   const strip = $derived(h < 120);
   const compact = $derived(!strip && w < 300);
@@ -104,7 +105,7 @@
 
 {#snippet count()}
   {#if days < 2}<div class="big words">{countdown(days)}</div>
-  {:else}<div class="big">{days}<small>days</small></div>{/if}
+  {:else}<div class="big">{days}<small>{tr("days", { count: days })}</small></div>{/if}
 {/snippet}
 
 {#snippet segments(extra)}
@@ -115,7 +116,7 @@
 
 <div class="dm" class:strip class:compact class:tall>
   {#if !s || !next}
-    <div class="wait"><Icon icon="mdi:weather-sunset-up" size="1.4em" /> Waiting for Home Assistant…</div>
+    <div class="wait"><Icon icon="mdi:weather-sunset-up" size="1.4em" /> {tr("Waiting for Home Assistant…")}</div>
   {:else if strip}
     {@render count()}
     <div class="what">
@@ -126,9 +127,9 @@
   {:else}
     {#if show('head') && !(compact && h < 200)}
       <div class="head">
-        <div class="title"><Icon icon="mdi:white-balance-sunny" size="1.15em" /><span>{t(props.name) || 'Daylight milestones'}</span></div>
+        <div class="title"><Icon icon="mdi:white-balance-sunny" size="1.15em" /><span>{t(props.name) || tr("Daylight milestones")}</span></div>
         {#if !compact}
-          <div class="stat">{#if s.gained}<b class="gold">+{dur(s.gained)}</b> since {date(s.shortest.day)}{:else}<b>{dur(s.today.daylight)}</b> today{/if}</div>
+          <div class="stat">{#if s.gained}<b class="gold">+{dur(s.gained)}</b> {tr("since")} {date(s.shortest.day)}{:else}<b>{dur(s.today.daylight)}</b> {tr("today")}{/if}</div>
         {/if}
       </div>
     {/if}
@@ -167,7 +168,7 @@
             <div class="row {st}">
               <span class="dot"><Icon icon={st === 'done' ? 'mdi:check-bold' : words(p).icon} size=".9em" /></span>
               <div class="rt"><b>{words(p).title}</b><small>{words(p).detail}</small></div>
-              <div class="rd"><b>{date(p.day)}</b><small>{st === 'done' ? 'Done' : countdown(s.daysUntil(p))}</small></div>
+              <div class="rd"><b>{date(p.day)}</b><small>{st === 'done' ? tr("Done") : countdown(s.daysUntil(p))}</small></div>
             </div>
           {/each}
         </div>

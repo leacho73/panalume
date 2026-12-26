@@ -1,14 +1,15 @@
 <script module>
+  import { tr, fixed } from '../lib/messages.js';
   import { find } from '../lib/octopus.js';
   // Left blank, the battery power comes from SolarEdge's battery sensor if there is one.
   const SE_BATT = ['sensor.solaredge_b1_dc_power', 'sensor.solaredge_i1_b1_dc_power'];
   const first = (...res) => { for (const re of res) { const id = find(re); if (id) return id; } return ''; };
   export const meta = {
-    type: 'energyflow', name: 'Energy flow', icon: 'mdi:transit-connection-variant', category: 'Energy',
+    type: 'energyflow', get name() { return tr("Energy flow"); }, icon: 'mdi:transit-connection-variant', category: 'Energy',
     size: { w: 460, h: 320 }, tap: 'none',
     watch: (p) => (p.battery ? [] : SE_BATT),
-    defaults: { name: 'Energy flow' },
-    sections: [{ key: 'self', label: 'Self-powered %' }, { key: 'tiles', label: 'Solar / battery / house figures' }, { key: 'flow', label: 'Flow chart' }, { key: 'grid', label: 'Grid', section: 'grid' }, { key: 'battery', label: 'Battery', section: 'battery' }],
+    defaults: { name: '' },
+    sections: [{ key: 'self', get label() { return tr("Self-powered %"); } }, { key: 'tiles', get label() { return tr("Solar / battery / house figures"); } }, { key: 'flow', get label() { return tr("Flow chart"); } }, { key: 'grid', get label() { return tr("Grid"); }, section: 'grid' }, { key: 'battery', get label() { return tr("Battery"); }, section: 'battery' }],
     // Totals plus, where the integration has them, a sensor for each route
     // (solar→house etc.). Without route sensors the routes are worked out.
     autofill: () => ({
@@ -28,23 +29,23 @@
       grid_battery: first(/^sensor\.solar_grid_to_battery_w$/),
     }),
     fields: [
-      { key: 'name', label: 'Title', type: 'text' },
-      { key: 'solar', label: 'Solar power', type: 'entity', domain: 'sensor' },
-      { key: 'home', label: 'House power (blank = worked out)', type: 'entity', domain: 'sensor' },
-      { key: 'grid', label: 'Grid power, one sensor (+import / −export)', type: 'entity', domain: 'sensor', section: 'grid' },
-      { key: 'grid_invert', label: 'Invert grid sign', type: 'bool', section: 'grid' },
-      { key: 'grid_import', label: '…or grid import power', type: 'entity', domain: 'sensor', section: 'grid' },
-      { key: 'grid_export', label: '…and grid export power', type: 'entity', domain: 'sensor', section: 'grid' },
-      { key: 'battery', label: 'Battery power, one sensor (+discharge / −charge; blank = SolarEdge battery if found)', type: 'entity', domain: 'sensor', section: 'battery' },
-      { key: 'battery_invert', label: 'Invert battery sign', type: 'bool', section: 'battery' },
-      { key: 'battery_soc', label: 'Battery %', type: 'entity', domain: 'sensor', section: 'battery' },
-      { key: 'solar_home', label: 'Route: solar → house (optional)', type: 'entity', domain: 'sensor' },
-      { key: 'solar_battery', label: 'Route: solar → battery (optional)', type: 'entity', domain: 'sensor' },
-      { key: 'solar_grid', label: 'Route: solar → grid (optional)', type: 'entity', domain: 'sensor' },
-      { key: 'battery_home', label: 'Route: battery → house (optional)', type: 'entity', domain: 'sensor' },
-      { key: 'battery_grid', label: 'Route: battery → grid (optional)', type: 'entity', domain: 'sensor' },
-      { key: 'grid_home', label: 'Route: grid → house (optional)', type: 'entity', domain: 'sensor' },
-      { key: 'grid_battery', label: 'Route: grid → battery (optional)', type: 'entity', domain: 'sensor' },
+      { key: 'name', get label() { return tr("Title"); }, type: 'text' },
+      { key: 'solar', get label() { return tr("Solar power"); }, type: 'entity', domain: 'sensor' },
+      { key: 'home', get label() { return tr("House power (blank = worked out)"); }, type: 'entity', domain: 'sensor' },
+      { key: 'grid', get label() { return tr("Grid power, one sensor (+import / −export)"); }, type: 'entity', domain: 'sensor', section: 'grid' },
+      { key: 'grid_invert', get label() { return tr("Invert grid sign"); }, type: 'bool', section: 'grid' },
+      { key: 'grid_import', get label() { return tr("…or grid import power"); }, type: 'entity', domain: 'sensor', section: 'grid' },
+      { key: 'grid_export', get label() { return tr("…and grid export power"); }, type: 'entity', domain: 'sensor', section: 'grid' },
+      { key: 'battery', get label() { return tr("Battery power, one sensor (+discharge / −charge; blank = SolarEdge battery if found)"); }, type: 'entity', domain: 'sensor', section: 'battery' },
+      { key: 'battery_invert', get label() { return tr("Invert battery sign"); }, type: 'bool', section: 'battery' },
+      { key: 'battery_soc', get label() { return tr("Battery %"); }, type: 'entity', domain: 'sensor', section: 'battery' },
+      { key: 'solar_home', get label() { return tr("Route: solar → house (optional)"); }, type: 'entity', domain: 'sensor' },
+      { key: 'solar_battery', get label() { return tr("Route: solar → battery (optional)"); }, type: 'entity', domain: 'sensor' },
+      { key: 'solar_grid', get label() { return tr("Route: solar → grid (optional)"); }, type: 'entity', domain: 'sensor' },
+      { key: 'battery_home', get label() { return tr("Route: battery → house (optional)"); }, type: 'entity', domain: 'sensor' },
+      { key: 'battery_grid', get label() { return tr("Route: battery → grid (optional)"); }, type: 'entity', domain: 'sensor' },
+      { key: 'grid_home', get label() { return tr("Route: grid → house (optional)"); }, type: 'entity', domain: 'sensor' },
+      { key: 'grid_battery', get label() { return tr("Route: grid → battery (optional)"); }, type: 'entity', domain: 'sensor' },
     ],
   };
 </script>
@@ -132,14 +133,14 @@
   const selfPct = $derived(house > 20 ? Math.round(((routes.sh + routes.bh) / Math.max(house, routes.sh + routes.bh + routes.gh)) * 100) : null);
 
   const C = { solar: '#ffc247', batt: '#5bd88f', grid: '#9aa9c4', house: '#7aa2ff', exp: '#c792ff' };
-  const fmt = (v) => (v == null ? '—' : Math.abs(v) >= 1000 ? (Math.abs(v) / 1000).toFixed(Math.abs(v) >= 10000 ? 0 : 2) : String(Math.round(Math.abs(v))));
+  const fmt = (v) => (v == null ? '—' : Math.abs(v) >= 1000 ? fixed(Math.abs(v) / 1000, Math.abs(v) >= 10000 ? 0 : 2) : String(Math.round(Math.abs(v))));
   const u = (v) => (v != null && Math.abs(v) >= 1000 ? 'kW' : 'W');
   const kfmt = (v) => `${fmt(v)} ${u(v)}`;
   const IDLE = 15;
 
   // Flow chart: sources on the left, where it goes on the right.
-  const SRC = [['s', 'Solar', C.solar], ['b', 'Battery', C.batt], ['g', 'Grid', C.grid]];
-  const DST = [['h', 'House', C.house], ['b', 'Battery', C.batt], ['g', 'Export', C.exp]];
+  const SRC = $derived([['s', tr("Solar"), C.solar], ['b', tr("Battery"), C.batt], ['g', tr("Grid"), C.grid]]);
+  const DST = $derived([['h', tr("House"), C.house], ['b', tr("Battery"), C.batt], ['g', tr("Export (energy)"), C.exp]]);
   let cw = $state(400), ch = $state(160);
   const BAR = 8, GAP = 8;
   const chart = $derived.by(() => {
@@ -171,7 +172,7 @@
         return [id, n];
       }));
     };
-    const L = stack(srcs, 'from'), R = stack(dsts, 'to');
+    const L = stack(srcs, tr("from")), R = stack(dsts, 'to');
     // Labels: centred on their bar, nudged apart so they never overlap or leave the chart.
     for (const side of [L, R]) {
       const ns = Object.values(side);
@@ -201,30 +202,30 @@
 
 <div class="ef" class:strip class:narrow>
   <div class="head">
-    <span class="title"><Icon icon="mdi:transit-connection-variant" size="1.1em" />{t(props.name) || 'Energy flow'}</span>
+    <span class="title"><Icon icon="mdi:transit-connection-variant" size="1.1em" />{t(props.name) || tr("Energy flow")}</span>
     {#if show('self') && selfPct != null}
-      <span class="chip" class:good={selfPct >= 50}>{selfPct}%{narrow ? '' : ' self-powered'}</span>
+      <span class="chip" class:good={selfPct >= 50}>{selfPct}%{narrow ? '' : " " + tr("self-powered")}</span>
     {/if}
   </div>
 
   {#if show('tiles')}
     <div class="tiles">
       <div class="tile" style="--c:{C.solar}">
-        <small><Icon icon="mdi:solar-power-variant" size="1.1em" />Solar</small>
+        <small><Icon icon="mdi:solar-power-variant" size="1.1em" />{tr("Solar")}</small>
         <b class:off={solar <= IDLE}>{fmt(solar)}<i>{u(solar)}</i></b>
       </div>
       {#if hasBatt}
         <div class="tile" style="--c:{C.batt}">
-          <small><Icon icon={battNet < -IDLE ? 'mdi:battery-charging' : 'mdi:home-battery'} size="1.1em" />Battery{#if Number.isFinite(soc)}<span class="soc">{Math.round(soc)}%</span>{/if}</small>
-          <b class:off={Math.abs(battNet) <= IDLE}>{Math.abs(battNet) <= IDLE ? 'Idle' : fmt(battNet)}{#if Math.abs(battNet) > IDLE}<i>{u(battNet)}</i>{/if}</b>
+          <small><Icon icon={battNet < -IDLE ? 'mdi:battery-charging' : 'mdi:home-battery'} size="1.1em" />{tr("Battery")}{#if Number.isFinite(soc)}<span class="soc">{Math.round(soc)}%</span>{/if}</small>
+          <b class:off={Math.abs(battNet) <= IDLE}>{Math.abs(battNet) <= IDLE ? tr("Idle") : fmt(battNet)}{#if Math.abs(battNet) > IDLE}<i>{u(battNet)}</i>{/if}</b>
           {#if !strip}<em>{battNet < -IDLE ? 'charging' : battNet > IDLE ? 'discharging' : Number.isFinite(soc) ? 'holding' : ''}</em>{/if}
           {#if Number.isFinite(soc) && !strip}<div class="lvl"><span style="width:{Math.min(100, soc)}%"></span></div>{/if}
         </div>
       {/if}
       <div class="tile" style="--c:{C.house}">
-        <small><Icon icon="mdi:home" size="1.1em" />House</small>
+        <small><Icon icon="mdi:home" size="1.1em" />{tr("House")}</small>
         <b>{fmt(house)}<i>{u(house)}</i></b>
-        {#if hasGrid && !strip}<em class:exp={gridNet < -IDLE}>{gridNet < -IDLE ? `exporting ${kfmt(gridNet)}` : gridNet > IDLE ? `${kfmt(gridNet)} from grid` : 'nothing from grid'}</em>{/if}
+        {#if hasGrid && !strip}<em class:exp={gridNet < -IDLE}>{gridNet < -IDLE ? tr('exporting {amount}', { amount: kfmt(gridNet) }) : gridNet > IDLE ? tr("{value1} from grid", { value1: kfmt(gridNet) }) : tr("nothing from grid")}</em>{/if}
       </div>
     </div>
   {/if}
@@ -252,7 +253,7 @@
           {#each chart.R as n}<text x={cw - BAR - 7} y={n.ly} dominant-baseline="middle" text-anchor="end" class="nl">{n.label} <tspan>{kfmt(n.v)}</tspan></text>{/each}
         </svg>
       {:else}
-        <div class="none">Nothing flowing right now</div>
+        <div class="none">{tr("Nothing flowing right now")}</div>
       {/if}
     </div>
   {/if}

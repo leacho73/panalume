@@ -1,3 +1,4 @@
+import { tr } from './messages.js';
 import { param, parentHash } from './params.js';
 import { toast, validEntityId } from './ha.svelte.js';
 // Dashboard config: cards are defined once and placed on layouts. The main
@@ -10,15 +11,15 @@ import { t, truthy, isTpl, rendered } from './tpl.js';
 import { clientId } from './live.js';
 
 export const DEVICES = {
-  tablet: { label: 'Tablet', width: 1280, sidebar: 300, display: 'width' },
-  phone: { label: 'Phone', width: 420, sidebar: 0, mode: 'auto', display: 'width' },
-  desktop: { label: 'Desktop', width: 1600, sidebar: 320, mode: 'same', display: 'actual' },
+  tablet: { get label() { return tr("Tablet"); }, width: 1280, sidebar: 300, display: 'width' },
+  phone: { get label() { return tr("Phone"); }, width: 420, sidebar: 0, mode: 'auto', display: 'width' },
+  desktop: { get label() { return tr("Desktop"); }, width: 1600, sidebar: 320, mode: 'same', display: 'actual' },
 };
 /** How a layout is sized on the screen. */
-export const DISPLAYS = { width: 'Fill the screen width (scroll down)', screen: 'Fit the whole view on screen (no scrolling — wall tablets)', actual: 'Actual size, centred (big monitors)' };
-export const MODES = { same: 'Same as tablet (scaled to fit)', auto: 'Automatic (tablet layout in one column)', custom: 'Its own layout' };
+export const DISPLAYS = { get width() { return tr("Fill the screen width (scroll down)"); }, get screen() { return tr("Fit the whole view on screen (no scrolling — wall tablets)"); }, get actual() { return tr("Actual size, centred (big monitors)"); } };
+export const MODES = { get same() { return tr("Same as tablet (scaled to fit)"); }, get auto() { return tr("Automatic (tablet layout in one column)"); }, get custom() { return tr("Its own layout"); } };
 /** Short versions for the device picker at the bottom of the editor. */
-export const MODE_SHORT = { same: 'same as tablet', auto: 'automatic', custom: 'own layout' };
+export const MODE_SHORT = { get same() { return tr("same as tablet"); }, get auto() { return tr("automatic"); }, get custom() { return tr("own layout"); } };
 export const GRID = 10;
 
 const GOOGLE_INTER = 'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap';
@@ -47,11 +48,11 @@ function uid() {
 }
 
 function starter() {
-  const views = [{ id: 'home', name: 'Home', icon: 'mdi:home' }];
+  const views = [{ id: 'home', name: tr('Home'), icon: 'mdi:home' }];
   const cards = {
     clock: { id: 'clock', type: 'clock', props: { seconds: false, date: true }, style: { background: 'transparent', border: 'none', shadow: 'none' } },
     nav: { id: 'nav', type: 'nav', props: { direction: 'vertical' }, style: { background: 'transparent', border: 'none', shadow: 'none' } },
-    welcome: { id: 'welcome', type: 'markdown', props: { content: '# Welcome\nTap **Edit** (top-right, or press **E**) to add cards, drag them anywhere and resize from the corner.\n\nAny text can be a template, e.g. `{{ states("sun.sun") }}`' }, style: {} },
+    welcome: { id: 'welcome', type: 'markdown', props: { content: tr('# Welcome\nTap **Edit** (top-right, or press **E**) to add cards, drag them anywhere and resize from the corner.\n\nAny text can be a template, e.g. `{{ states("sun.sun") }}`') }, style: {} },
   };
   const layouts = {};
   for (const [dev, d] of Object.entries(DEVICES)) {
@@ -137,7 +138,7 @@ export function ensureEditable() {
   const l = app.config.layouts[app.device];
   const r = layout();
   app.config.layouts[app.device] = { ...r, width: l.width, mode: 'custom', display: l.display };
-  toast(`${DEVICES[app.device].label} layout is now custom — switch back to automatic in Layout`);
+  toast(tr("{value1} layout is now custom — switch back to automatic in Layout", { value1: DEVICES[app.device].label }));
 }
 
 export function setMode(dev, mode) {
@@ -273,7 +274,7 @@ export async function save() {
   const body = JSON.stringify($state.snapshot(app.config));
   try {
     const r = await fetch('api/config', { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-Client': clientId }, body });
-    if (!r.ok) throw new Error('save failed');
+    if (!r.ok) throw new Error(tr("save failed"));
     if (lastSaved && lastSaved !== body) undoStack.push(lastSaved);
     if (undoStack.length > 50) undoStack.shift();
     undo.count = undoStack.length;
@@ -314,7 +315,7 @@ const visited = [];
  *  gets "View 2" and so on, by its place in the list. */
 export function viewName(v) {
   const n = typeof v?.name === 'string' ? v.name.trim() : '';
-  return n || `View ${app.config.views.indexOf(v) + 1}`;
+  return n || tr("View {value1}", { value1: app.config.views.indexOf(v) + 1 });
 }
 
 export function setView(id) {
@@ -501,7 +502,7 @@ export function copyToLayout(dev, separate = false) {
   const src = zoneList(zone);
   const list = zoneList(zone, dst);
   const ps = selectionSet().map((i) => src[i]).filter((p) => separate || !list.some((q) => q.card === p.card));
-  if (!ps.length) return toast(`Already on the ${DEVICES[dev].label.toLowerCase()} layout`);
+  if (!ps.length) return toast(tr("Already on the {value1} layout", { value1: DEVICES[dev].label.toLowerCase() }));
   // A separate copy is a new card with the same settings.
   const newId = new Map(separate ? ps.map((p) => [p.card, uid()]) : []);
   for (const [old, id] of newId) app.config.cards[id] = { ...$state.snapshot(app.config.cards[old]), id };
@@ -521,7 +522,9 @@ export function copyToLayout(dev, separate = false) {
   }
   list.push(...copies);
   changed();
-  toast(`${separate ? 'Copied' : 'Put'} ${copies.length > 1 ? copies.length + ' cards' : 'the card'} ${separate ? 'to' : 'on'} the ${DEVICES[dev].label.toLowerCase()} layout${separate ? '' : ' too'}`);
+  const target = DEVICES[dev].label;
+  toast(separate ? tr("Copied {count} cards to {target}", { count: copies.length, target })
+    : tr("Linked {count} cards to {target}", { count: copies.length, target }));
 }
 
 export function copyToView(view) {
@@ -552,7 +555,7 @@ export function copyToView(view) {
   }
   changed();
   const name = viewName(app.config.views.find((v) => v.id === view)) || view;
-  toast(`Copied ${ids.size > 1 ? ids.size + ' cards' : 'the card'} to ${name}`);
+  toast(tr("Copied {count} cards to {target}", { count: ids.size, target: name }));
 }
 
 /** Move the selected card(s) to another view, on every layout they're on: the same
@@ -582,7 +585,7 @@ export function moveToView(view) {
   app.selected = null;
   app.multi = [];
   changed();
-  toast(`Moved ${ids.size > 1 ? ids.size + ' cards' : 'the card'} to ${viewName(app.config.views.find((v) => v.id === view)) || view}`);
+  toast(tr("Moved {count} cards to {target}", { count: ids.size, target: viewName(app.config.views.find((v) => v.id === view)) || view }));
 }
 
 export function isPlacedAnywhere(cardId) {
@@ -718,7 +721,7 @@ export function setSidebarSide(side) {
       const dst = zoneList(app.view, l);
       let y = dst.reduce((m, p) => Math.max(m, p.y + p.h), 0) + G;
       for (const p of spill) { dst.push({ ...p, x: G, y }); y += p.h + G; }
-      toast(spill.length === 1 ? 'One sidebar card didn\'t fit the bar, so it\'s at the bottom of this view' : `${spill.length} sidebar cards didn't fit the bar, so they're at the bottom of this view`);
+      toast(spill.length === 1 ? tr("One sidebar card didn't fit the bar, so it's at the bottom of this view") : tr("{value1} sidebar cards didn't fit the bar, so they're at the bottom of this view", { value1: spill.length }));
     }
   } else {
     let y = GRID * 3;

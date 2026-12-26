@@ -1,7 +1,8 @@
 <script module>
+  import { tr } from '../lib/messages.js';
   import { find } from '../lib/octopus.js';
   export const meta = {
-    type: 'energy-today', name: 'Energy cost today', icon: 'mdi:currency-gbp', category: 'Energy',
+    type: 'energy-today', get name() { return tr("Energy cost today"); }, icon: 'mdi:currency-gbp', category: 'Energy',
     size: { w: 460, h: 300 }, tap: 'none',
     defaults: { period: 'current' },
     autofill: () => ({
@@ -15,18 +16,18 @@
       export_prev: find(/^sensor\.octopus_energy_electricity_.+_export_previous_accumulative_cost$/),
       solar_kwh: find(/^sensor\.myenergi_hub_.+_generated_today/),
     }),
-    sections: [{ key: 'cost', label: 'Cost', section: 'cost' }, { key: 'kwh', label: 'kWh' }, { key: 'avg', label: 'Avg rate' }, { key: 'export', label: 'Export' }, { key: 'solar', label: 'Solar' }, { key: 'yesterday', label: 'Yesterday' }, { key: 'split', label: 'Peak / off-peak bar' }, { key: 'chart', label: 'Half-hourly chart' }],
+    sections: [{ key: 'cost', get label() { return tr("Cost"); }, section: 'cost' }, { key: 'kwh', label: 'kWh' }, { key: 'avg', get label() { return tr("Avg rate"); } }, { key: 'export', get label() { return tr("Export (energy)"); } }, { key: 'solar', get label() { return tr("Solar"); } }, { key: 'yesterday', get label() { return tr("Yesterday"); } }, { key: 'split', get label() { return tr("Peak / off-peak bar"); } }, { key: 'chart', get label() { return tr("Half-hourly chart"); } }],
     fields: [
-      { key: 'title', label: 'Title', type: 'text' },
-      { key: 'cost', label: 'Accumulative cost (today)', type: 'entity', domain: 'sensor' },
-      { key: 'consumption', label: 'Accumulative consumption (today)', type: 'entity', domain: 'sensor', section: 'kwh' },
-      { key: 'peak_kwh', label: 'Peak consumption', type: 'entity', domain: 'sensor', section: 'split' },
-      { key: 'offpeak_kwh', label: 'Off-peak consumption', type: 'entity', domain: 'sensor', section: 'split' },
-      { key: 'prev_cost', label: 'Previous day cost', type: 'entity', domain: 'sensor', section: 'yesterday' },
-      { key: 'export_kwh', label: 'Export today (kWh)', type: 'entity', domain: 'sensor', section: 'export' },
-      { key: 'export_rate', label: 'Export rate', type: 'entity', domain: 'sensor' },
-      { key: 'export_prev', label: 'Previous day export earnings', type: 'entity', domain: 'sensor' },
-      { key: 'solar_kwh', label: 'Solar generated today', type: 'entity', domain: 'sensor', section: 'solar' },
+      { key: 'title', get label() { return tr("Title"); }, type: 'text' },
+      { key: 'cost', get label() { return tr("Accumulative cost (today)"); }, type: 'entity', domain: 'sensor' },
+      { key: 'consumption', get label() { return tr("Accumulative consumption (today)"); }, type: 'entity', domain: 'sensor', section: 'kwh' },
+      { key: 'peak_kwh', get label() { return tr("Peak consumption"); }, type: 'entity', domain: 'sensor', section: 'split' },
+      { key: 'offpeak_kwh', get label() { return tr("Off-peak consumption"); }, type: 'entity', domain: 'sensor', section: 'split' },
+      { key: 'prev_cost', get label() { return tr("Previous day cost"); }, type: 'entity', domain: 'sensor', section: 'yesterday' },
+      { key: 'export_kwh', get label() { return tr("Export today (kWh)"); }, type: 'entity', domain: 'sensor', section: 'export' },
+      { key: 'export_rate', get label() { return tr("Export rate"); }, type: 'entity', domain: 'sensor' },
+      { key: 'export_prev', get label() { return tr("Previous day export earnings"); }, type: 'entity', domain: 'sensor' },
+      { key: 'solar_kwh', get label() { return tr("Solar generated today"); }, type: 'entity', domain: 'sensor', section: 'solar' },
     ],
   };
 </script>
@@ -55,22 +56,22 @@
 </script>
 
 <div class="et">
-  <div class="title">{t(props.title) || 'Electricity today'}{#if latest}<span class="dim">{' · '}to {hm(latest)}</span>{/if}</div>
+  <div class="title">{t(props.title) || tr("Electricity today")}{#if latest}<span class="dim">{' · '}{tr("to")} {hm(latest)}</span>{/if}</div>
   <div class="kpis">
-    {#if show('cost')}<div><b>{money(cost)}</b><span>cost{#if costE?.attributes.standing_charge != null}{' ('}incl. {money(costE.attributes.standing_charge)} standing){/if}</span></div>{/if}
-    {#if show('kwh')}<div><b>{fmtNum(kwh)}</b><span>kWh imported</span></div>{/if}
-    {#if show('avg')}<div><b>{avgRate != null ? pence(avgRate) : '—'}</b><span>avg / kWh</span></div>{/if}
-    {#if exportKwh != null && show('export')}<div class="exp"><b>{fmtNum(exportKwh)}</b><span>kWh exported{#if exportEarn != null}{' · '}{money(exportEarn)}{/if}</span></div>{/if}
-    {#if props.solar_kwh && show('solar')}<div class="sol"><b>{fmtNum(n(props.solar_kwh))}</b><span>kWh solar</span></div>{/if}
-    {#if props.prev_cost && show('yesterday')}<div><b>{money(n(props.prev_cost))}</b><span>yesterday{#if props.export_prev}{' · '}export {money(n(props.export_prev))}{/if}</span></div>{/if}
+    {#if show('cost')}<div><b>{money(cost)}</b><span>{tr("cost")}{#if costE?.attributes.standing_charge != null}{' ('}{tr("incl.")} {money(costE.attributes.standing_charge)} {tr("standing)")}{/if}</span></div>{/if}
+    {#if show('kwh')}<div><b>{fmtNum(kwh)}</b><span>{tr("kWh imported")}</span></div>{/if}
+    {#if show(tr("avg"))}<div><b>{avgRate != null ? pence(avgRate) : '—'}</b><span>{tr("avg / kWh")}</span></div>{/if}
+    {#if exportKwh != null && show('export')}<div class="exp"><b>{fmtNum(exportKwh)}</b><span>{tr("kWh exported")}{#if exportEarn != null}{' · '}{money(exportEarn)}{/if}</span></div>{/if}
+    {#if props.solar_kwh && show('solar')}<div class="sol"><b>{fmtNum(n(props.solar_kwh))}</b><span>{tr("kWh solar")}</span></div>{/if}
+    {#if props.prev_cost && show('yesterday')}<div><b>{money(n(props.prev_cost))}</b><span>{tr("yesterday")}{#if props.export_prev}{' · '}{tr("export")} {money(n(props.export_prev))}{/if}</span></div>{/if}
   </div>
   {#if peak != null && off != null && peak + off > 0 && show('split')}
-    <div class="split"><div class="off" style="flex:{off}">{fmtNum(off)} off-peak</div><div class="pk" style="flex:{Math.max(peak, (peak + off) * 0.12)}">{fmtNum(peak)} peak</div></div>
+    <div class="split"><div class="off" style="flex:{off}">{fmtNum(off)} {tr("off-peak")}</div><div class="pk" style="flex:{Math.max(peak, (peak + off) * 0.12)}">{fmtNum(peak)} {tr("peak")}</div></div>
   {/if}
   {#if show('chart')}<div class="chart" bind:clientWidth={w} bind:clientHeight={h}>
     <svg width={w} height={h}>
       {#each charges as c}
-        <rect x={X(c.start)} y={h - 12 - (c.kwh / maxKwh) * (h - 14)} width={Math.max(1, X(c.end) - X(c.start) - 1.5)} height={(c.kwh / maxKwh) * (h - 14)} rx="2" fill={rateColor(c.rate)}><title>{hm(c.start)} {c.kwh} kWh · {pence(c.rate)}{' · '}{money(c.cost)}</title></rect>
+        <rect x={X(c.start)} y={h - 12 - (c.kwh / maxKwh) * (h - 14)} width={Math.max(1, X(c.end) - X(c.start) - 1.5)} height={(c.kwh / maxKwh) * (h - 14)} rx="2" fill={rateColor(c.rate)}><title>{hm(c.start)} {c.kwh} {tr("kWh ·")} {pence(c.rate)}{' · '}{money(c.cost)}</title></rect>
       {/each}
       {#each [0, 6, 12, 18] as hr}<text x={X(day0 + hr * 36e5)} y={h} font-size="10" fill="currentColor" opacity=".5">{String(hr).padStart(2, '0')}</text>{/each}
     </svg>

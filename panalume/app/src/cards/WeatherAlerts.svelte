@@ -1,7 +1,8 @@
 <script module>
+  import { tr, locale } from '../lib/messages.js';
   import { states } from '../lib/ha.svelte.js';
   export const meta = {
-    type: 'weather-alerts', name: 'Weather alerts', icon: 'mdi:alert-outline', category: 'Info',
+    type: 'weather-alerts', get name() { return tr("Weather alerts"); }, icon: 'mdi:alert-outline', category: 'Info',
     size: { w: 520, h: 240 }, tap: 'none',
     defaults: { entities: [], entity: '', title: '' },
     autofill: () => {
@@ -14,10 +15,10 @@
         && /alert|warning|advisory|meteoalarm|nws/i.test(`${id} ${states.get(id)?.attributes?.friendly_name || ''}`));
       return other.length ? { entities: other.slice(0, 5) } : {};
     },
-    sections: [{ key: 'head', label: 'Title' }, { key: 'calm', label: 'When there is nothing' }],
+    sections: [{ key: 'head', get label() { return tr("Title"); } }, { key: 'calm', get label() { return tr("When there is nothing"); } }],
     fields: [
-      { key: 'entities', label: 'Alert sensors', type: 'entities', domain: ['sensor', 'binary_sensor'], hint: 'Any sensor that publishes warnings. Environment Canada gives five, one each for warnings, watches, advisories, statements and endings, with `alert_1`, `alert_2` … in the attributes; NWS Alerts gives one sensor with an `Alerts` list; Meteoalarm gives a binary sensor whose attributes describe the one alert in effect. Pick as many as you have — one row is drawn per alert.' },
-      { key: 'title', label: 'Title (blank = “Alerts”)', type: 'text' },
+      { key: 'entities', get label() { return tr("Alert sensors"); }, type: 'entities', domain: ['sensor', 'binary_sensor'], get hint() { return tr("Any sensor that publishes warnings. Environment Canada gives five, one each for warnings, watches, advisories, statements and endings, with `alert_1`, `alert_2` … in the attributes; NWS Alerts gives one sensor with an `Alerts` list; Meteoalarm gives a binary sensor whose attributes describe the one alert in effect. Pick as many as you have — one row is drawn per alert."); } },
+      { key: 'title', get label() { return tr("Title (blank = “Alerts”)"); }, type: 'text' },
     ],
   };
   const ORDER = ['warning', 'watch', 'advisory', 'statement', 'ending'];
@@ -136,13 +137,13 @@
     // Most severe first, so the header colour is the worst thing in effect.
     return out.sort((x, y) => ORDER.indexOf(x.kind) - ORDER.indexOf(y.kind));
   });
-  const title = $derived(String(t(props.title) || '').trim() || 'Alerts');
+  const title = $derived(String(t(props.title) || '').trim() || tr("Alerts"));
   const tone = (kind) => TONE[kind] || '#868e96';
   const when = (iso) => {
     if (!iso) return '';
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return '';
-    return relTime(d) || d.toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+    return relTime(d) || d.toLocaleString(locale(), { weekday: 'short', hour: 'numeric', minute: '2-digit' });
   };
   const tall = $derived((Number(h) || 240) > 150);
 </script>
@@ -171,8 +172,8 @@
     <div class="calm">
       <Icon icon="mdi:shield-check-outline" size="1.15em" />
       <div>
-        <b>No alerts in effect</b>
-        {#if tall}<small>{ids.length ? t('Nothing in effect for these sensors') : t('Pick the alert sensors')}</small>{/if}
+        <b>{tr("No alerts in effect")}</b>
+        {#if tall}<small>{ids.length ? t(tr("Nothing in effect for these sensors")) : t(tr("Pick the alert sensors"))}</small>{/if}
       </div>
     </div>
   {/if}

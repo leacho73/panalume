@@ -1,7 +1,8 @@
 <script module>
+  import { tr, locale, fixed } from '../lib/messages.js';
   import { states } from '../lib/ha.svelte.js';
   export const meta = {
-    type: 'air-quality', name: 'Air quality', icon: 'mdi:air-filter', category: 'Info',
+    type: 'air-quality', get name() { return tr("Air quality"); }, icon: 'mdi:air-filter', category: 'Info',
     size: { w: 380, h: 220 }, tap: 'more-info',
     defaults: { entity: '', extra: '', extra2: '', scale: 'auto', show_band: true },
     autofill: () => {
@@ -19,13 +20,13 @@
         || /aqhi/i.test(states.get(pick)?.attributes?.unit_of_measurement || '');
       return { entity: pick, extra: pm, scale: canadian ? 'aqhi' : 'us' };
     },
-    sections: [{ key: 'band', label: 'Risk band' }, { key: 'extra', label: 'Second reading' },
-      { key: 'extra2', label: 'Third reading' }],
+    sections: [{ key: 'band', get label() { return tr("Risk band"); } }, { key: 'extra', get label() { return tr("Second reading"); } },
+      { key: 'extra2', get label() { return tr("Third reading"); } }],
     fields: [
-      { key: 'entity', label: 'Index sensor', type: 'entity', domain: 'sensor', hint: 'Any sensor whose state is an air quality index: Environment Canada’s AQHI, WAQI, AirVisual, PurpleAir, IQAir.' },
-      { key: 'scale', label: 'Scale', type: 'select', options: [{ value: 'auto', label: 'Work it out from the sensor' }, { value: 'aqhi', label: 'AQHI (Canada, 1–10+)' }, { value: 'us', label: 'US AQI (0–500)' }], hint: 'The words and the colours come from the scale. On “work it out”, a sensor named for the AQHI is read as AQHI (where 10+ is very high) and everything else as US AQI.' },
-      { key: 'extra', label: 'Another reading', type: 'entity', domain: 'sensor', hint: 'Optional, e.g. PM2.5. Shown as a small tile with its own unit.' },
-      { key: 'extra2', label: 'One more reading', type: 'entity', domain: 'sensor', hint: 'Optional, e.g. ozone or PM10.' },
+      { key: 'entity', get label() { return tr("Index sensor"); }, type: 'entity', domain: 'sensor', get hint() { return tr("Any sensor whose state is an air quality index: Environment Canada’s AQHI, WAQI, AirVisual, PurpleAir, IQAir."); } },
+      { key: 'scale', get label() { return tr("Scale"); }, type: 'select', options: [{ value: 'auto', get label() { return tr("Work it out from the sensor"); } }, { value: 'aqhi', get label() { return tr("AQHI (Canada, 1–10+)"); } }, { value: 'us', get label() { return tr("US AQI (0–500)"); } }], get hint() { return tr("The words and the colours come from the scale. On “work it out”, a sensor named for the AQHI is read as AQHI (where 10+ is very high) and everything else as US AQI."); } },
+      { key: 'extra', get label() { return tr("Another reading"); }, type: 'entity', domain: 'sensor', get hint() { return tr("Optional, e.g. PM2.5. Shown as a small tile with its own unit."); } },
+      { key: 'extra2', get label() { return tr("One more reading"); }, type: 'entity', domain: 'sensor', get hint() { return tr("Optional, e.g. ozone or PM10."); } },
     ],
   };
 </script>
@@ -47,20 +48,20 @@
     return e && Number.isFinite(n) ? n : null;
   });
 
-  const AQHI = [
-    { max: 3, key: 'low', label: 'Low risk', color: '#2f9e44', note: 'Ideal air quality for outdoor activities.' },
-    { max: 6, key: 'moderate', label: 'Moderate risk', color: '#f08c00', note: 'Consider reducing strenuous activity outdoors.' },
-    { max: 10, key: 'high', label: 'High risk', color: '#e8590c', note: 'Reduce or reschedule strenuous activities outdoors.' },
-    { max: Infinity, key: 'veryhigh', label: 'Very high risk', color: '#c92a2a', note: 'Avoid strenuous activity outdoors.' },
-  ];
-  const US = [
-    { max: 50, key: 'low', label: 'Good', color: '#2f9e44', note: 'Air quality is satisfactory.' },
-    { max: 100, key: 'moderate', label: 'Moderate', color: '#f08c00', note: 'Unusually sensitive people should consider limiting exertion.' },
-    { max: 150, key: 'sensitive', label: 'Unhealthy for sensitive groups', color: '#e8590c', note: 'Sensitive groups should reduce prolonged exertion.' },
-    { max: 200, key: 'unhealthy', label: 'Unhealthy', color: '#c92a2a', note: 'Everyone should reduce prolonged exertion.' },
-    { max: 300, key: 'veryhigh', label: 'Very unhealthy', color: '#862e9c', note: 'Avoid prolonged exertion outdoors.' },
-    { max: Infinity, key: 'hazard', label: 'Hazardous', color: '#5c0011', note: 'Stay indoors.' },
-  ];
+  const AQHI = $derived([
+    { max: 3, key: 'low', label: tr("Low risk"), color: '#2f9e44', note: tr("Ideal air quality for outdoor activities.") },
+    { max: 6, key: 'moderate', label: tr("Moderate risk"), color: '#f08c00', note: tr("Consider reducing strenuous activity outdoors.") },
+    { max: 10, key: 'high', label: tr("High risk"), color: '#e8590c', note: tr("Reduce or reschedule strenuous activities outdoors.") },
+    { max: Infinity, key: 'veryhigh', label: tr("Very high risk"), color: '#c92a2a', note: tr("Avoid strenuous activity outdoors.") },
+  ]);
+  const US = $derived([
+    { max: 50, key: 'low', label: tr("Good"), color: '#2f9e44', note: tr("Air quality is satisfactory.") },
+    { max: 100, key: 'moderate', label: tr("Moderate"), color: '#f08c00', note: tr("Unusually sensitive people should consider limiting exertion.") },
+    { max: 150, key: 'sensitive', label: tr("Unhealthy for sensitive groups"), color: '#e8590c', note: tr("Sensitive groups should reduce prolonged exertion.") },
+    { max: 200, key: 'unhealthy', label: tr("Unhealthy"), color: '#c92a2a', note: tr("Everyone should reduce prolonged exertion.") },
+    { max: 300, key: 'veryhigh', label: tr("Very unhealthy"), color: '#862e9c', note: tr("Avoid prolonged exertion outdoors.") },
+    { max: Infinity, key: 'hazard', label: tr("Hazardous"), color: '#5c0011', note: tr("Stay indoors.") },
+  ]);
 
   // Which scale the reading is on. Watermark on the number, gradient and marker width all
   // follow this, so a US AQI of 120 lands in its own band instead of off an AQHI dial.
@@ -97,11 +98,11 @@
 
 <div class="wrap" style:--tone={band?.color || 'var(--muted)'}>
   {#if v == null}
-    <div class="wait">{e ? t('This sensor has no reading') : t('Pick an air quality sensor')}</div>
+    <div class="wait">{e ? t(tr("This sensor has no reading")) : t(tr("Pick an air quality sensor"))}</div>
   {:else}
     <div class="top">
       <div class="idx">
-        <b>{v % 1 === 0 ? v : v.toFixed(1)}</b>
+        <b>{v % 1 === 0 ? v : fixed(v, 1)}</b>
         <small>{scaleKey === 'us' ? 'AQI' : 'AQHI'}</small>
       </div>
       <div class="band">
@@ -122,7 +123,7 @@
       <div class="src">
         <Icon icon="mdi:map-marker-outline" size=".9em" />
         <span>{e.attributes?.location || entName(e) || ''}</span>
-        {#if updated}<span class="dot">·</span><span>{new Date(updated).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</span>{/if}
+        {#if updated}<span class="dot">·</span><span>{new Date(updated).toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' })}</span>{/if}
       </div>
     {/if}
   {/if}

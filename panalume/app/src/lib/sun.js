@@ -1,3 +1,4 @@
+import { tr } from './messages.js';
 // Sun position and times for a place, worked out locally (accurate to about a
 // minute) so the card can draw the whole day's path, not just HA's "next" times.
 const R = Math.PI / 180;
@@ -89,8 +90,8 @@ export function moonPhase(t) {
 /** The phase's everyday name, from how much is lit and whether it's growing. */
 export function moonName(p, f) {
   const waxing = p < 0.5;
-  return f < 0.03 ? 'New moon' : f > 0.97 ? 'Full moon' : f >= 0.44 && f <= 0.56 ? (waxing ? 'First quarter' : 'Last quarter')
-    : f < 0.5 ? (waxing ? 'Waxing crescent' : 'Waning crescent') : waxing ? 'Waxing gibbous' : 'Waning gibbous';
+  return f < 0.03 ? tr("New moon") : f > 0.97 ? tr("Full moon") : f >= 0.44 && f <= 0.56 ? (waxing ? tr("First quarter") : tr("Last quarter"))
+    : f < 0.5 ? (waxing ? tr("Waxing crescent") : tr("Waning crescent")) : waxing ? tr("Waxing gibbous") : tr("Waning gibbous");
 }
 
 /** The moon over the day containing `t`: altitude samples, rise and set (either can be missing). */

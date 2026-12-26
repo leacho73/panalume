@@ -1,12 +1,13 @@
+import { tr } from './messages.js';
 // Shared settings and auto-detection for the washing machine, dishwasher and
 // tumble dryer cards (components/Appliance.svelte draws them).
 import { states } from './ha.svelte.js';
 import { deviceSiblings } from './names.svelte.js';
 
 export const KINDS = {
-  washer: { name: 'Washing machine', icon: 'mdi:washing-machine', color: '#4fb4ff' },
-  dryer: { name: 'Tumble dryer', icon: 'mdi:tumble-dryer', color: '#ff9a57' },
-  dishwasher: { name: 'Dishwasher', icon: 'mdi:dishwasher', color: '#5bd88f' },
+  washer: { get name() { return tr("Washing machine"); }, icon: 'mdi:washing-machine', color: '#4fb4ff' },
+  dryer: { get name() { return tr("Tumble dryer"); }, icon: 'mdi:tumble-dryer', color: '#ff9a57' },
+  dishwasher: { get name() { return tr("Dishwasher"); }, icon: 'mdi:dishwasher', color: '#5bd88f' },
 };
 
 const has = (id) => (id && states.has(id) ? id : '');
@@ -124,12 +125,12 @@ export const AUTOFILL = {
 // A dishwasher has two things the other two do not: a salt and rinse aid level,
 // and a light that stays on after the cycle because the load inside is clean.
 const DISH_ONLY = {
-  sections: [{ key: 'consumables', label: 'Salt & rinse aid' }],
+  sections: [{ key: 'consumables', get label() { return tr("Salt & rinse aid"); } }],
   fields: [
-    { key: 'total', label: 'Cycle length (minutes)', type: 'entity', domain: 'sensor', section: 'time', hint: 'The full programme, so the card can say "of 1h 45m" beside the time left.' },
-    { key: 'clean', label: 'Clean indicator (on when the load is clean)', type: 'entity', domain: 'binary_sensor', section: 'alerts' },
-    { key: 'salt', label: 'Salt level (level, %, or "needs salt")', type: 'entity', section: 'consumables' },
-    { key: 'rinse', label: 'Rinse aid level (level, %, or "needs rinse aid")', type: 'entity', section: 'consumables' },
+    { key: 'total', get label() { return tr("Cycle length (minutes)"); }, type: 'entity', domain: 'sensor', section: 'time', get hint() { return tr("The full programme, so the card can say \"of 1h 45m\" beside the time left."); } },
+    { key: 'clean', get label() { return tr("Clean indicator (on when the load is clean)"); }, type: 'entity', domain: 'binary_sensor', section: 'alerts' },
+    { key: 'salt', get label() { return tr("Salt level (level, %, or \"needs salt\")"); }, type: 'entity', section: 'consumables' },
+    { key: 'rinse', get label() { return tr("Rinse aid level (level, %, or \"needs rinse aid\")"); }, type: 'entity', section: 'consumables' },
   ],
 };
 
@@ -137,32 +138,32 @@ export function applianceMeta(kind) {
   const k = KINDS[kind];
   const dish = kind === 'dishwasher';
   return {
-    type: kind, name: k.name, icon: k.icon, category: 'Controls',
+    type: kind, get name() { return k.name; }, icon: k.icon, category: 'Controls',
     size: { w: 420, h: 220 }, tap: 'none', hold: 'none',
     defaults: {},
     autofill: AUTOFILL[kind],
     sections: [
-      { key: 'picture', label: 'Picture & progress' }, { key: 'program', label: 'Programme' }, { key: 'time', label: 'Time left' },
-      { key: 'options', label: 'Settings' }, { key: 'power', label: 'Power' }, { key: 'alerts', label: 'Alerts' }, { key: 'controls', label: 'Start / pause / stop' },
+      { key: 'picture', get label() { return tr("Picture & progress"); } }, { key: 'program', get label() { return tr("Programme"); } }, { key: 'time', get label() { return tr("Time left"); } },
+      { key: 'options', get label() { return tr("Settings"); } }, { key: 'power', get label() { return tr("Power"); } }, { key: 'alerts', get label() { return tr("Alerts"); } }, { key: 'controls', get label() { return tr("Start / pause / stop"); } },
       ...(dish ? DISH_ONLY.sections : []),
     ],
     fields: [
-      { key: 'name', label: 'Name', type: 'text' },
-      { key: 'state', label: 'Status (operation / machine state, or on/off)', type: 'entity' },
-      { key: 'program', label: 'Programme', type: 'entity', section: 'program' },
-      { key: 'phase', label: 'Phase (wash, rinse, spin…)', type: 'entity', section: 'program' },
-      { key: 'progress', label: 'Progress %', type: 'entity', domain: 'sensor', section: 'picture' },
-      { key: 'remaining', label: 'Remaining time (minutes)', type: 'entity', domain: 'sensor', section: 'time' },
-      { key: 'finish', label: 'Finish time (timestamp)', type: 'entity', domain: 'sensor', section: 'time' },
-      { key: 'power', label: 'Power (W)', type: 'entity', domain: 'sensor', section: 'power' },
-      { key: 'running_above', label: 'Running only above (W)', type: 'number', section: 'power', hint: 'For smart plugs: below this the machine shows as idle, even with the plug on (e.g. 5 W, over what the plug itself uses). Blank = off. With no status entity, the power alone says when it\'s running.' },
-      { key: 'door', label: 'Door', type: 'entity', section: 'alerts' },
-      { key: 'paused', label: 'Paused', type: 'entity', domain: 'binary_sensor' },
-      { key: 'options', label: 'Settings to show (spin, temperature…)', type: 'entities', section: 'options' },
-      { key: 'alerts', label: 'Alerts (shown when on, e.g. salt low, child lock)', type: 'entities', section: 'alerts' },
-      { key: 'leak', label: 'Leak sensor', type: 'entity', domain: 'binary_sensor', section: 'alerts' },
-      { key: 'control', label: 'Control select (run / pause / stop options)', type: 'entity', domain: 'select', section: 'controls' },
-      { key: 'stop', label: 'Stop button', type: 'entity', domain: 'button', section: 'controls' },
+      { key: 'name', get label() { return tr("Name"); }, type: 'text' },
+      { key: 'state', get label() { return tr("Status (operation / machine state, or on/off)"); }, type: 'entity' },
+      { key: 'program', get label() { return tr("Programme"); }, type: 'entity', section: 'program' },
+      { key: 'phase', get label() { return tr("Phase (wash, rinse, spin…)"); }, type: 'entity', section: 'program' },
+      { key: 'progress', get label() { return tr("Progress %"); }, type: 'entity', domain: 'sensor', section: 'picture' },
+      { key: 'remaining', get label() { return tr("Remaining time (minutes)"); }, type: 'entity', domain: 'sensor', section: 'time' },
+      { key: 'finish', get label() { return tr("Finish time (timestamp)"); }, type: 'entity', domain: 'sensor', section: 'time' },
+      { key: 'power', get label() { return tr("Power (W)"); }, type: 'entity', domain: 'sensor', section: 'power' },
+      { key: 'running_above', get label() { return tr("Running only above (W)"); }, type: 'number', section: 'power', get hint() { return tr("For smart plugs: below this the machine shows as idle, even with the plug on (e.g. 5 W, over what the plug itself uses). Blank = off. With no status entity, the power alone says when it's running."); } },
+      { key: 'door', get label() { return tr("Door"); }, type: 'entity', section: 'alerts' },
+      { key: 'paused', get label() { return tr("Paused"); }, type: 'entity', domain: 'binary_sensor' },
+      { key: 'options', get label() { return tr("Settings to show (spin, temperature…)"); }, type: 'entities', section: 'options' },
+      { key: 'alerts', get label() { return tr("Alerts (shown when on, e.g. salt low, child lock)"); }, type: 'entities', section: 'alerts' },
+      { key: 'leak', get label() { return tr("Leak sensor"); }, type: 'entity', domain: 'binary_sensor', section: 'alerts' },
+      { key: 'control', get label() { return tr("Control select (run / pause / stop options)"); }, type: 'entity', domain: 'select', section: 'controls' },
+      { key: 'stop', get label() { return tr("Stop button"); }, type: 'entity', domain: 'button', section: 'controls' },
       ...(dish ? DISH_ONLY.fields : []),
     ],
   };

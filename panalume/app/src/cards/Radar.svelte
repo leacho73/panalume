@@ -1,25 +1,26 @@
 <script module>
+  import { tr, locale } from '../lib/messages.js';
   export const meta = {
-    type: 'radar', name: 'Weather radar', icon: 'mdi:radar', category: 'Info',
+    type: 'radar', get name() { return tr("Weather radar"); }, icon: 'mdi:radar', category: 'Info',
     size: { w: 420, h: 300 }, tap: 'none',
     defaults: { source: 'tiles', image: '', zoom: 6, base: 'satellite', network: false, marker: true, color: '2', smooth: true, snow: true, credit: true },
-    sections: [{ key: 'label', label: 'Title' }, { key: 'base', label: 'Base map' }, { key: 'time', label: 'Time' }, { key: 'marker', label: 'Home marker' }, { key: 'credit', label: 'Map credits' }],
+    sections: [{ key: 'label', get label() { return tr("Title"); } }, { key: 'base', get label() { return tr("Base map"); } }, { key: 'time', get label() { return tr("Time"); } }, { key: 'marker', get label() { return tr("Home marker"); } }, { key: 'credit', get label() { return tr("Map credits"); } }],
     watch: () => ['zone.home'],
     fields: [
-      { key: 'name', label: 'Title', type: 'text' },
-      { key: 'source', label: 'Radar', type: 'select', options: [{ value: 'tiles', label: 'Tiles from RainViewer' }, { value: 'nws', label: 'Tiles from NOAA / NWS (USA, more detailed)' }, { value: 'image', label: 'A radar image from a camera' }], hint: 'NOAA / NWS is the US National Weather Service\'s own radar mosaic (the lower 48, Alaska, Hawaii and Puerto Rico), sharper than RainViewer\'s and allowing a closer zoom (up to 10). A camera that already carries the map and the loop — Environment Canada publishes one per weather station, with a nowcast up to 72 minutes ahead, at any radius. The settings below apply to the RainViewer choice only.' },
-      { key: 'image', label: 'Radar camera', type: 'entity', domain: 'camera', hint: 'For example the radar camera the Environment Canada integration adds for your station. The card draws what the camera publishes; nothing is fetched from outside Home Assistant and no key is needed.' },
-      { key: 'network', label: 'Load radar tiles from the internet (this card stays empty until it is ticked)', type: 'bool', hint: 'Tiles come from api.rainviewer.com, or with NOAA / NWS from mapservices.weather.noaa.gov. Nothing is fetched while this is off.' },
-      { key: 'zoom', label: 'Zoom (5 = province, 7 = closest RainViewer allows, 10 with NOAA)', type: 'number', hint: 'The public tile endpoint answers up to 7; anything higher returns its “zoom not supported” image, so the card holds at 7.' },
-      { key: 'base', label: 'Base map under the radar', type: 'select', section: 'base', options: [{ value: 'satellite', label: 'Satellite (aerial)' }, { value: 'streets', label: 'Streets' }, { value: 'off', label: 'None (plain grid)' }], hint: 'Aerial tiles come from Esri World Imagery, streets from OpenStreetMap. Both load only while the network switch above is on.' },
-      { key: 'center', label: 'Centre: latitude, longitude (blank = home)', type: 'text', placeholder: 'e.g. 51.5, -0.12' },
-      { key: 'marker', label: 'Home marker', type: 'bool', section: 'marker' },
-      { key: 'label', label: 'Marker label (blank = Home)', type: 'text', section: 'marker' },
-      { key: 'color', label: 'Colour scheme', type: 'select', options: [{ value: '2', label: 'Universal blue' }, { value: '4', label: 'The Weather Channel' }, { value: '6', label: 'NEXRAD' }, { value: '8', label: 'Dark Sky' }, { value: '0', label: 'Black and white' }] },
-      { key: 'smooth', label: 'Smooth the radar', type: 'bool' },
-      { key: 'snow', label: 'Show snow', type: 'bool' },
-      { key: 'credit', label: 'Radar and map credits', type: 'bool', section: 'credit' },
-      { key: 'pinch', label: 'Pinch or scroll to zoom in', type: 'bool', hint: 'Zoom into the radar on the card, then drag to move around. On a phone, one finger still scrolls the dashboard until you zoom in.' },
+      { key: 'name', get label() { return tr("Title"); }, type: 'text' },
+      { key: 'source', get label() { return tr("Radar"); }, type: 'select', options: [{ value: 'tiles', get label() { return tr("Tiles from RainViewer"); } }, { value: 'nws', get label() { return tr("Tiles from NOAA / NWS (USA, more detailed)"); } }, { value: 'image', get label() { return tr("A radar image from a camera"); } }], get hint() { return tr("NOAA / NWS is the US National Weather Service's own radar mosaic (the lower 48, Alaska, Hawaii and Puerto Rico), sharper than RainViewer's and allowing a closer zoom (up to 10). A camera that already carries the map and the loop — Environment Canada publishes one per weather station, with a nowcast up to 72 minutes ahead, at any radius. The settings below apply to the RainViewer choice only."); } },
+      { key: 'image', get label() { return tr("Radar camera"); }, type: 'entity', domain: 'camera', get hint() { return tr("For example the radar camera the Environment Canada integration adds for your station. The card draws what the camera publishes; nothing is fetched from outside Home Assistant and no key is needed."); } },
+      { key: 'network', get label() { return tr("Load radar tiles from the internet (this card stays empty until it is ticked)"); }, type: 'bool', get hint() { return tr("Tiles come from api.rainviewer.com, or with NOAA / NWS from mapservices.weather.noaa.gov. Nothing is fetched while this is off."); } },
+      { key: 'zoom', get label() { return tr("Zoom (5 = province, 7 = closest RainViewer allows, 10 with NOAA)"); }, type: 'number', get hint() { return tr("The public tile endpoint answers up to 7; anything higher returns its “zoom not supported” image, so the card holds at 7."); } },
+      { key: 'base', get label() { return tr("Base map under the radar"); }, type: 'select', section: 'base', options: [{ value: 'satellite', get label() { return tr("Satellite (aerial)"); } }, { value: 'streets', get label() { return tr("Streets"); } }, { value: 'off', get label() { return tr("None (plain grid)"); } }], get hint() { return tr("Aerial tiles come from Esri World Imagery, streets from OpenStreetMap. Both load only while the network switch above is on."); } },
+      { key: 'center', get label() { return tr("Centre: latitude, longitude (blank = home)"); }, type: 'text', get placeholder() { return tr('e.g. 51.5, -0.12'); } },
+      { key: 'marker', get label() { return tr("Home marker"); }, type: 'bool', section: 'marker' },
+      { key: 'label', get label() { return tr("Marker label (blank = Home)"); }, type: 'text', section: 'marker' },
+      { key: 'color', get label() { return tr("Colour scheme"); }, type: 'select', options: [{ value: '2', get label() { return tr("Universal blue"); } }, { value: '4', get label() { return tr("The Weather Channel"); } }, { value: '6', get label() { return tr("NEXRAD"); } }, { value: '8', get label() { return tr("Dark Sky"); } }, { value: '0', get label() { return tr("Black and white"); } }] },
+      { key: 'smooth', get label() { return tr("Smooth the radar"); }, type: 'bool' },
+      { key: 'snow', get label() { return tr("Show snow"); }, type: 'bool' },
+      { key: 'credit', get label() { return tr("Radar and map credits"); }, type: 'bool', section: 'credit' },
+      { key: 'pinch', get label() { return tr("Pinch or scroll to zoom in"); }, type: 'bool', get hint() { return tr("Zoom into the radar on the card, then drag to move around. On a phone, one finger still scrolls the dashboard until you zoom in."); } },
     ],
   };
 
@@ -81,7 +82,7 @@
     const v = cam?.last_updated || '';
     return v ? `${url}${url.includes('?') ? '&' : '?'}v=${encodeURIComponent(v)}` : url;
   });
-  const shotAt = $derived(cam?.last_updated ? new Date(cam.last_updated).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) : '');
+  const shotAt = $derived(cam?.last_updated ? new Date(cam.last_updated).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' }) : '');
 
   $effect(() => {
     // Off, or showing a camera instead: nothing is fetched from RainViewer.
@@ -172,7 +173,7 @@
     }));
   });
   const stamp = $derived(nws ? new Date(nwsTick * 300e3) : frame ? new Date(frame.time * 1000) : null);
-  const hhmm = $derived(stamp ? stamp.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) : '');
+  const hhmm = $derived(stamp ? stamp.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' }) : '');
 </script>
 
 <div class="radar" bind:clientWidth={mw} bind:clientHeight={mh}>
@@ -188,20 +189,20 @@
     {:else}
       <div class="off">
         <Icon icon="mdi:camera-off-outline" size="1.7em" />
-        <span>Pick a radar camera</span>
-        <small>Choose a camera that publishes a radar image, such as the Environment Canada radar for your station.</small>
+        <span>{tr("Pick a radar camera")}</span>
+        <small>{tr("Choose a camera that publishes a radar image, such as the Environment Canada radar for your station.")}</small>
       </div>
     {/if}
   {:else if !on}
     <div class="off">
       <Icon icon="mdi:radar" size="1.7em" />
-      <span>Radar is off</span>
-      <small>Turn on “Load radar tiles” in this card's settings to fetch the latest radar from {nws ? 'NOAA / NWS' : 'RainViewer'}.</small>
+      <span>{tr("Radar is off")}</span>
+      <small>{tr("Turn on “Load radar tiles” in this card's settings to fetch the latest radar from")} {nws ? 'NOAA / NWS' : 'RainViewer'}.</small>
     </div>
   {:else if failed}
-    <div class="off"><Icon icon="mdi:cloud-off-outline" size="1.7em" /><span>No radar reachable</span><small>RainViewer did not answer. The card will try again in five minutes.</small></div>
+    <div class="off"><Icon icon="mdi:cloud-off-outline" size="1.7em" /><span>{tr("No radar reachable")}</span><small>{tr("RainViewer did not answer. The card will try again in five minutes.")}</small></div>
   {:else if (!map && !nws) || !centre}
-    <div class="off"><Icon icon="mdi:progress-clock" size="1.7em" /><span>Loading radar…</span></div>
+    <div class="off"><Icon icon="mdi:progress-clock" size="1.7em" /><span>{tr("Loading radar…")}</span></div>
   {:else}
     <!-- The map and the home marker zoom together; the time and credits stay put. -->
     <div class="zm" use:zoomable={{ on: !!props.pinch && !app.editing }}>
@@ -218,7 +219,7 @@
       {/each}
     </div>
     {#if props.marker !== false}
-      <div class="home"><span class="dot"></span>{#if t(props.label) || !props.center}<span class="lbl">{t(props.label) || 'Home'}</span>{/if}</div>
+      <div class="home"><span class="dot"></span>{#if t(props.label) || !props.center}<span class="lbl">{t(props.label) || tr("Home (location)")}</span>{/if}</div>
     {/if}
     </div>
     {#if show('time') && stamp}
